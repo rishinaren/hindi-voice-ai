@@ -11,3 +11,29 @@ generating 700 examples with models/mlx/qwen3.5-2b-4bit
    450/700  kept=416  rejected=34
    500/700  kept=464  rejected=36
    550/700  kept=509  rejected=41
+   600/700  kept=554  rejected=46
+   650/700  kept=600  rejected=50
+   700/700  kept=646  rejected=54
+  wrote data/sft/train.jsonl: 582 examples
+  wrote data/sft/valid.jsonl: 64 examples
+
+{
+  "n_prompts": 700,
+  "n_kept": 646,
+  "n_train": 582,
+  "n_valid": 64,
+  "keep_rate": 0.9229,
+  "rejected_by_reason": {
+    "too_long": 49,
+    "repetitive": 4,
+    "low_devanagari(0.09)": 1
+  },
+  "mean_reply_words": 19.1,
+  "register_mix": {
+    "hindi": 493,
+    "hinglish": 153
+  },
+  "base_model": "models/mlx/qwen3.5-2b-4bit",
+  "system_prompt": "तुम एक दोस्ताना हिंदी वॉइस असिस्टेंट हो। तुम्हारे जवाब बोलचाल की हिंदी में हों, छोटे और स्वाभाविक — ज़्यादा से ज़्यादा दो वाक्य। सूचियाँ, बुलेट पॉइंट, इमोजी या मार्कडाउन कभी इस्तेमाल मत करो, क्योंकि तुम्हारा जवाब बोलकर सुनाया जाएगा। अगर उपयोगकर्ता हिंग्लिश में बात करे तो तुम भी वैसे ही जवाब दो।"
+}
+exit=0
