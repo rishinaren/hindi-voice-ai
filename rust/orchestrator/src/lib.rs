@@ -28,6 +28,7 @@
 
 pub mod clause;
 pub mod metrics;
+pub mod vad;
 
 /// Sample rate every model in this pipeline expects on its input.
 ///

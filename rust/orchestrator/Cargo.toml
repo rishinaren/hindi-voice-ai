@@ -15,8 +15,14 @@ cpal = "0.15"
 ringbuf = "0.4"
 
 # ONNX Runtime for Silero VAD and Kokoro TTS.
-ort = { version = "2.0.0-rc.10", features = ["ndarray"] }
-ndarray = "0.16"
+#
+# Deliberately WITHOUT the "ndarray" feature. ort pins its own ndarray major
+# version internally; depending on ndarray here too puts two incompatible
+# copies in the graph and every tensor conversion fails to typecheck against
+# whichever one you did not mean. ort accepts plain `(shape, Vec<T>)` tuples and
+# hands back `(&Shape, &[T])`, which is all this pipeline needs and keeps the
+# dependency surface smaller.
+ort = "2.0.0-rc.13"
 
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "io-util", "fs"] }
 tokio-util = "0.7"
