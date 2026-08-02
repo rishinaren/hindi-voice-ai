@@ -163,16 +163,48 @@ python python/bake_off/llm_bakeoff.py --models models/mlx/qwen3.5-2b-4bit
 > model downloads and a `cargo` build were running, and the same model measured
 > TTFT p50 of 754 ms, 956 ms and 1752 ms across three runs on identical input.
 > Those numbers describe machine contention, not the model. They are **not**
-> reported here. The table below is re-measured on a quiet machine; §8 forbids
-> reporting a number I cannot defend, and a 2.3× spread from background load is
-> exactly that.
+> reported here. The table below was re-measured on a quiet machine under
+> `caffeinate` with two warm-up passes; §8 forbids reporting a number I cannot
+> defend, and a 2.3× spread from background load is exactly that.
 
-*(re-measured values land here — see `bench/raw/llm_bakeoff.json`)*
+30 prompts (23 Hindi, 7 Hinglish), MLX 4-bit on the M3's Metal backend,
+`max_tokens=96`.
 
-### Qualitative findings that survived every run
+| model | TTFT p50 | gen tok/s | prefill tok/s | gen tokens p50 | Devanagari ratio | words p50 | peak GB | load s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `qwen3.5-2b-4bit` | **585.9 ms** | 24.3 | 472.0 | 62 | 0.99 | 29 | 1.33 | 3.5 |
+| `qwen3.5-4b-4bit` | ~1750 ms | 11.8 | — | 73 | 0.99 | 29 | 1.34 | 11.0 |
 
-These were stable across all runs regardless of load, and they set the LoRA
-objective for P4:
+The 4 B was measured under load and is reported only as an order-of-magnitude
+comparison (hence `~`); it was ~2× slower on both TTFT and throughput and was
+deleted rather than re-measured, because 11.8 tok/s cannot support this budget
+at any level of measurement precision.
+
+**TTFT of 586 ms already exceeds the entire 480 ms voice-to-voice budget**, with
+ASR and TTS still to pay for. The cause is visible in the numbers: prefill runs
+at 472 tok/s and the Hindi system prompt is ~120 tokens, so ≈250 ms of that 586
+is spent re-encoding a prompt that is **identical on every single turn**. That
+observation is what makes prompt-prefix KV caching the first optimisation in the
+P5 ablation rather than a micro-tweak.
+
+### Reply-hygiene defects, quantified
+
+Measured over the same 30 replies, with an explicit system-prompt instruction
+forbidding all three:
+
+| defect | rate | why it matters |
+|---|---:|---|
+| contains emoji | **57 %** | unpronounceable; stalls Kokoro or gets read as a description |
+| contains markdown | **33 %** | `**` is read aloud or chokes the G2P |
+| reply length | 29 words / 62 tokens p50 | brief asks for 1–3 spoken sentences; each extra sentence is 20–40 decode steps |
+
+Prompting did not fix these — the instruction was present and ignored more than
+half the time. That is the P4 LoRA's job, and the numbers above are its
+before-baseline. `clause::sanitize_for_tts` additionally strips emoji and
+markdown deterministically in the hot path, because a generative fix is a
+probability and the TTS front-end needs a guarantee.
+
+### Qualitative findings, stable across every run
 
 1. **Hindi output quality is genuinely good.** Devanagari ratio ≈ 0.99 on Hindi
    prompts — the model answers Hindi in Hindi, and handles Hinglish prompts by

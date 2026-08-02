@@ -1,0 +1,24 @@
+{
+  "_comment": "llama-bench on Machine L1 (Apple M3, 8 cores: 4 performance + 4 efficiency, 16 GiB). Model Qwen3.5-2B-Q4_K_M (1.18 GiB, 1.88B params). build 000547513 (10210). Date 2026-08-02. pp128 = prefill throughput on a 128-token prompt; tg64 = decode throughput for 64 tokens.",
+  "thread_sweep": {
+    "_comment": "-ngl 0 (CPU only), r=2",
+    "rows": [
+      {"threads": 4, "pp128_tps": 49.73, "pp128_sd": 0.52, "tg64_tps": 12.01, "tg64_sd": 1.60},
+      {"threads": 6, "pp128_tps": 43.27, "pp128_sd": 0.45, "tg64_tps": 6.33,  "tg64_sd": 1.24},
+      {"threads": 8, "pp128_tps": 18.43, "pp128_sd": 2.37, "tg64_tps": 3.09,  "tg64_sd": 2.70}
+    ],
+    "finding": "4 threads is optimal. The M3 has 4 performance + 4 efficiency cores; scheduling llama.cpp onto the efficiency cores collapses decode throughput 3.9x (12.01 -> 3.09 tok/s) because every layer waits on the slowest thread. 'use all the cores' is actively wrong on a heterogeneous CPU."
+  },
+  "backend_sweep": {
+    "_comment": "-t 4, r=3",
+    "rows": [
+      {"ngl": 0,  "backend": "CPU only",      "pp128_tps": 40.38, "pp128_sd": 7.48,  "tg64_tps": 12.77, "tg64_sd": 1.33},
+      {"ngl": 99, "backend": "Metal offload", "pp128_tps": 270.74,"pp128_sd": 21.90, "tg64_tps": 11.85, "tg64_sd": 0.58}
+    ],
+    "finding": "Metal gives a 6.7x prefill speedup and NO decode speedup (11.85 vs 12.77 tok/s, i.e. within noise and nominally slower). Prefill is compute-bound so the GPU's ALUs help; single-stream decode is memory-bandwidth-bound, and on Apple unified memory the CPU and GPU share the same bandwidth, so there is nothing for the GPU to win. This is why the offline CPU-only mode remains usable: the thing the GPU accelerates is exactly the thing prompt-prefix caching already eliminates."
+  },
+  "caveats": [
+    "The MacBook Air M3 is fanless and thermally throttles under sustained load. Standard deviations up to 7.48 t/s (pp128) and 2.70 t/s (tg64) are visible in the raw rows and are dominated by throttling, not measurement error.",
+    "All runs used caffeinate -i to prevent sleep. Runs were not interleaved, so later rows in a sweep ran on a hotter machine than earlier rows; this biases against whichever configuration is measured last."
+  ]
+}

@@ -1,0 +1,5 @@
+==> Pouring llama.cpp--10210.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/llama.cpp/10210: 71 files, 19.8MB
+==> Running `brew cleanup llama.cpp`...
+Disable this behaviour by setting `HOMEBREW_NO_INSTALL_CLEANUP=1`.
+Hide these hints with `HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
