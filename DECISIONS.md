@@ -276,3 +276,66 @@ the measured 22 tok/s) on *every Hindi sentence* to solve a problem only Latin
 **Lesson:** test streaming components at every chunk boundary, including
 one-character chunks. The bug is invisible to a test that pushes the whole
 string at once.
+
+---
+
+## D-015 — Thinking mode is disabled, and that is a latency decision
+**Phase:** P2
+**What happened:** The first Hindi request to the llama.cpp server returned an
+**empty** `content` field after generating 80 tokens. Qwen3.5 defaults to a
+reasoning mode: it emits a `reasoning_content` block first, and the reply had hit
+the token cap while still thinking.
+**Chose:** `chat_template_kwargs: {"enable_thinking": false}` on every request.
+**Why it matters more than it looks:** in a voice loop the user hears nothing
+until the first *speakable* token. Reasoning tokens are pure added silence —
+hundreds of tokens at 12 tok/s is tens of seconds of dead air before a word.
+The client additionally parses `reasoning_content` and **discards** it, so it can
+never be credited as time-to-first-token even if some future model emits it
+anyway. Crediting it would make TTFT measure something the user never hears.
+
+---
+
+## D-016 — Trimming TTS silence: a latency bug the metric could not see
+**Phase:** P2
+**What happened:** Synthesising `"नमस्ते!"` returned **1675 ms** of audio
+containing **836 ms** of speech — **440 ms of leading silence** and 399 ms
+trailing. Kokoro pads every utterance.
+**Why this is the dangerous kind of bug:** §7 defines the stop timestamp as
+*"the first audio sample of the reply is handed to the output device."* **A
+silent sample satisfies that definition perfectly.** `voice_to_voice_ms` would
+have scored 440 ms better than the moment the user actually heard the assistant
+start talking — a metric passing while the experience it stands for did not.
+Nothing in the harness would have flagged it.
+**Chose:** trim to the first/last sample above 2 % of peak, keeping 12 ms
+pre-roll and 45 ms post-roll so the attack transient and natural decay survive
+(cutting exactly at threshold produces an audible click).
+**Measured after:** `"नमस्ते!"` → 893 ms audio, 12 ms leading silence. **428 ms
+of real perceived latency removed per turn**, and it also removes ~840 ms of dead
+air at every clause boundary in a multi-clause reply.
+**The general lesson:** a metric can be satisfied by something the user would
+call broken. Worth checking what the *stop condition* physically corresponds to,
+not just that the clock stopped.
+
+---
+
+## D-017 — ASR runs in-process in Rust; TTS is a sidecar
+**Phase:** P2
+**Chose:** Port the log-Mel frontend and CTC decode to Rust and run
+IndicConformer in-process via `ort`; run Kokoro behind a local HTTP service.
+**Why the asymmetry is principled, not convenience:**
+- **ASR sits between the VAD endpoint and the LLM request**, so every
+  millisecond lands directly in `voice_to_voice_ms`. An IPC hop plus a second
+  serialisation of the audio buffer would be pure added latency on the exact
+  metric being judged.
+- **TTS's blocker is grapheme-to-phoneme.** Kokoro's ONNX graph consumes phoneme
+  ids, and its front end is espeak-ng driven through `misaki`. A Rust
+  reimplementation would have to match `misaki` *exactly* or the audio changes —
+  at which point the measured RTF describes a system nobody ships. That is a
+  large, high-risk piece of work for no latency gain, because TTS is downstream
+  of the first-audio timestamp for every clause after the first.
+**Cost, stated rather than hidden:** one loopback POST per clause. The
+orchestrator times it inside `stage_tts_ms` like any other work, and the service
+returns `X-Synth-Ms` so model time and transport time stay separable.
+**Verification that the port is faithful:** the Rust filterbank is pinned by test
+to the Python implementation's total (2.5583), and that implementation was
+verified against librosa to 1.9e-9. The two cannot drift without a test failing.
