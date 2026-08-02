@@ -1,0 +1,218 @@
+{
+  "source": "Kokoro TTS, voice hm_omega (synthetic)",
+  "caveat": "TTS audio is cleaner than a real microphone, so ASR accuracy on this set is optimistic. Quote the FLEURS real-speech WER for accuracy; this set exists for latency repeatability.",
+  "voice": "hm_omega",
+  "n": 30,
+  "utterances": [
+    {
+      "file": "000_q01.wav",
+      "id": "q01",
+      "register": "hindi",
+      "seconds": 1.972,
+      "text": "नमस्ते! आज तुम कैसे हो?"
+    },
+    {
+      "file": "001_q02.wav",
+      "id": "q02",
+      "register": "hindi",
+      "seconds": 3.505,
+      "text": "मुझे कल सुबह छह बजे उठना है, कोई सलाह?"
+    },
+    {
+      "file": "002_q03.wav",
+      "id": "q03",
+      "register": "hindi",
+      "seconds": 2.54,
+      "text": "पानी कितने डिग्री पर उबलता है?"
+    },
+    {
+      "file": "003_q04.wav",
+      "id": "q04",
+      "register": "hindi",
+      "seconds": 2.257,
+      "text": "मेरा मन आज बहुत उदास है।"
+    },
+    {
+      "file": "004_q05.wav",
+      "id": "q05",
+      "register": "hindi",
+      "seconds": 3.618,
+      "text": "दिल्ली से मुंबई जाने का सबसे तेज़ तरीका क्या है?"
+    },
+    {
+      "file": "005_q06.wav",
+      "id": "q06",
+      "register": "hindi",
+      "seconds": 3.437,
+      "text": "क्या तुम मुझे एक छोटी कहानी सुना सकते हो?"
+    },
+    {
+      "file": "006_q07.wav",
+      "id": "q07",
+      "register": "hindi",
+      "seconds": 2.072,
+      "text": "चाय बनाने की विधि बताओ।"
+    },
+    {
+      "file": "007_q08.wav",
+      "id": "q08",
+      "register": "hindi",
+      "seconds": 2.141,
+      "text": "आज मौसम कैसा रहेगा?"
+    },
+    {
+      "file": "008_q09.wav",
+      "id": "q09",
+      "register": "hindi",
+      "seconds": 3.039,
+      "text": "तुम्हारा नाम क्या है और तुम क्या कर सकते हो?"
+    },
+    {
+      "file": "009_q10.wav",
+      "id": "q10",
+      "register": "hindi",
+      "seconds": 2.937,
+      "text": "मुझे थोड़ा सिरदर्द हो रहा है, क्या करूँ?"
+    },
+    {
+      "file": "010_q11.wav",
+      "id": "q11",
+      "register": "hindi",
+      "seconds": 2.783,
+      "text": "पाँच और सात का जोड़ कितना होता है?"
+    },
+    {
+      "file": "011_q12.wav",
+      "id": "q12",
+      "register": "hindi",
+      "seconds": 2.425,
+      "text": "भारत की राजधानी कौन सी है?"
+    },
+    {
+      "file": "012_q13.wav",
+      "id": "q13",
+      "register": "hindi",
+      "seconds": 2.467,
+      "text": "मुझे एक अच्छी किताब सुझाओ।"
+    },
+    {
+      "file": "013_q14.wav",
+      "id": "q14",
+      "register": "hindi",
+      "seconds": 3.186,
+      "text": "कल मेरा इंटरव्यू है, थोड़ा घबरा रहा हूँ।"
+    },
+    {
+      "file": "014_q15.wav",
+      "id": "q15",
+      "register": "hindi",
+      "seconds": 1.384,
+      "text": "समय क्या हुआ है?"
+    },
+    {
+      "file": "015_q16.wav",
+      "id": "q16",
+      "register": "hinglish",
+      "seconds": 3.629,
+      "text": "यार आज बहुत traffic था, मैं office late पहुँचा।"
+    },
+    {
+      "file": "016_q17.wav",
+      "id": "q17",
+      "register": "hinglish",
+      "seconds": 3.32,
+      "text": "मुझे एक quick recipe चाहिए, कुछ easy सा।"
+    },
+    {
+      "file": "017_q18.wav",
+      "id": "q18",
+      "register": "hinglish",
+      "seconds": 2.959,
+      "text": "मेरा phone बहुत slow हो गया है, क्या करूँ?"
+    },
+    {
+      "file": "018_q19.wav",
+      "id": "q19",
+      "register": "hinglish",
+      "seconds": 3.125,
+      "text": "Weekend पर कोई अच्छी movie suggest करो।"
+    },
+    {
+      "file": "019_q20.wav",
+      "id": "q20",
+      "register": "hinglish",
+      "seconds": 3.14,
+      "text": "मैंने आज gym join किया, कोई beginner tips?"
+    },
+    {
+      "file": "020_q21.wav",
+      "id": "q21",
+      "register": "hindi",
+      "seconds": 2.281,
+      "text": "तुम मुझे हिंदी सिखा सकते हो?"
+    },
+    {
+      "file": "021_q22.wav",
+      "id": "q22",
+      "register": "hindi",
+      "seconds": 2.377,
+      "text": "एक मिनट रुको, मैं सोच रहा हूँ।"
+    },
+    {
+      "file": "022_q23.wav",
+      "id": "q23",
+      "register": "hindi",
+      "seconds": 3.031,
+      "text": "सूरज पूरब से निकलता है या पश्चिम से?"
+    },
+    {
+      "file": "023_q24.wav",
+      "id": "q24",
+      "register": "hindi",
+      "seconds": 4.192,
+      "text": "मुझे अपने दोस्त के लिए जन्मदिन का तोहफ़ा चुनना है।"
+    },
+    {
+      "file": "024_q25.wav",
+      "id": "q25",
+      "register": "hinglish",
+      "seconds": 3.438,
+      "text": "Mera internet बार बार disconnect हो रहा है।"
+    },
+    {
+      "file": "025_q26.wav",
+      "id": "q26",
+      "register": "hindi",
+      "seconds": 2.011,
+      "text": "क्या तुम गाना गा सकते हो?"
+    },
+    {
+      "file": "026_q27.wav",
+      "id": "q27",
+      "register": "hindi",
+      "seconds": 2.245,
+      "text": "मुझे रात को नींद नहीं आती।"
+    },
+    {
+      "file": "027_q28.wav",
+      "id": "q28",
+      "register": "hindi",
+      "seconds": 2.763,
+      "text": "दो सौ रुपये में क्या-क्या आ सकता है?"
+    },
+    {
+      "file": "028_q29.wav",
+      "id": "q29",
+      "register": "hinglish",
+      "seconds": 4.094,
+      "text": "Boss ने मुझे extra work दे दिया, बहुत frustrating है।"
+    },
+    {
+      "file": "029_q30.wav",
+      "id": "q30",
+      "register": "hindi",
+      "seconds": 1.599,
+      "text": "अलविदा, फिर मिलेंगे।"
+    }
+  ]
+}

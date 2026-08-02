@@ -30,6 +30,8 @@ pub mod asr;
 pub mod clause;
 pub mod llm;
 pub mod metrics;
+pub mod pipeline;
+pub mod tts;
 pub mod vad;
 
 /// Sample rate every model in this pipeline expects on its input.

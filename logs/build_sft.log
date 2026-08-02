@@ -4,3 +4,10 @@ generating 700 examples with models/mlx/qwen3.5-2b-4bit
    100/700  kept=91  rejected=9
    150/700  kept=141  rejected=9
    200/700  kept=186  rejected=14
+   250/700  kept=230  rejected=20
+   300/700  kept=274  rejected=26
+   350/700  kept=324  rejected=26
+   400/700  kept=369  rejected=31
+   450/700  kept=416  rejected=34
+   500/700  kept=464  rejected=36
+   550/700  kept=509  rejected=41

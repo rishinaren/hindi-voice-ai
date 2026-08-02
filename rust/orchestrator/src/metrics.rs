@@ -132,6 +132,27 @@ impl TurnTimer {
         self.audio_out.get_or_insert_with(Instant::now);
     }
 
+    // --- explicit-instant variants -----------------------------------------
+    //
+    // A stage that happens inside a concurrent task cannot call the `now()`
+    // variants above, because the timer is not shared across tasks — the task
+    // captures an `Instant` and the timer is updated after the join. Calling
+    // `Instant::now()` at that point would stamp every stage with the *join*
+    // time, collapsing the breakdown to zeros. That bug shipped once here and
+    // produced `stage_tts_ms = 0.0` on a run where TTS demonstrably took
+    // hundreds of milliseconds, so these variants exist to make the correct
+    // thing the easy thing.
+
+    pub fn mark_llm_first_token_at(&mut self, t: Instant) {
+        self.llm_first_token.get_or_insert(t);
+    }
+    pub fn mark_tts_first_chunk_at(&mut self, t: Instant) {
+        self.tts_first_chunk.get_or_insert(t);
+    }
+    pub fn mark_audio_out_at(&mut self, t: Instant) {
+        self.audio_out.get_or_insert(t);
+    }
+
     /// Collapse the instants into a serialisable record of millisecond spans.
     pub fn finish(self) -> TurnRecord {
         let ms = |a: Instant, b: Instant| (b.duration_since(a)).as_secs_f64() * 1000.0;
@@ -389,6 +410,31 @@ mod tests {
         let i = r.end_of_speech_inclusive_ms.unwrap();
         assert!((i - v - 250.0).abs() < 1e-6, "inclusive must add exactly the hangover");
         assert!(i > v, "the honest number is never smaller than the flattering one");
+    }
+
+    #[test]
+    fn explicit_instants_preserve_the_stage_breakdown() {
+        // Regression guard for a bug that shipped: marks captured inside a
+        // concurrent task were re-stamped with Instant::now() after the join,
+        // so stage_tts_ms and stage_playout_ms both read 0.0 on a run where TTS
+        // demonstrably took hundreds of ms. The `_at` variants must keep the
+        // real spacing.
+        let t0 = Instant::now();
+        let mut t = TurnTimer::start(0, Mode::CpuLlamaCpp, InputSource::ReplayedWav,
+                                     Duration::from_millis(320));
+        t.vad_endpoint = t0;
+        t.asr_final = Some(t0 + Duration::from_millis(100));
+        t.mark_llm_first_token_at(t0 + Duration::from_millis(400));
+        t.mark_tts_first_chunk_at(t0 + Duration::from_millis(700));
+        t.mark_audio_out_at(t0 + Duration::from_millis(710));
+
+        let r = t.finish();
+        assert!((r.stage_asr_ms.unwrap() - 100.0).abs() < 1.0);
+        assert!((r.stage_llm_ms.unwrap() - 300.0).abs() < 1.0);
+        assert!((r.stage_tts_ms.unwrap() - 300.0).abs() < 1.0,
+                "TTS stage must not collapse to zero");
+        assert!((r.stage_playout_ms.unwrap() - 10.0).abs() < 1.0);
+        assert!((r.voice_to_voice_ms.unwrap() - 710.0).abs() < 1.0);
     }
 
     #[test]
