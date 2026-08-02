@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+fetching dev.tsv ...
+fetching dev.tar.gz (132 MB) ...
+extracting ...
+
+  tsv rows          : 239
+  wavs on disk      : 239
+  manifest entries  : 239
+  manifest          : data/fleurs_hi/dev_manifest.tsv
+
+  sample: इतालवी भाषा में उच्चारण करना तुलनात्मक रूप से आसान है क्योंकि ज़्यादातर शब्दों क

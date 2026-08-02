@@ -1,0 +1,364 @@
+[
+  {
+    "id": "hexgrad/Kokoro-82M",
+    "license": "apache-2.0",
+    "downloads": 11777762,
+    "likes": 6627,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "text-to-speech",
+      "en",
+      "base_model:yl4579/StyleTTS2-LJSpeech",
+      "base_model:finetune:yl4579/StyleTTS2-LJSpeech",
+      "doi:10.57967/hf/4329"
+    ]
+  },
+  {
+    "id": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "license": "apache-2.0",
+    "downloads": 1412255,
+    "likes": 240,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers.js",
+      "onnx",
+      "style_text_to_speech_2",
+      "text-to-speech",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "software-mansion/react-native-executorch-kokoro",
+    "license": "apache-2.0",
+    "downloads": 91762,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "executorch",
+      "text-to-speech",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "de",
+      "pl",
+      "hi",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "onnx-community/Kokoro-82M-ONNX",
+    "license": "apache-2.0",
+    "downloads": 55165,
+    "likes": 179,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers.js",
+      "onnx",
+      "style_text_to_speech_2",
+      "text-to-speech",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "contextboxai/Kokoro-Vietnamese",
+    "license": "apache-2.0",
+    "downloads": 43294,
+    "likes": 18,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "onnx",
+      "kokoro",
+      "vietnamese",
+      "text-to-speech",
+      "vi"
+    ]
+  },
+  {
+    "id": "kensora/kokoro-coreml",
+    "license": "apache-2.0",
+    "downloads": 15303,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "coreml",
+      "text-to-speech",
+      "kokoro",
+      "core-ml",
+      "kensora"
+    ]
+  },
+  {
+    "id": "mlx-community/Kokoro-82M-bf16",
+    "license": "apache-2.0",
+    "downloads": 13995,
+    "likes": 64,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "mlx",
+      "text-to-speech",
+      "en",
+      "base_model:yl4579/StyleTTS2-LJSpeech",
+      "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+    ]
+  },
+  {
+    "id": "hexgrad/Kokoro-82M-v1.1-zh",
+    "license": "apache-2.0",
+    "downloads": 11041,
+    "likes": 221,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "text-to-speech",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:finetune:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "aufklarer/Kokoro-82M-CoreML",
+    "license": "apache-2.0",
+    "downloads": 9408,
+    "likes": 5,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "coreml",
+      "text-to-speech",
+      "tts",
+      "kokoro",
+      "neural-engine",
+      "en",
+      "zh",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja"
+    ]
+  },
+  {
+    "id": "onnx-community/Kokoro-82M-v1.0-ONNX-timestamped",
+    "license": "apache-2.0",
+    "downloads": 4503,
+    "likes": 8,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers.js",
+      "onnx",
+      "style_text_to_speech_2",
+      "text-to-speech",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "cstr/kokoro-voices-GGUF",
+    "license": "apache-2.0",
+    "downloads": 3344,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "ggml",
+      "gguf",
+      "tts",
+      "text-to-speech",
+      "kokoro",
+      "styletts2",
+      "voice-pack",
+      "crispasr",
+      "en",
+      "es",
+      "fr",
+      "de"
+    ]
+  },
+  {
+    "id": "mattmireles/kokoro-coreml",
+    "license": "apache-2.0",
+    "downloads": 2698,
+    "likes": 8,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "coreml",
+      "text-to-speech",
+      "kokoro",
+      "apple-silicon",
+      "ane",
+      "neural-engine",
+      "on-device",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "cstr/kokoro-82m-GGUF",
+    "license": "apache-2.0",
+    "downloads": 2654,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "ggml",
+      "gguf",
+      "tts",
+      "text-to-speech",
+      "kokoro",
+      "styletts2",
+      "crispasr",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "mmwillet2/Kokoro_GGUF",
+    "license": "mit",
+    "downloads": 2173,
+    "likes": 28,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "gguf",
+      "text-to-speech",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "FluidInference/kokoro-82m-coreml",
+    "license": "apache-2.0",
+    "downloads": 1688,
+    "likes": 10,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "coreml",
+      "text-to-speech",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:quantized:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "prince-canuma/Kokoro-82M",
+    "license": "apache-2.0",
+    "downloads": 1578,
+    "likes": 5,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "text-to-speech",
+      "en",
+      "base_model:yl4579/StyleTTS2-LJSpeech",
+      "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+    ]
+  },
+  {
+    "id": "theoracleguy/Kokoro-82M-bf16",
+    "license": "apache-2.0",
+    "downloads": 1567,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "mlx",
+      "text-to-speech",
+      "en",
+      "base_model:yl4579/StyleTTS2-LJSpeech",
+      "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+    ]
+  },
+  {
+    "id": "mradermacher/Llama-3.1-KokoroChat-Full-i1-GGUF",
+    "license": [
+      "llama3.1",
+      "gemma"
+    ],
+    "downloads": 947,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "counseling",
+      "dialogue-system",
+      "ja",
+      "en",
+      "dataset:UEC-InabaLab/KokoroChat",
+      "base_model:UEC-InabaLab/Llama-3.1-KokoroChat-Full",
+      "base_model:quantized:UEC-InabaLab/Llama-3.1-KokoroChat-Full",
+      "endpoints_compatible",
+      "imatrix",
+      "conversational"
+    ]
+  },
+  {
+    "id": "Nextcloud-AI/Kokoro-82M",
+    "license": "apache-2.0",
+    "downloads": 924,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "text-to-speech",
+      "en",
+      "base_model:hexgrad/Kokoro-82M",
+      "base_model:finetune:hexgrad/Kokoro-82M"
+    ]
+  },
+  {
+    "id": "mlx-community/Kokoro-82M-4bit",
+    "license": "apache-2.0",
+    "downloads": 872,
+    "likes": 8,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "mlx",
+      "text-to-speech",
+      "en",
+      "base_model:yl4579/StyleTTS2-LJSpeech",
+      "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+    ]
+  }
+]

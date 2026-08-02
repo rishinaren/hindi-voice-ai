@@ -94,3 +94,185 @@ move to the next. Never hold two candidates on disk simultaneously.
 bake-off script writes its raw per-candidate JSON to `bench/raw/` immediately and
 treats those files as the durable record — the measurement survives even though
 the weights do not.
+
+---
+
+## D-007 — Tokenizer fertility measured *before* any weights were downloaded
+**Phase:** P1
+**Chose:** Rank the LLM shortlist on Hindi tokenizer fertility first (tokenizers
+are ~10 MB), and only then download weights (~2 GB each) for survivors.
+**Why:** Two reasons, one practical and one substantive.
+*Practical:* on 8 GB of headroom, downloading seven candidates' weights to find
+out which is good is not possible. Tokenizers cost nothing.
+*Substantive:* fertility is a first-order latency term that most people never
+measure. A Hindi reply of fixed spoken length costs `words × tokens_per_word`
+decode steps. Measured on 239 real FLEURS Hindi sentences:
+
+| model | vocab | tok/word (hi) | tok/word (Hinglish) | vs best |
+|---|---|---|---|---|
+| soketlabs/pragna-1b | 67,991 | **1.566** | 1.573 | 1.00x |
+| bharatgenai/Param-1-2.9B-Instruct | 256,011 | 1.643 | **1.258** | 1.05x |
+| HuggingFaceTB/SmolLM3-3B | 128,256 | 2.641 | 1.831 | 1.69x |
+| Qwen/Qwen3.5-4B | 248,077 | 3.253 | 2.225 | 2.08x |
+| Qwen/Qwen3-4B-Instruct-2507 | 151,669 | 4.677 | 3.022 | 2.99x |
+| ibm-granite/granite-4.0-micro | 100,352 | 4.975 | 3.281 | 3.18x |
+
+granite-4.0-micro needs **3.18x more decode steps than pragna-1b to say the same
+Hindi sentence.** At equal tokens/sec that is a 3.18x latency penalty caused by
+nothing but the vocabulary. Round-trip fidelity was verified at 0.000 mismatch
+for every tokenizer, so this is a real efficiency gap and not an encoding
+artifact. Raw: `bench/raw/tokenizer_fertility.json`.
+
+---
+
+## D-008 — sarvam-1 excluded despite the best fertility of anything measured
+**Phase:** P1
+**Chose:** Exclude `sarvamai/sarvam-1` from selection; keep its measurement as a
+reference row.
+**Why:** It scores 1.260 tok/word — the best of any model tested, and 3.95x
+better than granite. But its HF card declares no license tag, and the repo's
+`LICENSE.md` is a **Sarvam non-commercial license**. §3 asks for MIT / Apache-2.0
+/ CC0 / CC-BY and for every license to be recorded. Shipping a résumé artifact on
+non-commercial weights is a liability that a 1.05x fertility edge does not buy
+off. Recorded in `LICENSES.md` under deliberate exclusions.
+**Worth noting:** the blank license *tag* would have let this slip through if I
+had trusted the Hub metadata instead of opening `LICENSE.md`. Licenses in this
+build are verified from the repo, not from the tag.
+
+---
+
+## D-009 — Param-1-2.9B-Instruct rejected on ecosystem grounds, not quality
+**Phase:** P1
+**Chose:** Do not build on `bharatgenai/Param-1-2.9B-Instruct`.
+**Why this hurt:** It is the strongest candidate on paper — Apache-2.0,
+Indic-specialised, *already instruction-tuned*, 2.9 B, 1.643 tok/word on Hindi
+and the **best Hinglish fertility measured (1.258)**. Rejecting it cost real
+quality.
+**The blocker:** its `config.json` declares `model_type: parambharatgen` with an
+`auto_map` to custom modelling code (`ParamBharatGenForCausalLM`). That means:
+- **llama.cpp does not support the architecture** and no GGUF exists anywhere on
+  the Hub — so Mode B (G9, the offline CPU claim) would be dead on arrival.
+- **MLX-LM does not support it** — so the free local LoRA training path (D-004,
+  and therefore G2) would be dead too.
+- **vLLM does not support it** without writing a model plugin — so G6 as well.
+Adopting it would mean writing a new architecture backend for llama.cpp *and*
+MLX before a single word of Hindi came out of a speaker. That is a multi-day
+detour that jeopardises five gates to improve one.
+**The lesson worth keeping:** for a model to be usable in a *deployed* pipeline,
+architecture-compatibility with the serving stack is a hard gate that outranks
+benchmark quality. A model you cannot quantize, serve, or fine-tune is a model
+you cannot ship.
+
+---
+
+## D-010 — SmolLM3-3B deprioritised: Hindi is not a supported language
+**Phase:** P1
+**Chose:** Drop SmolLM3-3B from the shortlist.
+**Why:** Its fertility (2.641) looked like the best of the mainstream models, and
+it has first-class llama.cpp *and* MLX support. But its model card declares
+support for **en, fr, es, it, pt, zh, ar, ru — Hindi is absent.** Good
+Devanagari tokenization is not the same as Hindi competence; the tokenizer is
+inherited from Llama-3's 128k vocab, which encodes Devanagari reasonably while
+the model was never trained to *speak* it. Selecting on fertility alone would
+have picked a model that cannot hold the conversation G1 requires.
+**Kept as a warning:** stage-1 metrics rank candidates, they do not choose them.
+
+---
+
+## D-011 — Disk exhaustion, and the working-set discipline it forced
+**Phase:** P1
+**What happened:** The volume hit **0 bytes free** mid-bake-off and the failure
+surfaced as `ENOSPC` from an unrelated process, not from the downloader. The
+build machine started at 12.4 GB free on a 95%-full disk; the venv took 1.8 GB,
+FLEURS 158 MB, and two MLX models 4.6 GB.
+**Fixed by:** reclaiming the pip and Homebrew caches (2.1 GB, both regenerable),
+then enforcing the delete-after-measure rule from D-006 rather than treating it
+as advisory.
+**Standing rule now:** never hold more than one LLM candidate's weights at a
+time; `make space` before any download; raw measurements land in `bench/raw/`
+*before* the weights are deleted, so a measurement is never lost with its model.
+**Why this is in the decision log:** it directly shaped model selection. On this
+machine "does it fit on disk alongside the toolchain" is a real selection
+criterion, and a 4 B model at 2.9 GB competes for space with the Rust build
+directory and llama.cpp.
+**Update (same day):** the user freed ~31 GB, taking headroom to 35.5 GB. The
+delete-after-measure rule is relaxed from *mandatory* to *default*. Decisions
+D-006 through D-009 were already made under the constraint and are **not**
+revisited — D-009's rejection of Param-1 was on architecture-compatibility
+grounds, which disk space does not change.
+
+---
+
+## D-012 — TTS: Kokoro-82M ONNX, `model_uint8f16` variant
+**Phase:** P1
+**Chose:** `onnx-community/Kokoro-82M-v1.0-ONNX`, `model_uint8f16.onnx`, voice
+`hf_alpha`, via ONNX Runtime CPU.
+**Alternatives eliminated before measurement:**
+- `ai4bharat/indic-parler-tts` — **gated** (needs `HF_TOKEN`, unset) *and*
+  3.7 GB *and* an 880 M-parameter autoregressive model. Any one of those is
+  disqualifying for a credential-free, offline, realtime CPU pipeline.
+- Piper — no Hindi voice published on the Hub.
+So the real question was *which Kokoro quantization*, measured on 5 Hindi and
+Hinglish utterances, best-of-3 runs, CPU only:
+
+| variant | size MB | RTF mean | RTF max | × realtime |
+|---|---|---|---|---|
+| **model_uint8f16** | **114.2** | **0.341** | 0.364 | **2.9×** |
+| model_fp16 | 163.2 | 0.361 | 0.400 | 2.8× |
+| model_q8f16 | 86.0 | 0.615 | 0.649 | 1.6× |
+
+**The counter-intuitive result worth keeping:** `model_q8f16` is the *smallest*
+file (86 MB, 47% smaller than fp16) and is **1.8× slower**. Smaller weights did
+not mean faster inference. ONNX Runtime's int8 paths on aarch64 fall back to
+kernels that are markedly less optimised than the fp16 ones, and the
+dequantisation overhead exceeds the memory-bandwidth saving for a model this
+small. This is precisely why §11 says measure instead of assuming — the "obvious"
+pick on size would have cost 1.8× on the metric that matters.
+`uint8f16` wins because it quantises only the parts that stay on fast kernels.
+Raw: `bench/raw/tts_bakeoff.json`, audio: `bench/tts_samples/`.
+**Defect found and carried forward:** the Hinglish sample peaks at **1.258**
+(fp16) — i.e. it clips. The playback path applies a soft limiter rather than
+letting the DAC hard-clip.
+
+---
+
+## D-013 — The first clause is cut short on purpose; later clauses are not
+**Phase:** P1/P2
+**Chose:** Two different clause-length policies in one splitter —
+`first_clause_min_chars = 4 / max = 32`, then `min_chars = 12 / max = 140`.
+**Why:** Kokoro is not a streaming vocoder. It synthesises a whole clause in one
+forward pass, so `tts_first_chunk` is the *entire* synthesis time of clause #1.
+At the measured RTF of 0.341:
+
+| first clause | audio | synthesis wall-clock |
+|---|---|---|
+| full sentence (~4.0 s) | 4.0 s | ~1360 ms |
+| short opener (~0.8 s) | 0.8 s | ~270 ms |
+
+That is a ~1.1 s swing in time-to-first-audio from one constant, against a
+480 ms total budget. Every clause *after* the first is synthesised while the
+previous one is playing, so at RTF < 1 they are effectively free — which is why
+they get the longer, prosody-friendly limits instead.
+**Cost:** a slightly abrupt first phrase. Judged worth it: the alternative is
+over a second of silence, which users read as "it didn't hear me."
+`ClauseConfig::without_short_first_clause()` exists so the ablation table can
+price this decision rather than assert it.
+
+---
+
+## D-014 — Streaming splitters must defer on '.', but not on danda
+**Phase:** P2
+**What happened:** A unit test fed the splitter one character at a time and
+caught a bug that whole-string testing never would: with `"तापमान 36."` in the
+buffer, `.` is the final character, so the "is the next char whitespace?"
+lookahead saw end-of-buffer and split, producing `"तापमान 36."` + `"6 …"`. The
+decimal was torn in half.
+**Fix:** when `.` is the last character, emit nothing and re-decide when the next
+token arrives; `finish()` flushes it if the stream really ended there.
+**Why it is not applied to `।`:** danda, `॥`, `?` and `!` are unambiguous
+terminators. Deferring them too would cost one extra token of latency (~40 ms at
+the measured 22 tok/s) on *every Hindi sentence* to solve a problem only Latin
+`.` has. So the ambiguous case defers and the common case stays instant.
+**Lesson:** test streaming components at every chunk boundary, including
+one-character chunks. The bug is invisible to a test that pushes the whole
+string at once.

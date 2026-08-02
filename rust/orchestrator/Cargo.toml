@@ -1,0 +1,49 @@
+[package]
+name = "hindi-voice-orchestrator"
+version = "0.1.0"
+edition = "2021"
+description = "Realtime audio orchestrator for a conversational Hindi voice assistant: capture, VAD, endpointing, barge-in, streaming ASR/LLM/TTS glue, playback."
+license = "MIT"
+
+[dependencies]
+# Audio I/O. cpal gives us the host's realtime callback on both input and
+# output, which is where the authoritative "handed to the output device"
+# timestamp for voice_to_voice_ms has to be taken.
+cpal = "0.15"
+# Lock-free SPSC ring buffers between the realtime audio callbacks and the
+# async world. Allocating or locking inside a cpal callback causes dropouts.
+ringbuf = "0.4"
+
+# ONNX Runtime for Silero VAD and Kokoro TTS.
+ort = { version = "2.0.0-rc.10", features = ["ndarray"] }
+ndarray = "0.16"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "io-util", "fs"] }
+tokio-util = "0.7"
+futures-util = "0.3"
+
+# HTTP + SSE for the streaming LLM (llama.cpp server and vLLM both speak the
+# OpenAI streaming protocol, so one client covers Mode A and Mode B).
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+hound = "3.5"          # WAV read/write for demo artifacts and replay harness
+rubato = "0.16"        # sample-rate conversion (device rate -> 16 kHz model rate)
+parking_lot = "0.12"
+
+[dev-dependencies]
+approx = "0.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+# Keep symbols: we profile this binary, and a stripped realtime audio path is
+# unprofilable.
+debug = 1

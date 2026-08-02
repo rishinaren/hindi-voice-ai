@@ -1,0 +1,7 @@
+--- mlx-community/Qwen3.5-2B-MLX-4bit -> models/mlx/qwen3.5-2b-4bit
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 12 files:   8%|▊         | 1/12 [00:00<00:02,  4.16it/s]Fetching 12 files:  33%|███▎      | 4/12 [00:00<00:00, 12.29it/s]Fetching 12 files:  58%|█████▊    | 7/12 [00:00<00:00, 16.33it/s]Fetching 12 files:  75%|███████▌  | 9/12 [00:00<00:00, 16.68it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:01<00:00,  5.11it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:20<00:00,  5.11it/s]Fetching 12 files: 100%|██████████| 12/12 [00:55<00:00, 10.29s/it]Fetching 12 files: 100%|██████████| 12/12 [00:55<00:00,  4.60s/it]
+    done 1.75 GB
+--- mlx-community/Qwen3.5-4B-MLX-4bit -> models/mlx/qwen3.5-4b-4bit
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files:   8%|▊         | 1/12 [00:00<00:01,  7.28it/s]Fetching 12 files:  17%|█▋        | 2/12 [00:00<00:01,  7.01it/s]Fetching 12 files:  42%|████▏     | 5/12 [00:00<00:00, 14.01it/s]Fetching 12 files:  67%|██████▋   | 8/12 [00:00<00:00, 16.18it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:01<00:00,  8.72it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:14<00:00,  8.72it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:16<00:03,  3.05s/it]Fetching 12 files: 100%|██████████| 12/12 [01:48<00:00, 21.93s/it]Fetching 12 files: 100%|██████████| 12/12 [01:48<00:00,  9.07s/it]
+    done 3.06 GB

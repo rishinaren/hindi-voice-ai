@@ -1,0 +1,213 @@
+{
+  "corpus_source": "FLEURS hi_in dev",
+  "n_hindi": 239,
+  "results": [
+    {
+      "id": "Qwen/Qwen3.5-4B",
+      "license": "apache-2.0",
+      "params": "4.0B",
+      "usable": true,
+      "vocab_size": 248077,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 3.2534,
+        "tokens_per_word_median": 3.2,
+        "tokens_per_char": 0.6467,
+        "bytes_per_token": 4.0274,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 17471
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 2.2247,
+        "tokens_per_word_median": 2.1111,
+        "tokens_per_char": 0.4521,
+        "bytes_per_token": 4.1414,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 198
+      }
+    },
+    {
+      "id": "Qwen/Qwen3-4B-Instruct-2507",
+      "license": "apache-2.0",
+      "params": "4.0B",
+      "usable": true,
+      "vocab_size": 151669,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 4.6769,
+        "tokens_per_word_median": 4.65,
+        "tokens_per_char": 0.9296,
+        "bytes_per_token": 2.8016,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 25115
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 3.0225,
+        "tokens_per_word_median": 2.8889,
+        "tokens_per_char": 0.6142,
+        "bytes_per_token": 3.0483,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 269
+      }
+    },
+    {
+      "id": "HuggingFaceTB/SmolLM3-3B",
+      "license": "apache-2.0",
+      "params": "3.1B",
+      "usable": true,
+      "vocab_size": 128256,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 2.641,
+        "tokens_per_word_median": 2.619,
+        "tokens_per_char": 0.5249,
+        "bytes_per_token": 4.9614,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 14182
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 1.8315,
+        "tokens_per_word_median": 1.8264,
+        "tokens_per_char": 0.3721,
+        "bytes_per_token": 5.0307,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 163
+      }
+    },
+    {
+      "id": "ibm-granite/granite-4.0-micro",
+      "license": "apache-2.0",
+      "params": "3.4B",
+      "usable": true,
+      "vocab_size": 100352,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 4.975,
+        "tokens_per_word_median": 4.9474,
+        "tokens_per_char": 0.9889,
+        "bytes_per_token": 2.6337,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 26716
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 3.2809,
+        "tokens_per_word_median": 3.1111,
+        "tokens_per_char": 0.6667,
+        "bytes_per_token": 2.8082,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 292
+      }
+    },
+    {
+      "id": "bharatgenai/Param-1-2.9B-Instruct",
+      "license": "apache-2.0",
+      "params": "2.9B",
+      "usable": true,
+      "vocab_size": 256011,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 1.6428,
+        "tokens_per_word_median": 1.6129,
+        "tokens_per_char": 0.3265,
+        "bytes_per_token": 7.9757,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 8822
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 1.2584,
+        "tokens_per_word_median": 1.2361,
+        "tokens_per_char": 0.2557,
+        "bytes_per_token": 7.3214,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 112
+      }
+    },
+    {
+      "id": "bharatgenai/Param-1",
+      "license": "apache-2.0",
+      "params": "2.9B",
+      "usable": true,
+      "vocab_size": 256000,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 1.6428,
+        "tokens_per_word_median": 1.6129,
+        "tokens_per_char": 0.3265,
+        "bytes_per_token": 7.9757,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 8822
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 1.2584,
+        "tokens_per_word_median": 1.2361,
+        "tokens_per_char": 0.2557,
+        "bytes_per_token": 7.3214,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 112
+      }
+    },
+    {
+      "id": "soketlabs/pragna-1b",
+      "license": "apache-2.0",
+      "params": "1.0B",
+      "usable": true,
+      "vocab_size": 67991,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 1.5663,
+        "tokens_per_word_median": 1.5263,
+        "tokens_per_char": 0.3113,
+        "bytes_per_token": 8.3655,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 8411
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 1.573,
+        "tokens_per_word_median": 1.4722,
+        "tokens_per_char": 0.3196,
+        "bytes_per_token": 5.8571,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 140
+      }
+    },
+    {
+      "id": "sarvamai/sarvam-1",
+      "license": "NON-COMMERCIAL",
+      "params": "2.0B",
+      "usable": false,
+      "vocab_size": 68096,
+      "hindi": {
+        "n_sentences": 239,
+        "tokens_per_word": 1.26,
+        "tokens_per_word_median": 1.2353,
+        "tokens_per_char": 0.2504,
+        "bytes_per_token": 10.3993,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 6766
+      },
+      "hinglish": {
+        "n_sentences": 10,
+        "tokens_per_word": 1.3146,
+        "tokens_per_word_median": 1.275,
+        "tokens_per_char": 0.2671,
+        "bytes_per_token": 7.0085,
+        "roundtrip_mismatch_rate": 0.0,
+        "total_tokens": 117
+      }
+    },
+    {
+      "id": "google/gemma-3-4b-it",
+      "license": "gated",
+      "params": "4.3B",
+      "usable": false,
+      "error": "OSError: You are trying to access a gated repo."
+    }
+  ]
+}

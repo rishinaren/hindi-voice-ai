@@ -1,0 +1,1228 @@
+{
+  "hexgrad/Kokoro-82M": {
+    "id": "hexgrad/Kokoro-82M",
+    "group": "tts",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 11777762,
+    "total_weight_bytes": 28264709,
+    "n_files": 72,
+    "weight_files": [
+      {
+        "name": "voices/bf_isabella.pt",
+        "bytes": 523440
+      },
+      {
+        "name": "voices/zf_xiaoxiao.pt",
+        "bytes": 523440
+      },
+      {
+        "name": "voices/af_jessica.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/am_michael.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/jf_tebukuro.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/zf_xiaobei.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/zm_yunjian.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/zm_yunyang.pt",
+        "bytes": 523435
+      },
+      {
+        "name": "voices/af_nicole.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/am_fenrir.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/bm_daniel.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/bm_george.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/em_santa.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/pm_santa.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/zf_xiaoni.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/zf_xiaoyi.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/zm_yunxia.pt",
+        "bytes": 523430
+      },
+      {
+        "name": "voices/af_alloy.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/af_aoede.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/af_bella.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/af_heart.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/af_river.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/af_sarah.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/am_santa.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/bf_alice.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/bm_fable.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/bm_lewis.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/ff_siwis.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/hf_alpha.pt",
+        "bytes": 523425
+      },
+      {
+        "name": "voices/hm_omega.pt",
+        "bytes": 523425
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "DONATE.md",
+      "EVAL.md",
+      "README.md",
+      "SAMPLES.md",
+      "VOICES.md",
+      "config.json",
+      "eval/ArtificialAnalysis-2025-02-26.jpeg",
+      "eval/TTS_Arena-2025-02-26.jpeg",
+      "eval/TTS_Spaces_Arena-2025-02-26.jpeg",
+      "kokoro-v1_0.pth",
+      "samples/HEARME.wav",
+      "samples/af_heart_0.wav",
+      "samples/af_heart_1.wav",
+      "samples/af_heart_2.wav",
+      "samples/af_heart_3.wav",
+      "samples/af_heart_4.wav",
+      "samples/af_heart_5.wav",
+      "voices/af_alloy.pt",
+      "voices/af_aoede.pt",
+      "voices/af_bella.pt",
+      "voices/af_heart.pt",
+      "voices/af_jessica.pt",
+      "voices/af_kore.pt",
+      "voices/af_nicole.pt",
+      "voices/af_nova.pt",
+      "voices/af_river.pt",
+      "voices/af_sarah.pt",
+      "voices/af_sky.pt",
+      "voices/am_adam.pt",
+      "voices/am_echo.pt",
+      "voices/am_eric.pt",
+      "voices/am_fenrir.pt",
+      "voices/am_liam.pt",
+      "voices/am_michael.pt",
+      "voices/am_onyx.pt",
+      "voices/am_puck.pt",
+      "voices/am_santa.pt",
+      "voices/bf_alice.pt",
+      "voices/bf_emma.pt"
+    ]
+  },
+  "onnx-community/Kokoro-82M-v1.0-ONNX": {
+    "id": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "group": "tts",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 1412255,
+    "total_weight_bytes": 1447363167,
+    "n_files": 68,
+    "weight_files": [
+      {
+        "name": "onnx/model.onnx",
+        "bytes": 325532232
+      },
+      {
+        "name": "onnx/model_q4.onnx",
+        "bytes": 305215966
+      },
+      {
+        "name": "onnx/model_uint8.onnx",
+        "bytes": 177464632
+      },
+      {
+        "name": "onnx/model_fp16.onnx",
+        "bytes": 163234740
+      },
+      {
+        "name": "onnx/model_q4f16.onnx",
+        "bytes": 154586422
+      },
+      {
+        "name": "onnx/model_uint8f16.onnx",
+        "bytes": 114209226
+      },
+      {
+        "name": "onnx/model_quantized.onnx",
+        "bytes": 92361116
+      },
+      {
+        "name": "onnx/model_q8f16.onnx",
+        "bytes": 86033585
+      },
+      {
+        "name": "voices/af.bin",
+        "bytes": 524288
+      },
+      {
+        "name": "voices/af_alloy.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_aoede.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_bella.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_heart.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_jessica.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_kore.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_nicole.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_nova.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_river.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_sarah.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/af_sky.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_adam.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_echo.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_eric.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_fenrir.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_liam.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_michael.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_onyx.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_puck.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/am_santa.bin",
+        "bytes": 522240
+      },
+      {
+        "name": "voices/bf_alice.bin",
+        "bytes": 522240
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "config.json",
+      "onnx/model.onnx",
+      "onnx/model_fp16.onnx",
+      "onnx/model_q4.onnx",
+      "onnx/model_q4f16.onnx",
+      "onnx/model_q8f16.onnx",
+      "onnx/model_quantized.onnx",
+      "onnx/model_uint8.onnx",
+      "onnx/model_uint8f16.onnx",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "voices/af.bin",
+      "voices/af_alloy.bin",
+      "voices/af_aoede.bin",
+      "voices/af_bella.bin",
+      "voices/af_heart.bin",
+      "voices/af_jessica.bin",
+      "voices/af_kore.bin",
+      "voices/af_nicole.bin",
+      "voices/af_nova.bin",
+      "voices/af_river.bin",
+      "voices/af_sarah.bin",
+      "voices/af_sky.bin",
+      "voices/am_adam.bin",
+      "voices/am_echo.bin",
+      "voices/am_eric.bin",
+      "voices/am_fenrir.bin",
+      "voices/am_liam.bin",
+      "voices/am_michael.bin",
+      "voices/am_onyx.bin",
+      "voices/am_puck.bin",
+      "voices/am_santa.bin",
+      "voices/bf_alice.bin",
+      "voices/bf_emma.bin",
+      "voices/bf_isabella.bin",
+      "voices/bf_lily.bin",
+      "voices/bm_daniel.bin",
+      "voices/bm_fable.bin"
+    ]
+  },
+  "ai4bharat/indic-parler-tts": {
+    "id": "ai4bharat/indic-parler-tts",
+    "group": "tts",
+    "license": "apache-2.0",
+    "gated": true,
+    "downloads": 314436,
+    "total_weight_bytes": 3751321772,
+    "n_files": 10,
+    "weight_files": [
+      {
+        "name": "model.safetensors",
+        "bytes": 3751321772
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "config.json",
+      "generation_config.json",
+      "model.safetensors",
+      "preprocessor_config.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ]
+  },
+  "ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large": {
+    "id": "ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+    "group": "asr",
+    "license": "mit",
+    "gated": true,
+    "downloads": 1090,
+    "total_weight_bytes": 523192320,
+    "n_files": 3,
+    "weight_files": [
+      {
+        "name": "indicconformer_stt_hi_hybrid_rnnt_large.nemo",
+        "bytes": 523192320
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "indicconformer_stt_hi_hybrid_rnnt_large.nemo"
+    ]
+  },
+  "ai4bharat/indic-conformer-600m-multilingual": {
+    "id": "ai4bharat/indic-conformer-600m-multilingual",
+    "group": "asr",
+    "license": "mit",
+    "gated": true,
+    "downloads": 76700,
+    "total_weight_bytes": 85618770,
+    "n_files": 404,
+    "weight_files": [
+      {
+        "name": "assets/rnnt_decoder.onnx",
+        "bytes": 40680145
+      },
+      {
+        "name": "assets/ctc_decoder.onnx",
+        "bytes": 23095918
+      },
+      {
+        "name": "assets/encoder.onnx",
+        "bytes": 2976427
+      },
+      {
+        "name": "assets/joint_enc.onnx",
+        "bytes": 2628240
+      },
+      {
+        "name": "assets/joint_pred.onnx",
+        "bytes": 1645197
+      },
+      {
+        "name": "assets/joint_post_net_as.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_bn.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_brx.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_doi.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_gu.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_hi.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_kn.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_kok.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_ks.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_mai.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_ml.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_mni.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_mr.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_ne.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_or.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_pa.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_sa.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_sat.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_sd.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_ta.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_te.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_post_net_ur.onnx",
+        "bytes": 663185
+      },
+      {
+        "name": "assets/joint_pre_net.onnx",
+        "bytes": 2773
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "assets/Constant_1970_attr__value",
+      "assets/ctc_decoder.onnx",
+      "assets/encoder.onnx",
+      "assets/joint_enc.onnx",
+      "assets/joint_post_net_as.onnx",
+      "assets/joint_post_net_bn.onnx",
+      "assets/joint_post_net_brx.onnx",
+      "assets/joint_post_net_doi.onnx",
+      "assets/joint_post_net_gu.onnx",
+      "assets/joint_post_net_hi.onnx",
+      "assets/joint_post_net_kn.onnx",
+      "assets/joint_post_net_kok.onnx",
+      "assets/joint_post_net_ks.onnx",
+      "assets/joint_post_net_mai.onnx",
+      "assets/joint_post_net_ml.onnx",
+      "assets/joint_post_net_mni.onnx",
+      "assets/joint_post_net_mr.onnx",
+      "assets/joint_post_net_ne.onnx",
+      "assets/joint_post_net_or.onnx",
+      "assets/joint_post_net_pa.onnx",
+      "assets/joint_post_net_sa.onnx",
+      "assets/joint_post_net_sat.onnx",
+      "assets/joint_post_net_sd.onnx",
+      "assets/joint_post_net_ta.onnx",
+      "assets/joint_post_net_te.onnx",
+      "assets/joint_post_net_ur.onnx",
+      "assets/joint_pre_net.onnx",
+      "assets/joint_pred.onnx",
+      "assets/language_masks.json",
+      "assets/layers.0.conv.pointwise_conv1.bias",
+      "assets/layers.0.conv.pointwise_conv1.weight",
+      "assets/layers.0.conv.pointwise_conv2.weight",
+      "assets/layers.0.feed_forward1.linear1.bias",
+      "assets/layers.0.feed_forward2.linear1.bias",
+      "assets/layers.1.conv.pointwise_conv1.bias",
+      "assets/layers.1.conv.pointwise_conv1.weight",
+      "assets/layers.1.conv.pointwise_conv2.weight",
+      "assets/layers.1.feed_forward1.linear1.bias"
+    ]
+  },
+  "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx": {
+    "id": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
+    "group": "asr",
+    "license": "mit",
+    "gated": false,
+    "downloads": 938,
+    "total_weight_bytes": 138362827,
+    "n_files": 7,
+    "weight_files": [
+      {
+        "name": "model.int8.onnx",
+        "bytes": 137677313
+      },
+      {
+        "name": "model.onnx",
+        "bytes": 685514
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "config.json",
+      "model.int8.onnx",
+      "model.onnx",
+      "model.onnx_data",
+      "vocab.txt"
+    ]
+  },
+  "Oriserve/Whisper-Hindi2Hinglish-Prime": {
+    "id": "Oriserve/Whisper-Hindi2Hinglish-Prime",
+    "group": "asr",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 138326,
+    "total_weight_bytes": 6174112072,
+    "n_files": 26,
+    "weight_files": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4993448880
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 1180663192
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "added_tokens.json",
+      "audios/663eb653-d6b5-4fda-b5f2-9ef98adc0a61_0_1098400_1118688.wav",
+      "audios/c0637211-7384-4abc-af69-5aacf7549824_1_2417088_2444224.wav",
+      "audios/c0637211-7384-4abc-af69-5aacf7549824_1_2629072_2656224.wav",
+      "audios/c0faba11-27ba-4837-a2eb-ccd67be07f40_1_3185088_3227568.wav",
+      "audios/common_voice_hi_23796065.mp3",
+      "audios/common_voice_hi_40904697.mp3",
+      "audios/common_voice_hi_41429198.mp3",
+      "audios/common_voice_hi_41429259.mp3",
+      "audios/common_voice_hi_41666099.mp3",
+      "audios/f5e0178c-354c-40c9-b3a7-687c86240a77_1_1152496_1175488.wav",
+      "audios/f5e0178c-354c-40c9-b3a7-687c86240a77_1_2613728_2630112.wav",
+      "config.json",
+      "convert_hf2openai.json",
+      "generation_config.json",
+      "merges.txt",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "vasista22/whisper-hindi-small": {
+    "id": "vasista22/whisper-hindi-small",
+    "group": "asr",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 773,
+    "total_weight_bytes": 967102770,
+    "n_files": 14,
+    "weight_files": [
+      {
+        "name": "pytorch_model.bin",
+        "bytes": 967099139
+      },
+      {
+        "name": "training_args.bin",
+        "bytes": 3631
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "added_tokens.json",
+      "config.json",
+      "flax_model.msgpack",
+      "generation_config.json",
+      "merges.txt",
+      "normalizer.json",
+      "preprocessor_config.json",
+      "pytorch_model.bin",
+      "special_tokens_map.json",
+      "tokenizer_config.json",
+      "training_args.bin",
+      "vocab.json"
+    ]
+  },
+  "collabora/whisper-small-hindi": {
+    "id": "collabora/whisper-small-hindi",
+    "group": "asr",
+    "license": "cc-by-4.0",
+    "gated": false,
+    "downloads": 354,
+    "total_weight_bytes": 1934098254,
+    "n_files": 14,
+    "weight_files": [
+      {
+        "name": "pytorch_model.bin",
+        "bytes": 967103174
+      },
+      {
+        "name": "model.safetensors",
+        "bytes": 966995080
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "added_tokens.json",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model.safetensors",
+      "normalizer.json",
+      "preprocessor_config.json",
+      "pytorch_model.bin",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "Qwen/Qwen3.5-4B": {
+    "id": "Qwen/Qwen3.5-4B",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 6473426,
+    "total_weight_bytes": 9319828096,
+    "n_files": 14,
+    "weight_files": [
+      {
+        "name": "model.safetensors-00001-of-00002.safetensors",
+        "bytes": 5329398688
+      },
+      {
+        "name": "model.safetensors-00002-of-00002.safetensors",
+        "bytes": 3990429408
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "LICENSE",
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "merges.txt",
+      "model.safetensors-00001-of-00002.safetensors",
+      "model.safetensors-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "video_preprocessor_config.json",
+      "vocab.json"
+    ]
+  },
+  "Qwen/Qwen3-4B-Instruct-2507": {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 3246795,
+    "total_weight_bytes": 8044982000,
+    "n_files": 13,
+    "weight_files": [
+      {
+        "name": "model-00002-of-00003.safetensors",
+        "bytes": 3987450520
+      },
+      {
+        "name": "model-00001-of-00003.safetensors",
+        "bytes": 3957900840
+      },
+      {
+        "name": "model-00003-of-00003.safetensors",
+        "bytes": 99630640
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "LICENSE",
+      "README.md",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model-00001-of-00003.safetensors",
+      "model-00002-of-00003.safetensors",
+      "model-00003-of-00003.safetensors",
+      "model.safetensors.index.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "unsloth/Qwen3.5-4B-GGUF": {
+    "id": "unsloth/Qwen3.5-4B-GGUF",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 1171565,
+    "total_weight_bytes": 71305681152,
+    "n_files": 28,
+    "weight_files": [
+      {
+        "name": "Qwen3.5-4B-BF16.gguf",
+        "bytes": 8424393632
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q8_K_XL.gguf",
+        "bytes": 5952048288
+      },
+      {
+        "name": "Qwen3.5-4B-Q8_0.gguf",
+        "bytes": 4482403488
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q6_K_XL.gguf",
+        "bytes": 4145548448
+      },
+      {
+        "name": "Qwen3.5-4B-Q6_K.gguf",
+        "bytes": 3525956768
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+        "bytes": 3250869408
+      },
+      {
+        "name": "Qwen3.5-4B-Q5_K_M.gguf",
+        "bytes": 3143656608
+      },
+      {
+        "name": "Qwen3.5-4B-Q5_K_S.gguf",
+        "bytes": 3024934048
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+        "bytes": 2912109728
+      },
+      {
+        "name": "Qwen3.5-4B-Q4_1.gguf",
+        "bytes": 2784416928
+      },
+      {
+        "name": "Qwen3.5-4B-Q4_K_M.gguf",
+        "bytes": 2740937888
+      },
+      {
+        "name": "Qwen3.5-4B-Q4_K_S.gguf",
+        "bytes": 2590430368
+      },
+      {
+        "name": "Qwen3.5-4B-Q4_0.gguf",
+        "bytes": 2583221408
+      },
+      {
+        "name": "Qwen3.5-4B-IQ4_NL.gguf",
+        "bytes": 2579944608
+      },
+      {
+        "name": "Qwen3.5-4B-IQ4_XS.gguf",
+        "bytes": 2477053088
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q3_K_XL.gguf",
+        "bytes": 2436420768
+      },
+      {
+        "name": "Qwen3.5-4B-Q3_K_M.gguf",
+        "bytes": 2293388448
+      },
+      {
+        "name": "Qwen3.5-4B-Q3_K_S.gguf",
+        "bytes": 2105791648
+      },
+      {
+        "name": "Qwen3.5-4B-UD-IQ3_XXS.gguf",
+        "bytes": 1949047968
+      },
+      {
+        "name": "Qwen3.5-4B-UD-Q2_K_XL.gguf",
+        "bytes": 1940825248
+      },
+      {
+        "name": "Qwen3.5-4B-UD-IQ2_M.gguf",
+        "bytes": 1759997088
+      },
+      {
+        "name": "Qwen3.5-4B-UD-IQ2_XXS.gguf",
+        "bytes": 1520217248
+      },
+      {
+        "name": "mmproj-F32.gguf",
+        "bytes": 1334075072
+      },
+      {
+        "name": "mmproj-BF16.gguf",
+        "bytes": 675569344
+      },
+      {
+        "name": "mmproj-F16.gguf",
+        "bytes": 672423616
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "Qwen3.5-4B-BF16.gguf",
+      "Qwen3.5-4B-IQ4_NL.gguf",
+      "Qwen3.5-4B-IQ4_XS.gguf",
+      "Qwen3.5-4B-Q3_K_M.gguf",
+      "Qwen3.5-4B-Q3_K_S.gguf",
+      "Qwen3.5-4B-Q4_0.gguf",
+      "Qwen3.5-4B-Q4_1.gguf",
+      "Qwen3.5-4B-Q4_K_M.gguf",
+      "Qwen3.5-4B-Q4_K_S.gguf",
+      "Qwen3.5-4B-Q5_K_M.gguf",
+      "Qwen3.5-4B-Q5_K_S.gguf",
+      "Qwen3.5-4B-Q6_K.gguf",
+      "Qwen3.5-4B-Q8_0.gguf",
+      "Qwen3.5-4B-UD-IQ2_M.gguf",
+      "Qwen3.5-4B-UD-IQ2_XXS.gguf",
+      "Qwen3.5-4B-UD-IQ3_XXS.gguf",
+      "Qwen3.5-4B-UD-Q2_K_XL.gguf",
+      "Qwen3.5-4B-UD-Q3_K_XL.gguf",
+      "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+      "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+      "Qwen3.5-4B-UD-Q6_K_XL.gguf",
+      "Qwen3.5-4B-UD-Q8_K_XL.gguf",
+      "README.md",
+      "imatrix_unsloth.gguf_file",
+      "mmproj-BF16.gguf",
+      "mmproj-F16.gguf",
+      "mmproj-F32.gguf"
+    ]
+  },
+  "HuggingFaceTB/SmolLM3-3B": {
+    "id": "HuggingFaceTB/SmolLM3-3B",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 867643,
+    "total_weight_bytes": 6150235008,
+    "n_files": 12,
+    "weight_files": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4966315264
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 1183919744
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "notebook.ipynb",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ]
+  },
+  "ggml-org/SmolLM3-3B-GGUF": {
+    "id": "ggml-org/SmolLM3-3B-GGUF",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 7627,
+    "total_weight_bytes": 11349219360,
+    "n_files": 5,
+    "weight_files": [
+      {
+        "name": "SmolLM3-f16.gguf",
+        "bytes": 6158339424
+      },
+      {
+        "name": "SmolLM3-Q8_0.gguf",
+        "bytes": 3275574624
+      },
+      {
+        "name": "SmolLM3-Q4_K_M.gguf",
+        "bytes": 1915305312
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "SmolLM3-Q4_K_M.gguf",
+      "SmolLM3-Q8_0.gguf",
+      "SmolLM3-f16.gguf"
+    ]
+  },
+  "ibm-granite/granite-4.0-micro": {
+    "id": "ibm-granite/granite-4.0-micro",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 123665,
+    "total_weight_bytes": 6805711176,
+    "n_files": 14,
+    "weight_files": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4918145376
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 1887565800
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "model.sig",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "ibm-granite/granite-4.0-micro-GGUF": {
+    "id": "ibm-granite/granite-4.0-micro-GGUF",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 4930,
+    "total_weight_bytes": 37783789120,
+    "n_files": 17,
+    "weight_files": [
+      {
+        "name": "granite-4.0-micro-bf16.gguf",
+        "bytes": 6809656768
+      },
+      {
+        "name": "granite-4.0-micro-Q8_0.gguf",
+        "bytes": 3619691968
+      },
+      {
+        "name": "granite-4.0-micro-Q6_K.gguf",
+        "bytes": 2795617728
+      },
+      {
+        "name": "granite-4.0-micro-Q5_1.gguf",
+        "bytes": 2574433728
+      },
+      {
+        "name": "granite-4.0-micro-Q5_K_M.gguf",
+        "bytes": 2437012928
+      },
+      {
+        "name": "granite-4.0-micro-Q5_0.gguf",
+        "bytes": 2377825728
+      },
+      {
+        "name": "granite-4.0-micro-Q5_K_S.gguf",
+        "bytes": 2377825728
+      },
+      {
+        "name": "granite-4.0-micro-Q4_1.gguf",
+        "bytes": 2181217728
+      },
+      {
+        "name": "granite-4.0-micro-Q4_K_M.gguf",
+        "bytes": 2099502528
+      },
+      {
+        "name": "granite-4.0-micro-Q4_K_S.gguf",
+        "bytes": 1998372288
+      },
+      {
+        "name": "granite-4.0-micro-Q4_0.gguf",
+        "bytes": 1984609728
+      },
+      {
+        "name": "granite-4.0-micro-Q3_K_L.gguf",
+        "bytes": 1864187328
+      },
+      {
+        "name": "granite-4.0-micro-Q3_K_M.gguf",
+        "bytes": 1725578688
+      },
+      {
+        "name": "granite-4.0-micro-Q3_K_S.gguf",
+        "bytes": 1566817728
+      },
+      {
+        "name": "granite-4.0-micro-Q2_K.gguf",
+        "bytes": 1371438528
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "granite-4.0-micro-Q2_K.gguf",
+      "granite-4.0-micro-Q3_K_L.gguf",
+      "granite-4.0-micro-Q3_K_M.gguf",
+      "granite-4.0-micro-Q3_K_S.gguf",
+      "granite-4.0-micro-Q4_0.gguf",
+      "granite-4.0-micro-Q4_1.gguf",
+      "granite-4.0-micro-Q4_K_M.gguf",
+      "granite-4.0-micro-Q4_K_S.gguf",
+      "granite-4.0-micro-Q5_0.gguf",
+      "granite-4.0-micro-Q5_1.gguf",
+      "granite-4.0-micro-Q5_K_M.gguf",
+      "granite-4.0-micro-Q5_K_S.gguf",
+      "granite-4.0-micro-Q6_K.gguf",
+      "granite-4.0-micro-Q8_0.gguf",
+      "granite-4.0-micro-bf16.gguf"
+    ]
+  },
+  "sarvamai/sarvam-1": {
+    "id": "sarvamai/sarvam-1",
+    "group": "llm",
+    "license": null,
+    "gated": false,
+    "downloads": 8207,
+    "total_weight_bytes": 5050205104,
+    "n_files": 12,
+    "weight_files": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4771283760
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 278921344
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "LICENSE.md",
+      "README.md",
+      "config.json",
+      "generation_config.json",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ]
+  },
+  "sarvamai/sarvam-1-v0.5": {
+    "id": "sarvamai/sarvam-1-v0.5",
+    "group": "llm",
+    "license": "other",
+    "gated": false,
+    "downloads": 3297,
+    "total_weight_bytes": 5017699248,
+    "n_files": 12,
+    "weight_files": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 4755030832
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 262668416
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "LICENSE.md",
+      "README.md",
+      "config.json",
+      "generation_config.json",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors",
+      "model.safetensors.index.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer.model",
+      "tokenizer_config.json"
+    ]
+  },
+  "mlx-community/Qwen3.5-4B-4bit": {
+    "id": "mlx-community/Qwen3.5-4B-4bit",
+    "group": "llm",
+    "license": null,
+    "gated": false,
+    "downloads": 18232,
+    "total_weight_bytes": 3034300695,
+    "n_files": 11,
+    "weight_files": [
+      {
+        "name": "model.safetensors",
+        "bytes": 3034300695
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "chat_template.jinja",
+      "config.json",
+      "model.safetensors",
+      "model.safetensors.index.json",
+      "preprocessor_config.json",
+      "processor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "video_preprocessor_config.json",
+      "vocab.json"
+    ]
+  },
+  "mlx-community/SmolLM3-3B-4bit": {
+    "id": "mlx-community/SmolLM3-3B-4bit",
+    "group": "llm",
+    "license": "apache-2.0",
+    "gated": false,
+    "downloads": 2019,
+    "total_weight_bytes": 1730051993,
+    "n_files": 10,
+    "weight_files": [
+      {
+        "name": "model.safetensors",
+        "bytes": 1730051993
+      }
+    ],
+    "all_files_sample": [
+      ".gitattributes",
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "model.safetensors",
+      "model.safetensors.index.json",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ]
+  }
+}

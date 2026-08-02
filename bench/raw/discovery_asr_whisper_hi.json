@@ -1,0 +1,361 @@
+[
+  {
+    "id": "Oriserve/Whisper-Hindi2Hinglish-Prime",
+    "license": "apache-2.0",
+    "downloads": 138326,
+    "likes": 15,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "audio",
+      "whisper-event",
+      "pytorch",
+      "hinglish",
+      "en",
+      "hi",
+      "base_model:openai/whisper-large-v3",
+      "base_model:finetune:openai/whisper-large-v3"
+    ]
+  },
+  {
+    "id": "Oriserve/Whisper-Hindi2Hinglish-Apex",
+    "license": "apache-2.0",
+    "downloads": 126169,
+    "likes": 8,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "audio",
+      "whisper-event",
+      "pytorch",
+      "hinglish",
+      "en",
+      "hi",
+      "base_model:openai/whisper-large-v3-turbo",
+      "base_model:finetune:openai/whisper-large-v3-turbo"
+    ]
+  },
+  {
+    "id": "ARTPARK-IISc/whisper-large-v3-vaani-hindi",
+    "license": "apache-2.0",
+    "downloads": 1673,
+    "likes": 14,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "hi",
+      "dataset:ARTPARK-IISc/Vaani",
+      "base_model:openai/whisper-small",
+      "base_model:finetune:openai/whisper-small"
+    ]
+  },
+  {
+    "id": "Oriserve/Whisper-Hindi2Hinglish-Swift",
+    "license": "apache-2.0",
+    "downloads": 1661,
+    "likes": 13,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "audio",
+      "whisper-event",
+      "pytorch",
+      "en",
+      "hi",
+      "base_model:openai/whisper-base",
+      "base_model:finetune:openai/whisper-base",
+      "model-index"
+    ]
+  },
+  {
+    "id": "vasista22/whisper-hindi-large-v2",
+    "license": "apache-2.0",
+    "downloads": 1321,
+    "likes": 50,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "pytorch",
+      "jax",
+      "whisper",
+      "automatic-speech-recognition",
+      "whisper-event",
+      "hi",
+      "model-index",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "AtharvaMaskarQuanthm/faster-whisper-large-v2-hindi-lora-finetuned-merged",
+    "license": null,
+    "downloads": 792,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": []
+  },
+  {
+    "id": "vasista22/whisper-hindi-small",
+    "license": "apache-2.0",
+    "downloads": 773,
+    "likes": 26,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "pytorch",
+      "jax",
+      "whisper",
+      "automatic-speech-recognition",
+      "whisper-event",
+      "hi",
+      "model-index",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "Amitmax/whisper-vaani-hindi-vani-v4",
+    "license": null,
+    "downloads": 658,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "Amitmax/whisper-vaani-hindi-vani-v5",
+    "license": null,
+    "downloads": 572,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "Amitmax/whisper-vaani-hindi-vani-v2",
+    "license": null,
+    "downloads": 524,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "vasista22/whisper-hindi-medium",
+    "license": "apache-2.0",
+    "downloads": 519,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "pytorch",
+      "jax",
+      "whisper",
+      "automatic-speech-recognition",
+      "whisper-event",
+      "hi",
+      "model-index",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "collabora/whisper-small-hindi",
+    "license": "cc-by-4.0",
+    "downloads": 354,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "pytorch",
+      "safetensors",
+      "whisper"
+    ]
+  },
+  {
+    "id": "collabora/whisper-medium-hindi",
+    "license": "cc-by-4.0",
+    "downloads": 345,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "pytorch",
+      "safetensors",
+      "whisper"
+    ]
+  },
+  {
+    "id": "Tachyeon/whisper-large-v3-turbo-hindi-lora",
+    "license": "apache-2.0",
+    "downloads": 138,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "peft",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "hindi",
+      "lora",
+      "speech-to-text",
+      "fine-tuned",
+      "hi",
+      "dataset:google/fleurs",
+      "base_model:openai/whisper-large-v3-turbo",
+      "base_model:adapter:openai/whisper-large-v3-turbo"
+    ]
+  },
+  {
+    "id": "shujaAK/whisper-medium-hindi-hinglish-asr-fine-tuned",
+    "license": "apache-2.0",
+    "downloads": 134,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "speech-recognition",
+      "hindi",
+      "hinglish",
+      "fine-tuning",
+      "hi",
+      "en",
+      "base_model:openai/whisper-medium",
+      "base_model:finetune:openai/whisper-medium"
+    ]
+  },
+  {
+    "id": "Amitmax/whisper-vaani-hindi-vani-v2_largev3",
+    "license": null,
+    "downloads": 117,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX",
+    "license": "apache-2.0",
+    "downloads": 116,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers.js",
+      "onnx",
+      "whisper",
+      "automatic-speech-recognition",
+      "hinglish",
+      "code-switching",
+      "hi",
+      "en",
+      "base_model:Oriserve/Whisper-Hindi2Hinglish-Swift",
+      "base_model:quantized:Oriserve/Whisper-Hindi2Hinglish-Swift"
+    ]
+  },
+  {
+    "id": "collabora/whisper-large-v2-hindi",
+    "license": "cc-by-4.0",
+    "downloads": 111,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "safetensors",
+      "whisper"
+    ]
+  },
+  {
+    "id": "collabora/whisper-tiny-hindi",
+    "license": "cc-by-4.0",
+    "downloads": 95,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "pytorch",
+      "safetensors",
+      "whisper"
+    ]
+  },
+  {
+    "id": "Amitmax/whisper-vaani-hindi-vani-v3",
+    "license": null,
+    "downloads": 76,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "whisper",
+      "automatic-speech-recognition",
+      "endpoints_compatible"
+    ]
+  }
+]

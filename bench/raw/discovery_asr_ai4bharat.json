@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ai4bharat/indic-conformer-600m-multilingual",
+    "license": "mit",
+    "downloads": 76700,
+    "likes": 102,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "onnx",
+      "automatic-speech-recognition",
+      "custom_code",
+      "eval-results"
+    ]
+  },
+  {
+    "id": "ai4bharat/MahaDhwani_pretrained_conformer",
+    "license": "mit",
+    "downloads": 23,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition"
+    ]
+  }
+]

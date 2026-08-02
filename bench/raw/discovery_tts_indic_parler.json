@@ -1,0 +1,197 @@
+[
+  {
+    "id": "ai4bharat/indic-parler-tts",
+    "license": "apache-2.0",
+    "downloads": 314436,
+    "likes": 279,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "parler_tts",
+      "text-generation",
+      "text-to-speech",
+      "annotation",
+      "en",
+      "as",
+      "bn",
+      "gu",
+      "hi",
+      "kn"
+    ]
+  },
+  {
+    "id": "ai4bharat/indic-parler-tts-pretrained",
+    "license": "apache-2.0",
+    "downloads": 1175,
+    "likes": 12,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "parler_tts",
+      "text-generation",
+      "text-to-speech",
+      "annotation",
+      "en",
+      "as",
+      "bn",
+      "gu",
+      "hi",
+      "kn"
+    ]
+  },
+  {
+    "id": "naklitechie/indic-parler-tts",
+    "license": "apache-2.0",
+    "downloads": 292,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "parler_tts",
+      "text-generation",
+      "text-to-speech",
+      "annotation",
+      "en",
+      "as",
+      "bn",
+      "gu",
+      "hi",
+      "kn"
+    ]
+  },
+  {
+    "id": "RXD03/indic-parler-tts",
+    "license": "apache-2.0",
+    "downloads": 269,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "parler_tts",
+      "text-generation",
+      "text-to-speech",
+      "annotation",
+      "en",
+      "as",
+      "bn",
+      "gu",
+      "hi",
+      "kn"
+    ]
+  },
+  {
+    "id": "jaspalsinghsaluja/indic-parler-tts-pan-jail_chittian-finetuned",
+    "license": null,
+    "downloads": 148,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "safetensors",
+      "parler_tts"
+    ]
+  },
+  {
+    "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v2.6-cosine-oov",
+    "license": null,
+    "downloads": 135,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "parler-tts",
+      "safetensors",
+      "parler_tts",
+      "text-to-speech",
+      "nepali",
+      "finetuned",
+      "ne"
+    ]
+  },
+  {
+    "id": "Yogi5/indic-parler-tts-backup",
+    "license": "apache-2.0",
+    "downloads": 66,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "parler_tts",
+      "text-generation",
+      "text-to-speech",
+      "annotation",
+      "en",
+      "as",
+      "bn",
+      "gu",
+      "hi",
+      "kn"
+    ]
+  },
+  {
+    "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v3-cosine-oov",
+    "license": null,
+    "downloads": 61,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "parler-tts",
+      "safetensors",
+      "parler_tts",
+      "text-to-speech",
+      "nepali",
+      "finetuned",
+      "ne"
+    ]
+  },
+  {
+    "id": "lilgoose777/indic-parler-tts-nepali-finetuned-vnew",
+    "license": null,
+    "downloads": 58,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "safetensors",
+      "parler_tts"
+    ]
+  },
+  {
+    "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v4.1-slr",
+    "license": null,
+    "downloads": 50,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "text-to-speech",
+    "gated": null,
+    "tags": [
+      "parler-tts",
+      "safetensors",
+      "parler_tts",
+      "text-to-speech",
+      "nepali",
+      "finetuned",
+      "ne"
+    ]
+  }
+]

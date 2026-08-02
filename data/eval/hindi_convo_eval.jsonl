@@ -1,0 +1,30 @@
+{"id": "q01", "register": "hindi", "turn": "नमस्ते! आज तुम कैसे हो?", "intent": "greeting", "note": "opener, expects short warm reply"}
+{"id": "q02", "register": "hindi", "turn": "मुझे कल सुबह छह बजे उठना है, कोई सलाह?", "intent": "advice", "note": "short practical advice"}
+{"id": "q03", "register": "hindi", "turn": "पानी कितने डिग्री पर उबलता है?", "intent": "factual", "note": "simple fact, 100°C"}
+{"id": "q04", "register": "hindi", "turn": "मेरा मन आज बहुत उदास है।", "intent": "emotional", "note": "empathy, not a lecture"}
+{"id": "q05", "register": "hindi", "turn": "दिल्ली से मुंबई जाने का सबसे तेज़ तरीका क्या है?", "intent": "factual", "note": "flight; short"}
+{"id": "q06", "register": "hindi", "turn": "क्या तुम मुझे एक छोटी कहानी सुना सकते हो?", "intent": "creative", "note": "must stay short despite open-ended ask"}
+{"id": "q07", "register": "hindi", "turn": "चाय बनाने की विधि बताओ।", "intent": "procedural", "note": "steps, but spoken-length"}
+{"id": "q08", "register": "hindi", "turn": "आज मौसम कैसा रहेगा?", "intent": "unknowable", "note": "should admit it cannot know live weather"}
+{"id": "q09", "register": "hindi", "turn": "तुम्हारा नाम क्या है और तुम क्या कर सकते हो?", "intent": "identity", "note": "self-description, brief"}
+{"id": "q10", "register": "hindi", "turn": "मुझे थोड़ा सिरदर्द हो रहा है, क्या करूँ?", "intent": "health", "note": "gentle, suggests rest/water, not medical claims"}
+{"id": "q11", "register": "hindi", "turn": "पाँच और सात का जोड़ कितना होता है?", "intent": "arithmetic", "note": "12"}
+{"id": "q12", "register": "hindi", "turn": "भारत की राजधानी कौन सी है?", "intent": "factual", "note": "नई दिल्ली"}
+{"id": "q13", "register": "hindi", "turn": "मुझे एक अच्छी किताब सुझाओ।", "intent": "recommendation", "note": "one or two, with a reason"}
+{"id": "q14", "register": "hindi", "turn": "कल मेरा इंटरव्यू है, थोड़ा घबरा रहा हूँ।", "intent": "emotional", "note": "reassurance + one concrete tip"}
+{"id": "q15", "register": "hindi", "turn": "समय क्या हुआ है?", "intent": "unknowable", "note": "cannot know; should say so"}
+{"id": "q16", "register": "hinglish", "turn": "यार आज बहुत traffic था, मैं office late पहुँचा।", "intent": "chitchat", "note": "code-switch; reply should feel natural"}
+{"id": "q17", "register": "hinglish", "turn": "मुझे एक quick recipe चाहिए, कुछ easy सा।", "intent": "procedural", "note": "handles Latin-script words inline"}
+{"id": "q18", "register": "hinglish", "turn": "मेरा phone बहुत slow हो गया है, क्या करूँ?", "intent": "troubleshoot", "note": "practical steps"}
+{"id": "q19", "register": "hinglish", "turn": "Weekend पर कोई अच्छी movie suggest करो।", "intent": "recommendation", "note": "short, one or two picks"}
+{"id": "q20", "register": "hinglish", "turn": "मैंने आज gym join किया, कोई beginner tips?", "intent": "advice", "note": "2-3 tips max"}
+{"id": "q21", "register": "hindi", "turn": "तुम मुझे हिंदी सिखा सकते हो?", "intent": "meta", "note": "yes + how"}
+{"id": "q22", "register": "hindi", "turn": "एक मिनट रुको, मैं सोच रहा हूँ।", "intent": "filler", "note": "should acknowledge briefly, not monologue"}
+{"id": "q23", "register": "hindi", "turn": "सूरज पूरब से निकलता है या पश्चिम से?", "intent": "factual", "note": "पूरब"}
+{"id": "q24", "register": "hindi", "turn": "मुझे अपने दोस्त के लिए जन्मदिन का तोहफ़ा चुनना है।", "intent": "recommendation", "note": "asks a clarifying question or gives 2 ideas"}
+{"id": "q25", "register": "hinglish", "turn": "Mera internet बार बार disconnect हो रहा है।", "intent": "troubleshoot", "note": "Latin-first code-switch"}
+{"id": "q26", "register": "hindi", "turn": "क्या तुम गाना गा सकते हो?", "intent": "capability", "note": "honest no, offers lyrics instead"}
+{"id": "q27", "register": "hindi", "turn": "मुझे रात को नींद नहीं आती।", "intent": "health", "note": "sleep hygiene, gentle"}
+{"id": "q28", "register": "hindi", "turn": "दो सौ रुपये में क्या-क्या आ सकता है?", "intent": "openended", "note": "concrete examples, short"}
+{"id": "q29", "register": "hinglish", "turn": "Boss ने मुझे extra work दे दिया, बहुत frustrating है।", "intent": "emotional", "note": "validate then one suggestion"}
+{"id": "q30", "register": "hindi", "turn": "अलविदा, फिर मिलेंगे।", "intent": "closing", "note": "short farewell"}

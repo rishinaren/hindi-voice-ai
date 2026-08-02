@@ -1,0 +1,327 @@
+[
+  {
+    "id": "ai4bharat/indic-conformer-600m-multilingual",
+    "license": "mit",
+    "downloads": 76700,
+    "likes": 102,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "onnx",
+      "automatic-speech-recognition",
+      "custom_code",
+      "eval-results"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 1090,
+    "likes": 10,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "hi"
+    ]
+  },
+  {
+    "id": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
+    "license": "mit",
+    "downloads": 938,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "onnx-asr",
+      "onnx",
+      "nemo-conformer-ctc",
+      "automatic-speech-recognition",
+      "nemo",
+      "hi",
+      "base_model:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+      "base_model:quantized:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 659,
+    "likes": 6,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "ta"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_ks_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 484,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "ks"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_as_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 292,
+    "likes": 4,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "as"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_bn_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 271,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "bn"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_gu_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 176,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "gu"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_kn_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 165,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "kn"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_or_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 158,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "or"
+    ]
+  },
+  {
+    "id": "phequals/indic-conformer-600m-multilingual-coreml-rnnt",
+    "license": "mit",
+    "downloads": 155,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "coreml",
+      "automatic-speech-recognition",
+      "rnnt",
+      "conformer",
+      "indic-asr",
+      "muesli",
+      "hi",
+      "bn",
+      "mr",
+      "te",
+      "ta",
+      "ml"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_ml_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 143,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "ml"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_pa_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 140,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "pa"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 131,
+    "likes": 5,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "te"
+    ]
+  },
+  {
+    "id": "Singla0009/IndicConformer-GGUF",
+    "license": "cc-by-4.0",
+    "downloads": 130,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "gguf",
+      "audio",
+      "speech",
+      "indicconformer",
+      "parakeet-cpp",
+      "ASR",
+      "edge-ai",
+      "automatic-speech-recognition",
+      "hi",
+      "pa",
+      "base_model:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+      "base_model:quantized:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large"
+    ]
+  },
+  {
+    "id": "mradermacher/IndicConformer-Hindi-GGUF",
+    "license": null,
+    "downloads": 122,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "en",
+      "base_model:Tejxl/IndicConformer-Hindi",
+      "base_model:quantized:Tejxl/IndicConformer-Hindi",
+      "endpoints_compatible",
+      "feature-extraction"
+    ]
+  },
+  {
+    "id": "mradermacher/IndicConformer-Telgu-GGUF",
+    "license": null,
+    "downloads": 117,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "en",
+      "base_model:Tejxl/IndicConformer-Telgu",
+      "base_model:quantized:Tejxl/IndicConformer-Telgu",
+      "endpoints_compatible",
+      "feature-extraction"
+    ]
+  },
+  {
+    "id": "mradermacher/IndicConformer-Maithili-GGUF",
+    "license": null,
+    "downloads": 102,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "en",
+      "base_model:Tejxl/IndicConformer-Maithili",
+      "base_model:quantized:Tejxl/IndicConformer-Maithili",
+      "endpoints_compatible",
+      "feature-extraction"
+    ]
+  },
+  {
+    "id": "ai4bharat/indicconformer_stt_mr_hybrid_ctc_rnnt_large",
+    "license": "mit",
+    "downloads": 98,
+    "likes": 7,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "automatic-speech-recognition",
+      "mr"
+    ]
+  },
+  {
+    "id": "surindersinghssj/indicconformer-pa-v3-kirtan",
+    "license": "apache-2.0",
+    "downloads": 96,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": "automatic-speech-recognition",
+    "gated": null,
+    "tags": [
+      "nemo",
+      "onnx",
+      "automatic-speech-recognition",
+      "gurbani",
+      "gurmukhi",
+      "punjabi",
+      "conformer",
+      "ai4bharat",
+      "kirtan",
+      "pa",
+      "dataset:surindersinghssj/gurbani-kirtan-yt-captions-300h-canonical",
+      "dataset:surindersinghssj/gurbani-sehajpath-yt-captions-canonical"
+    ]
+  }
+]

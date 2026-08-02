@@ -46,3 +46,6 @@ logs/venv_setup.log
 *.key
 *.pem
 secrets/
+
+# TTS sample WAVs are proof artifacts but bulky; keep a curated few in demo/
+bench/tts_samples/

@@ -1,0 +1,413 @@
+[
+  {
+    "id": "Qwen/Qwen3.5-4B",
+    "license": "apache-2.0",
+    "downloads": 6473426,
+    "likes": 777,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5",
+      "image-text-to-text",
+      "conversational",
+      "base_model:Qwen/Qwen3.5-4B-Base",
+      "base_model:finetune:Qwen/Qwen3.5-4B-Base",
+      "eval-results",
+      "endpoints_compatible",
+      "deploy:sagemaker",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-4B",
+    "license": "apache-2.0",
+    "downloads": 4538413,
+    "likes": 668,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "conversational",
+      "base_model:Qwen/Qwen3-4B-Base",
+      "base_model:finetune:Qwen/Qwen3-4B-Base",
+      "text-generation-inference",
+      "endpoints_compatible",
+      "deploy:sagemaker",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-VL-4B-Instruct",
+    "license": "apache-2.0",
+    "downloads": 3885215,
+    "likes": 432,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_vl",
+      "image-text-to-text",
+      "conversational",
+      "eval-results",
+      "endpoints_compatible",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-Embedding-4B",
+    "license": "apache-2.0",
+    "downloads": 3251341,
+    "likes": 304,
+    "last_modified": "None",
+    "pipeline_tag": "feature-extraction",
+    "gated": null,
+    "tags": [
+      "sentence-transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "transformers",
+      "sentence-similarity",
+      "feature-extraction",
+      "text-embeddings-inference",
+      "base_model:Qwen/Qwen3-4B-Base",
+      "base_model:finetune:Qwen/Qwen3-4B-Base",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "license": "apache-2.0",
+    "downloads": 3246795,
+    "likes": 909,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "conversational",
+      "eval-results",
+      "text-generation-inference",
+      "endpoints_compatible",
+      "deploy:sagemaker",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-Reranker-4B",
+    "license": "apache-2.0",
+    "downloads": 2684547,
+    "likes": 151,
+    "last_modified": "None",
+    "pipeline_tag": "text-ranking",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "sentence-transformers",
+      "text-ranking",
+      "base_model:Qwen/Qwen3-4B-Base",
+      "base_model:finetune:Qwen/Qwen3-4B-Base",
+      "endpoints_compatible",
+      "deploy:sagemaker"
+    ]
+  },
+  {
+    "id": "cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit",
+    "license": "apache-2.0",
+    "downloads": 1375902,
+    "likes": 91,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5_moe",
+      "image-text-to-text",
+      "conversational",
+      "base_model:Qwen/Qwen3.6-35B-A3B",
+      "base_model:quantized:Qwen/Qwen3.6-35B-A3B",
+      "endpoints_compatible",
+      "4-bit",
+      "awq",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "unsloth/Qwen3.5-4B-GGUF",
+    "license": "apache-2.0",
+    "downloads": 1171565,
+    "likes": 356,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "unsloth",
+      "image-text-to-text",
+      "base_model:Qwen/Qwen3.5-4B",
+      "base_model:quantized:Qwen/Qwen3.5-4B",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "license": "apache-2.0",
+    "downloads": 1139266,
+    "likes": 78,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "conversational",
+      "base_model:Qwen/Qwen3-4B-Instruct-2507",
+      "base_model:quantized:Qwen/Qwen3-4B-Instruct-2507",
+      "text-generation-inference",
+      "endpoints_compatible",
+      "fp8",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "lmstudio-community/Qwen3.6-27B-MLX-4bit",
+    "license": "apache-2.0",
+    "downloads": 954319,
+    "likes": 15,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5",
+      "image-text-to-text",
+      "mlx",
+      "conversational",
+      "base_model:Qwen/Qwen3.6-27B",
+      "base_model:quantized:Qwen/Qwen3.6-27B",
+      "endpoints_compatible",
+      "4-bit"
+    ]
+  },
+  {
+    "id": "phanviethoang1512/qwen3.5-4b-base-osim-253991",
+    "license": null,
+    "downloads": 921529,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "safetensors",
+      "qwen3_5"
+    ]
+  },
+  {
+    "id": "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+    "license": "apache-2.0",
+    "downloads": 795834,
+    "likes": 17,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5",
+      "image-text-to-text",
+      "conversational",
+      "base_model:Qwen/Qwen3.5-4B",
+      "base_model:quantized:Qwen/Qwen3.5-4B",
+      "endpoints_compatible",
+      "compressed-tensors"
+    ]
+  },
+  {
+    "id": "cyankiwi/Qwen3-30B-A3B-Instruct-2507-AWQ-4bit",
+    "license": "apache-2.0",
+    "downloads": 767092,
+    "likes": 32,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_moe",
+      "text-generation",
+      "conversational",
+      "base_model:Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "base_model:quantized:Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "endpoints_compatible",
+      "compressed-tensors"
+    ]
+  },
+  {
+    "id": "Qwen/Qwen3-4B-Base",
+    "license": "apache-2.0",
+    "downloads": 707734,
+    "likes": 96,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "conversational",
+      "text-generation-inference",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "groxaxo/Qwen3.6-27B-GPTQ-Pro-4bit",
+    "license": "apache-2.0",
+    "downloads": 683186,
+    "likes": 39,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5",
+      "image-text-to-text",
+      "text-generation-inference",
+      "qwen",
+      "gptq",
+      "marlin",
+      "foem",
+      "conversational",
+      "en",
+      "base_model:Qwen/Qwen3.6-27B"
+    ]
+  },
+  {
+    "id": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+    "license": "apache-2.0",
+    "downloads": 635293,
+    "likes": 4,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5",
+      "image-text-to-text",
+      "mlx",
+      "conversational",
+      "base_model:Qwen/Qwen3.5-9B",
+      "base_model:quantized:Qwen/Qwen3.5-9B",
+      "endpoints_compatible",
+      "4-bit"
+    ]
+  },
+  {
+    "id": "boboliu/Qwen3-Reranker-4B-W4A16-G128",
+    "license": "apache-2.0",
+    "downloads": 583305,
+    "likes": 2,
+    "last_modified": "None",
+    "pipeline_tag": "text-classification",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "text-classification",
+      "base_model:Qwen/Qwen3-Reranker-4B",
+      "base_model:quantized:Qwen/Qwen3-Reranker-4B",
+      "text-embeddings-inference",
+      "endpoints_compatible",
+      "compressed-tensors"
+    ]
+  },
+  {
+    "id": "cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit",
+    "license": "apache-2.0",
+    "downloads": 574505,
+    "likes": 56,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_moe",
+      "text-generation",
+      "conversational",
+      "base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "base_model:quantized:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "endpoints_compatible",
+      "compressed-tensors"
+    ]
+  },
+  {
+    "id": "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit",
+    "license": "apache-2.0",
+    "downloads": 562838,
+    "likes": 6,
+    "last_modified": "None",
+    "pipeline_tag": "image-text-to-text",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen3_5_moe",
+      "image-text-to-text",
+      "mlx",
+      "conversational",
+      "base_model:Qwen/Qwen3.6-35B-A3B",
+      "base_model:quantized:Qwen/Qwen3.6-35B-A3B",
+      "endpoints_compatible",
+      "4-bit"
+    ]
+  },
+  {
+    "id": "boboliu/Qwen3-Embedding-4B-W4A16-G128",
+    "license": "apache-2.0",
+    "downloads": 556921,
+    "likes": 5,
+    "last_modified": "None",
+    "pipeline_tag": "feature-extraction",
+    "gated": null,
+    "tags": [
+      "sentence-transformers",
+      "safetensors",
+      "qwen3",
+      "text-generation",
+      "transformers",
+      "sentence-similarity",
+      "feature-extraction",
+      "base_model:Qwen/Qwen3-Embedding-4B",
+      "base_model:quantized:Qwen/Qwen3-Embedding-4B",
+      "text-embeddings-inference",
+      "endpoints_compatible",
+      "compressed-tensors"
+    ]
+  }
+]

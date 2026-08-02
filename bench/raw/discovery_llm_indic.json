@@ -1,0 +1,37 @@
+[
+  {
+    "id": "OdiaGenAI-LLM/Hindi-Gemma-2B-instruct",
+    "license": "cc-by-nc-4.0",
+    "downloads": 0,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "safetensors"
+    ]
+  },
+  {
+    "id": "1-800-LLMs/Qwen-2.5-14B-Hindi-Custom-Instruct",
+    "license": "apache-2.0",
+    "downloads": 0,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "qwen2",
+      "text-generation",
+      "text-generation-inference",
+      "unsloth",
+      "trl",
+      "sft",
+      "en",
+      "base_model:unsloth/Qwen2.5-14B",
+      "base_model:finetune:unsloth/Qwen2.5-14B",
+      "endpoints_compatible"
+    ]
+  }
+]

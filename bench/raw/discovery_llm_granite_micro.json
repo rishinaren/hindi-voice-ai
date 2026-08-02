@@ -1,0 +1,189 @@
+[
+  {
+    "id": "ibm-granite/granite-4.0-micro",
+    "license": "apache-2.0",
+    "downloads": 123665,
+    "likes": 274,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "granitemoehybrid",
+      "text-generation",
+      "language",
+      "granite-4.0",
+      "conversational",
+      "endpoints_compatible",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "ibm-granite/granite-4.0-h-micro",
+    "license": "apache-2.0",
+    "downloads": 26078,
+    "likes": 148,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "granitemoehybrid",
+      "text-generation",
+      "language",
+      "granite-4.0",
+      "conversational",
+      "endpoints_compatible",
+      "deploy:azure"
+    ]
+  },
+  {
+    "id": "ibm-granite/granite-4.0-micro-GGUF",
+    "license": "apache-2.0",
+    "downloads": 4930,
+    "likes": 22,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "language",
+      "granite-4.0",
+      "base_model:ibm-granite/granite-4.0-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "ibm-granite/granite-4.0-h-micro-GGUF",
+    "license": "apache-2.0",
+    "downloads": 4746,
+    "likes": 20,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "language",
+      "granite-4.0",
+      "base_model:ibm-granite/granite-4.0-h-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "ibm-granite/granite-4.0-micro-base-GGUF",
+    "license": "apache-2.0",
+    "downloads": 2725,
+    "likes": 4,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "language",
+      "granite-4.0",
+      "base_model:ibm-granite/granite-4.0-micro-base",
+      "base_model:quantized:ibm-granite/granite-4.0-micro-base",
+      "endpoints_compatible"
+    ]
+  },
+  {
+    "id": "unsloth/granite-4.0-h-micro-GGUF",
+    "license": "apache-2.0",
+    "downloads": 1681,
+    "likes": 18,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "transformers",
+      "gguf",
+      "language",
+      "unsloth",
+      "granite-4.0",
+      "base_model:ibm-granite/granite-4.0-h-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "lmstudio-community/granite-4.0-micro-GGUF",
+    "license": "apache-2.0",
+    "downloads": 1454,
+    "likes": 0,
+    "last_modified": "None",
+    "pipeline_tag": null,
+    "gated": null,
+    "tags": [
+      "gguf",
+      "base_model:ibm-granite/granite-4.0-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "bartowski/ibm-granite_granite-4.0-micro-GGUF",
+    "license": null,
+    "downloads": 1435,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "gguf",
+      "text-generation",
+      "base_model:ibm-granite/granite-4.0-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "bartowski/ibm-granite_granite-4.0-h-micro-GGUF",
+    "license": null,
+    "downloads": 876,
+    "likes": 3,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "gguf",
+      "text-generation",
+      "base_model:ibm-granite/granite-4.0-h-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+      "endpoints_compatible",
+      "conversational"
+    ]
+  },
+  {
+    "id": "mlx-community/granite-4.0-h-micro-4bit",
+    "license": "apache-2.0",
+    "downloads": 796,
+    "likes": 1,
+    "last_modified": "None",
+    "pipeline_tag": "text-generation",
+    "gated": null,
+    "tags": [
+      "mlx",
+      "safetensors",
+      "granitemoehybrid",
+      "language",
+      "granite-4.0",
+      "text-generation",
+      "conversational",
+      "base_model:ibm-granite/granite-4.0-h-micro",
+      "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+      "4-bit"
+    ]
+  }
+]

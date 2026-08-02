@@ -1,0 +1,41 @@
+voice hf_alpha: shape=(510, 1, 256)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+========================================================================
+model_fp16
+========================================================================
+  t1 synth= 1465.8ms audio= 3.85s rtf=0.3807 rms=0.1614 peak=0.851
+  t2 synth= 1563.1ms audio= 5.05s rtf=0.3095 rms=0.1539 peak=0.832
+  t3 synth= 1629.4ms audio= 4.08s rtf=0.3999 rms=0.1572 peak=0.916
+  t4 synth= 1257.8ms audio= 3.80s rtf=0.3310 rms=0.1582 peak=0.824
+  t5 synth= 1667.6ms audio= 4.33s rtf=0.3856 rms=0.1573 peak=1.258
+
+========================================================================
+model_q8f16
+========================================================================
+  t1 synth= 2397.9ms audio= 3.83s rtf=0.6269 rms=0.1607 peak=0.891
+  t2 synth= 3245.3ms audio= 5.00s rtf=0.6491 rms=0.1538 peak=0.854
+  t3 synth= 2442.2ms audio= 4.08s rtf=0.5993 rms=0.1580 peak=0.906
+  t4 synth= 2306.1ms audio= 3.80s rtf=0.6069 rms=0.1574 peak=0.797
+  t5 synth= 2530.0ms audio= 4.28s rtf=0.5918 rms=0.1572 peak=1.195
+
+========================================================================
+model_uint8f16
+========================================================================
+  t1 synth= 1333.3ms audio= 3.92s rtf=0.3397 rms=0.1459 peak=0.742
+  t2 synth= 1608.2ms audio= 5.12s rtf=0.3138 rms=0.1413 peak=0.785
+  t3 synth= 1511.0ms audio= 4.25s rtf=0.3555 rms=0.1440 peak=0.831
+  t4 synth= 1292.0ms audio= 3.88s rtf=0.3334 rms=0.1444 peak=0.728
+  t5 synth= 1603.3ms audio= 4.40s rtf=0.3644 rms=0.1449 peak=1.008
+
+================================================================================
+KOKORO VARIANT BAKE-OFF (CPU, 24000 Hz)
+================================================================================
+variant                  size MB   RTF mean   RTF max  x realtime   init s
+--------------------------------------------------------------------------------
+model_fp16                 163.2     0.3613    0.3999        2.8x     0.78
+model_q8f16                 86.0     0.6148    0.6491        1.6x     1.21
+model_uint8f16             114.2     0.3414    0.3644        2.9x     1.05
+
+wrote bench/raw/tts_bakeoff.json
+exit=0

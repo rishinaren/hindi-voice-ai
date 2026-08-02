@@ -1,0 +1,3063 @@
+{
+  "tts_kokoro": {
+    "query": "kokoro",
+    "results": [
+      {
+        "id": "hexgrad/Kokoro-82M",
+        "license": "apache-2.0",
+        "downloads": 11777762,
+        "likes": 6627,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "text-to-speech",
+          "en",
+          "base_model:yl4579/StyleTTS2-LJSpeech",
+          "base_model:finetune:yl4579/StyleTTS2-LJSpeech",
+          "doi:10.57967/hf/4329"
+        ]
+      },
+      {
+        "id": "onnx-community/Kokoro-82M-v1.0-ONNX",
+        "license": "apache-2.0",
+        "downloads": 1412255,
+        "likes": 240,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers.js",
+          "onnx",
+          "style_text_to_speech_2",
+          "text-to-speech",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "software-mansion/react-native-executorch-kokoro",
+        "license": "apache-2.0",
+        "downloads": 91762,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "executorch",
+          "text-to-speech",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "de",
+          "pl",
+          "hi",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "onnx-community/Kokoro-82M-ONNX",
+        "license": "apache-2.0",
+        "downloads": 55165,
+        "likes": 179,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers.js",
+          "onnx",
+          "style_text_to_speech_2",
+          "text-to-speech",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "contextboxai/Kokoro-Vietnamese",
+        "license": "apache-2.0",
+        "downloads": 43294,
+        "likes": 18,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "onnx",
+          "kokoro",
+          "vietnamese",
+          "text-to-speech",
+          "vi"
+        ]
+      },
+      {
+        "id": "kensora/kokoro-coreml",
+        "license": "apache-2.0",
+        "downloads": 15303,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "coreml",
+          "text-to-speech",
+          "kokoro",
+          "core-ml",
+          "kensora"
+        ]
+      },
+      {
+        "id": "mlx-community/Kokoro-82M-bf16",
+        "license": "apache-2.0",
+        "downloads": 13995,
+        "likes": 64,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "text-to-speech",
+          "en",
+          "base_model:yl4579/StyleTTS2-LJSpeech",
+          "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+        ]
+      },
+      {
+        "id": "hexgrad/Kokoro-82M-v1.1-zh",
+        "license": "apache-2.0",
+        "downloads": 11041,
+        "likes": 221,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "text-to-speech",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:finetune:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "aufklarer/Kokoro-82M-CoreML",
+        "license": "apache-2.0",
+        "downloads": 9408,
+        "likes": 5,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "coreml",
+          "text-to-speech",
+          "tts",
+          "kokoro",
+          "neural-engine",
+          "en",
+          "zh",
+          "es",
+          "fr",
+          "hi",
+          "it",
+          "ja"
+        ]
+      },
+      {
+        "id": "onnx-community/Kokoro-82M-v1.0-ONNX-timestamped",
+        "license": "apache-2.0",
+        "downloads": 4503,
+        "likes": 8,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers.js",
+          "onnx",
+          "style_text_to_speech_2",
+          "text-to-speech",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "cstr/kokoro-voices-GGUF",
+        "license": "apache-2.0",
+        "downloads": 3344,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "ggml",
+          "gguf",
+          "tts",
+          "text-to-speech",
+          "kokoro",
+          "styletts2",
+          "voice-pack",
+          "crispasr",
+          "en",
+          "es",
+          "fr",
+          "de"
+        ]
+      },
+      {
+        "id": "mattmireles/kokoro-coreml",
+        "license": "apache-2.0",
+        "downloads": 2698,
+        "likes": 8,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "coreml",
+          "text-to-speech",
+          "kokoro",
+          "apple-silicon",
+          "ane",
+          "neural-engine",
+          "on-device",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "cstr/kokoro-82m-GGUF",
+        "license": "apache-2.0",
+        "downloads": 2654,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "ggml",
+          "gguf",
+          "tts",
+          "text-to-speech",
+          "kokoro",
+          "styletts2",
+          "crispasr",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "mmwillet2/Kokoro_GGUF",
+        "license": "mit",
+        "downloads": 2173,
+        "likes": 28,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-to-speech",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "FluidInference/kokoro-82m-coreml",
+        "license": "apache-2.0",
+        "downloads": 1688,
+        "likes": 10,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "coreml",
+          "text-to-speech",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:quantized:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "prince-canuma/Kokoro-82M",
+        "license": "apache-2.0",
+        "downloads": 1578,
+        "likes": 5,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "text-to-speech",
+          "en",
+          "base_model:yl4579/StyleTTS2-LJSpeech",
+          "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+        ]
+      },
+      {
+        "id": "theoracleguy/Kokoro-82M-bf16",
+        "license": "apache-2.0",
+        "downloads": 1567,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "text-to-speech",
+          "en",
+          "base_model:yl4579/StyleTTS2-LJSpeech",
+          "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+        ]
+      },
+      {
+        "id": "mradermacher/Llama-3.1-KokoroChat-Full-i1-GGUF",
+        "license": [
+          "llama3.1",
+          "gemma"
+        ],
+        "downloads": 947,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "counseling",
+          "dialogue-system",
+          "ja",
+          "en",
+          "dataset:UEC-InabaLab/KokoroChat",
+          "base_model:UEC-InabaLab/Llama-3.1-KokoroChat-Full",
+          "base_model:quantized:UEC-InabaLab/Llama-3.1-KokoroChat-Full",
+          "endpoints_compatible",
+          "imatrix",
+          "conversational"
+        ]
+      },
+      {
+        "id": "Nextcloud-AI/Kokoro-82M",
+        "license": "apache-2.0",
+        "downloads": 924,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "text-to-speech",
+          "en",
+          "base_model:hexgrad/Kokoro-82M",
+          "base_model:finetune:hexgrad/Kokoro-82M"
+        ]
+      },
+      {
+        "id": "mlx-community/Kokoro-82M-4bit",
+        "license": "apache-2.0",
+        "downloads": 872,
+        "likes": 8,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "text-to-speech",
+          "en",
+          "base_model:yl4579/StyleTTS2-LJSpeech",
+          "base_model:finetune:yl4579/StyleTTS2-LJSpeech"
+        ]
+      }
+    ]
+  },
+  "tts_piper_hindi": {
+    "query": "piper hindi",
+    "results": []
+  },
+  "tts_indic_parler": {
+    "query": "parler-tts indic",
+    "results": [
+      {
+        "id": "ai4bharat/indic-parler-tts",
+        "license": "apache-2.0",
+        "downloads": 314436,
+        "likes": 279,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "parler_tts",
+          "text-generation",
+          "text-to-speech",
+          "annotation",
+          "en",
+          "as",
+          "bn",
+          "gu",
+          "hi",
+          "kn"
+        ]
+      },
+      {
+        "id": "ai4bharat/indic-parler-tts-pretrained",
+        "license": "apache-2.0",
+        "downloads": 1175,
+        "likes": 12,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "parler_tts",
+          "text-generation",
+          "text-to-speech",
+          "annotation",
+          "en",
+          "as",
+          "bn",
+          "gu",
+          "hi",
+          "kn"
+        ]
+      },
+      {
+        "id": "naklitechie/indic-parler-tts",
+        "license": "apache-2.0",
+        "downloads": 292,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "parler_tts",
+          "text-generation",
+          "text-to-speech",
+          "annotation",
+          "en",
+          "as",
+          "bn",
+          "gu",
+          "hi",
+          "kn"
+        ]
+      },
+      {
+        "id": "RXD03/indic-parler-tts",
+        "license": "apache-2.0",
+        "downloads": 269,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "parler_tts",
+          "text-generation",
+          "text-to-speech",
+          "annotation",
+          "en",
+          "as",
+          "bn",
+          "gu",
+          "hi",
+          "kn"
+        ]
+      },
+      {
+        "id": "jaspalsinghsaluja/indic-parler-tts-pan-jail_chittian-finetuned",
+        "license": null,
+        "downloads": 148,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "parler_tts"
+        ]
+      },
+      {
+        "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v2.6-cosine-oov",
+        "license": null,
+        "downloads": 135,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "parler-tts",
+          "safetensors",
+          "parler_tts",
+          "text-to-speech",
+          "nepali",
+          "finetuned",
+          "ne"
+        ]
+      },
+      {
+        "id": "Yogi5/indic-parler-tts-backup",
+        "license": "apache-2.0",
+        "downloads": 66,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "parler_tts",
+          "text-generation",
+          "text-to-speech",
+          "annotation",
+          "en",
+          "as",
+          "bn",
+          "gu",
+          "hi",
+          "kn"
+        ]
+      },
+      {
+        "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v3-cosine-oov",
+        "license": null,
+        "downloads": 61,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "parler-tts",
+          "safetensors",
+          "parler_tts",
+          "text-to-speech",
+          "nepali",
+          "finetuned",
+          "ne"
+        ]
+      },
+      {
+        "id": "lilgoose777/indic-parler-tts-nepali-finetuned-vnew",
+        "license": null,
+        "downloads": 58,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "parler_tts"
+        ]
+      },
+      {
+        "id": "milanakdj/indic-parler-tts-nepali-finetuned-dgx-v4.1-slr",
+        "license": null,
+        "downloads": 50,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-to-speech",
+        "gated": null,
+        "tags": [
+          "parler-tts",
+          "safetensors",
+          "parler_tts",
+          "text-to-speech",
+          "nepali",
+          "finetuned",
+          "ne"
+        ]
+      }
+    ]
+  },
+  "asr_indicconformer": {
+    "query": "indicconformer",
+    "results": [
+      {
+        "id": "ai4bharat/indic-conformer-600m-multilingual",
+        "license": "mit",
+        "downloads": 76700,
+        "likes": 102,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "onnx",
+          "automatic-speech-recognition",
+          "custom_code",
+          "eval-results"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 1090,
+        "likes": 10,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "hi"
+        ]
+      },
+      {
+        "id": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
+        "license": "mit",
+        "downloads": 938,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "onnx-asr",
+          "onnx",
+          "nemo-conformer-ctc",
+          "automatic-speech-recognition",
+          "nemo",
+          "hi",
+          "base_model:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+          "base_model:quantized:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 659,
+        "likes": 6,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "ta"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_ks_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 484,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "ks"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_as_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 292,
+        "likes": 4,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "as"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_bn_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 271,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "bn"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_gu_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 176,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "gu"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_kn_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 165,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "kn"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_or_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 158,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "or"
+        ]
+      },
+      {
+        "id": "phequals/indic-conformer-600m-multilingual-coreml-rnnt",
+        "license": "mit",
+        "downloads": 155,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "coreml",
+          "automatic-speech-recognition",
+          "rnnt",
+          "conformer",
+          "indic-asr",
+          "muesli",
+          "hi",
+          "bn",
+          "mr",
+          "te",
+          "ta",
+          "ml"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_ml_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 143,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "ml"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_pa_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 140,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "pa"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 131,
+        "likes": 5,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "te"
+        ]
+      },
+      {
+        "id": "Singla0009/IndicConformer-GGUF",
+        "license": "cc-by-4.0",
+        "downloads": 130,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "audio",
+          "speech",
+          "indicconformer",
+          "parakeet-cpp",
+          "ASR",
+          "edge-ai",
+          "automatic-speech-recognition",
+          "hi",
+          "pa",
+          "base_model:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large",
+          "base_model:quantized:ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large"
+        ]
+      },
+      {
+        "id": "mradermacher/IndicConformer-Hindi-GGUF",
+        "license": null,
+        "downloads": 122,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "en",
+          "base_model:Tejxl/IndicConformer-Hindi",
+          "base_model:quantized:Tejxl/IndicConformer-Hindi",
+          "endpoints_compatible",
+          "feature-extraction"
+        ]
+      },
+      {
+        "id": "mradermacher/IndicConformer-Telgu-GGUF",
+        "license": null,
+        "downloads": 117,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "en",
+          "base_model:Tejxl/IndicConformer-Telgu",
+          "base_model:quantized:Tejxl/IndicConformer-Telgu",
+          "endpoints_compatible",
+          "feature-extraction"
+        ]
+      },
+      {
+        "id": "mradermacher/IndicConformer-Maithili-GGUF",
+        "license": null,
+        "downloads": 102,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "en",
+          "base_model:Tejxl/IndicConformer-Maithili",
+          "base_model:quantized:Tejxl/IndicConformer-Maithili",
+          "endpoints_compatible",
+          "feature-extraction"
+        ]
+      },
+      {
+        "id": "ai4bharat/indicconformer_stt_mr_hybrid_ctc_rnnt_large",
+        "license": "mit",
+        "downloads": 98,
+        "likes": 7,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition",
+          "mr"
+        ]
+      },
+      {
+        "id": "surindersinghssj/indicconformer-pa-v3-kirtan",
+        "license": "apache-2.0",
+        "downloads": 96,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "onnx",
+          "automatic-speech-recognition",
+          "gurbani",
+          "gurmukhi",
+          "punjabi",
+          "conformer",
+          "ai4bharat",
+          "kirtan",
+          "pa",
+          "dataset:surindersinghssj/gurbani-kirtan-yt-captions-300h-canonical",
+          "dataset:surindersinghssj/gurbani-sehajpath-yt-captions-canonical"
+        ]
+      }
+    ]
+  },
+  "asr_ai4bharat": {
+    "query": "ai4bharat conformer",
+    "results": [
+      {
+        "id": "ai4bharat/indic-conformer-600m-multilingual",
+        "license": "mit",
+        "downloads": 76700,
+        "likes": 102,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "onnx",
+          "automatic-speech-recognition",
+          "custom_code",
+          "eval-results"
+        ]
+      },
+      {
+        "id": "ai4bharat/MahaDhwani_pretrained_conformer",
+        "license": "mit",
+        "downloads": 23,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "nemo",
+          "automatic-speech-recognition"
+        ]
+      }
+    ]
+  },
+  "asr_whisper_hi": {
+    "query": "whisper hindi",
+    "results": [
+      {
+        "id": "Oriserve/Whisper-Hindi2Hinglish-Prime",
+        "license": "apache-2.0",
+        "downloads": 138326,
+        "likes": 15,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "audio",
+          "whisper-event",
+          "pytorch",
+          "hinglish",
+          "en",
+          "hi",
+          "base_model:openai/whisper-large-v3",
+          "base_model:finetune:openai/whisper-large-v3"
+        ]
+      },
+      {
+        "id": "Oriserve/Whisper-Hindi2Hinglish-Apex",
+        "license": "apache-2.0",
+        "downloads": 126169,
+        "likes": 8,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "audio",
+          "whisper-event",
+          "pytorch",
+          "hinglish",
+          "en",
+          "hi",
+          "base_model:openai/whisper-large-v3-turbo",
+          "base_model:finetune:openai/whisper-large-v3-turbo"
+        ]
+      },
+      {
+        "id": "ARTPARK-IISc/whisper-large-v3-vaani-hindi",
+        "license": "apache-2.0",
+        "downloads": 1673,
+        "likes": 14,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "hi",
+          "dataset:ARTPARK-IISc/Vaani",
+          "base_model:openai/whisper-small",
+          "base_model:finetune:openai/whisper-small"
+        ]
+      },
+      {
+        "id": "Oriserve/Whisper-Hindi2Hinglish-Swift",
+        "license": "apache-2.0",
+        "downloads": 1661,
+        "likes": 13,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "audio",
+          "whisper-event",
+          "pytorch",
+          "en",
+          "hi",
+          "base_model:openai/whisper-base",
+          "base_model:finetune:openai/whisper-base",
+          "model-index"
+        ]
+      },
+      {
+        "id": "vasista22/whisper-hindi-large-v2",
+        "license": "apache-2.0",
+        "downloads": 1321,
+        "likes": 50,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "pytorch",
+          "jax",
+          "whisper",
+          "automatic-speech-recognition",
+          "whisper-event",
+          "hi",
+          "model-index",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "AtharvaMaskarQuanthm/faster-whisper-large-v2-hindi-lora-finetuned-merged",
+        "license": null,
+        "downloads": 792,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": []
+      },
+      {
+        "id": "vasista22/whisper-hindi-small",
+        "license": "apache-2.0",
+        "downloads": 773,
+        "likes": 26,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "pytorch",
+          "jax",
+          "whisper",
+          "automatic-speech-recognition",
+          "whisper-event",
+          "hi",
+          "model-index",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Amitmax/whisper-vaani-hindi-vani-v4",
+        "license": null,
+        "downloads": 658,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Amitmax/whisper-vaani-hindi-vani-v5",
+        "license": null,
+        "downloads": 572,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Amitmax/whisper-vaani-hindi-vani-v2",
+        "license": null,
+        "downloads": 524,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "vasista22/whisper-hindi-medium",
+        "license": "apache-2.0",
+        "downloads": 519,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "pytorch",
+          "jax",
+          "whisper",
+          "automatic-speech-recognition",
+          "whisper-event",
+          "hi",
+          "model-index",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "collabora/whisper-small-hindi",
+        "license": "cc-by-4.0",
+        "downloads": 354,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "pytorch",
+          "safetensors",
+          "whisper"
+        ]
+      },
+      {
+        "id": "collabora/whisper-medium-hindi",
+        "license": "cc-by-4.0",
+        "downloads": 345,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "pytorch",
+          "safetensors",
+          "whisper"
+        ]
+      },
+      {
+        "id": "Tachyeon/whisper-large-v3-turbo-hindi-lora",
+        "license": "apache-2.0",
+        "downloads": 138,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "peft",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "hindi",
+          "lora",
+          "speech-to-text",
+          "fine-tuned",
+          "hi",
+          "dataset:google/fleurs",
+          "base_model:openai/whisper-large-v3-turbo",
+          "base_model:adapter:openai/whisper-large-v3-turbo"
+        ]
+      },
+      {
+        "id": "shujaAK/whisper-medium-hindi-hinglish-asr-fine-tuned",
+        "license": "apache-2.0",
+        "downloads": 134,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "speech-recognition",
+          "hindi",
+          "hinglish",
+          "fine-tuning",
+          "hi",
+          "en",
+          "base_model:openai/whisper-medium",
+          "base_model:finetune:openai/whisper-medium"
+        ]
+      },
+      {
+        "id": "Amitmax/whisper-vaani-hindi-vani-v2_largev3",
+        "license": null,
+        "downloads": 117,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Hirecentive-D3l/Whisper-Hindi2Hinglish-Swift-ONNX",
+        "license": "apache-2.0",
+        "downloads": 116,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers.js",
+          "onnx",
+          "whisper",
+          "automatic-speech-recognition",
+          "hinglish",
+          "code-switching",
+          "hi",
+          "en",
+          "base_model:Oriserve/Whisper-Hindi2Hinglish-Swift",
+          "base_model:quantized:Oriserve/Whisper-Hindi2Hinglish-Swift"
+        ]
+      },
+      {
+        "id": "collabora/whisper-large-v2-hindi",
+        "license": "cc-by-4.0",
+        "downloads": 111,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "whisper"
+        ]
+      },
+      {
+        "id": "collabora/whisper-tiny-hindi",
+        "license": "cc-by-4.0",
+        "downloads": 95,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "pytorch",
+          "safetensors",
+          "whisper"
+        ]
+      },
+      {
+        "id": "Amitmax/whisper-vaani-hindi-vani-v3",
+        "license": null,
+        "downloads": 76,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "automatic-speech-recognition",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "whisper",
+          "automatic-speech-recognition",
+          "endpoints_compatible"
+        ]
+      }
+    ]
+  },
+  "llm_qwen3_4b": {
+    "query": "Qwen3-4B",
+    "results": [
+      {
+        "id": "Qwen/Qwen3.5-4B",
+        "license": "apache-2.0",
+        "downloads": 6473426,
+        "likes": 777,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5",
+          "image-text-to-text",
+          "conversational",
+          "base_model:Qwen/Qwen3.5-4B-Base",
+          "base_model:finetune:Qwen/Qwen3.5-4B-Base",
+          "eval-results",
+          "endpoints_compatible",
+          "deploy:sagemaker",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-4B",
+        "license": "apache-2.0",
+        "downloads": 4538413,
+        "likes": 668,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "conversational",
+          "base_model:Qwen/Qwen3-4B-Base",
+          "base_model:finetune:Qwen/Qwen3-4B-Base",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "deploy:sagemaker",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-VL-4B-Instruct",
+        "license": "apache-2.0",
+        "downloads": 3885215,
+        "likes": 432,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_vl",
+          "image-text-to-text",
+          "conversational",
+          "eval-results",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-Embedding-4B",
+        "license": "apache-2.0",
+        "downloads": 3251341,
+        "likes": 304,
+        "last_modified": "None",
+        "pipeline_tag": "feature-extraction",
+        "gated": null,
+        "tags": [
+          "sentence-transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "transformers",
+          "sentence-similarity",
+          "feature-extraction",
+          "text-embeddings-inference",
+          "base_model:Qwen/Qwen3-4B-Base",
+          "base_model:finetune:Qwen/Qwen3-4B-Base",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-4B-Instruct-2507",
+        "license": "apache-2.0",
+        "downloads": 3246795,
+        "likes": 909,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "conversational",
+          "eval-results",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "deploy:sagemaker",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-Reranker-4B",
+        "license": "apache-2.0",
+        "downloads": 2684547,
+        "likes": 151,
+        "last_modified": "None",
+        "pipeline_tag": "text-ranking",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "sentence-transformers",
+          "text-ranking",
+          "base_model:Qwen/Qwen3-4B-Base",
+          "base_model:finetune:Qwen/Qwen3-4B-Base",
+          "endpoints_compatible",
+          "deploy:sagemaker"
+        ]
+      },
+      {
+        "id": "cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit",
+        "license": "apache-2.0",
+        "downloads": 1375902,
+        "likes": 91,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5_moe",
+          "image-text-to-text",
+          "conversational",
+          "base_model:Qwen/Qwen3.6-35B-A3B",
+          "base_model:quantized:Qwen/Qwen3.6-35B-A3B",
+          "endpoints_compatible",
+          "4-bit",
+          "awq",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "unsloth/Qwen3.5-4B-GGUF",
+        "license": "apache-2.0",
+        "downloads": 1171565,
+        "likes": 356,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "unsloth",
+          "image-text-to-text",
+          "base_model:Qwen/Qwen3.5-4B",
+          "base_model:quantized:Qwen/Qwen3.5-4B",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+        "license": "apache-2.0",
+        "downloads": 1139266,
+        "likes": 78,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "conversational",
+          "base_model:Qwen/Qwen3-4B-Instruct-2507",
+          "base_model:quantized:Qwen/Qwen3-4B-Instruct-2507",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "fp8",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "lmstudio-community/Qwen3.6-27B-MLX-4bit",
+        "license": "apache-2.0",
+        "downloads": 954319,
+        "likes": 15,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5",
+          "image-text-to-text",
+          "mlx",
+          "conversational",
+          "base_model:Qwen/Qwen3.6-27B",
+          "base_model:quantized:Qwen/Qwen3.6-27B",
+          "endpoints_compatible",
+          "4-bit"
+        ]
+      },
+      {
+        "id": "phanviethoang1512/qwen3.5-4b-base-osim-253991",
+        "license": null,
+        "downloads": 921529,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "qwen3_5"
+        ]
+      },
+      {
+        "id": "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+        "license": "apache-2.0",
+        "downloads": 795834,
+        "likes": 17,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5",
+          "image-text-to-text",
+          "conversational",
+          "base_model:Qwen/Qwen3.5-4B",
+          "base_model:quantized:Qwen/Qwen3.5-4B",
+          "endpoints_compatible",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "cyankiwi/Qwen3-30B-A3B-Instruct-2507-AWQ-4bit",
+        "license": "apache-2.0",
+        "downloads": 767092,
+        "likes": 32,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_moe",
+          "text-generation",
+          "conversational",
+          "base_model:Qwen/Qwen3-30B-A3B-Instruct-2507",
+          "base_model:quantized:Qwen/Qwen3-30B-A3B-Instruct-2507",
+          "endpoints_compatible",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen3-4B-Base",
+        "license": "apache-2.0",
+        "downloads": 707734,
+        "likes": 96,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "conversational",
+          "text-generation-inference",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "groxaxo/Qwen3.6-27B-GPTQ-Pro-4bit",
+        "license": "apache-2.0",
+        "downloads": 683186,
+        "likes": 39,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5",
+          "image-text-to-text",
+          "text-generation-inference",
+          "qwen",
+          "gptq",
+          "marlin",
+          "foem",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen3.6-27B"
+        ]
+      },
+      {
+        "id": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+        "license": "apache-2.0",
+        "downloads": 635293,
+        "likes": 4,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5",
+          "image-text-to-text",
+          "mlx",
+          "conversational",
+          "base_model:Qwen/Qwen3.5-9B",
+          "base_model:quantized:Qwen/Qwen3.5-9B",
+          "endpoints_compatible",
+          "4-bit"
+        ]
+      },
+      {
+        "id": "boboliu/Qwen3-Reranker-4B-W4A16-G128",
+        "license": "apache-2.0",
+        "downloads": 583305,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "text-classification",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "text-classification",
+          "base_model:Qwen/Qwen3-Reranker-4B",
+          "base_model:quantized:Qwen/Qwen3-Reranker-4B",
+          "text-embeddings-inference",
+          "endpoints_compatible",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit",
+        "license": "apache-2.0",
+        "downloads": 574505,
+        "likes": 56,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_moe",
+          "text-generation",
+          "conversational",
+          "base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+          "base_model:quantized:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+          "endpoints_compatible",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit",
+        "license": "apache-2.0",
+        "downloads": 562838,
+        "likes": 6,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen3_5_moe",
+          "image-text-to-text",
+          "mlx",
+          "conversational",
+          "base_model:Qwen/Qwen3.6-35B-A3B",
+          "base_model:quantized:Qwen/Qwen3.6-35B-A3B",
+          "endpoints_compatible",
+          "4-bit"
+        ]
+      },
+      {
+        "id": "boboliu/Qwen3-Embedding-4B-W4A16-G128",
+        "license": "apache-2.0",
+        "downloads": 556921,
+        "likes": 5,
+        "last_modified": "None",
+        "pipeline_tag": "feature-extraction",
+        "gated": null,
+        "tags": [
+          "sentence-transformers",
+          "safetensors",
+          "qwen3",
+          "text-generation",
+          "transformers",
+          "sentence-similarity",
+          "feature-extraction",
+          "base_model:Qwen/Qwen3-Embedding-4B",
+          "base_model:quantized:Qwen/Qwen3-Embedding-4B",
+          "text-embeddings-inference",
+          "endpoints_compatible",
+          "compressed-tensors"
+        ]
+      }
+    ]
+  },
+  "llm_qwen25_3b": {
+    "query": "Qwen2.5-3B-Instruct",
+    "results": [
+      {
+        "id": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "license": null,
+        "downloads": 8202736,
+        "likes": 681,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "multimodal",
+          "conversational",
+          "en",
+          "eval-results",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-3B-Instruct",
+        "license": "other",
+        "downloads": 5889234,
+        "likes": 545,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "chat",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B",
+          "base_model:finetune:Qwen/Qwen2.5-3B",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "unsloth/Qwen2.5-3B-Instruct-unsloth-bnb-4bit",
+        "license": "apache-2.0",
+        "downloads": 448337,
+        "likes": 7,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "unsloth",
+          "qwen",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-3B-Instruct",
+          "text-generation-inference",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-VL-3B-Instruct-AWQ",
+        "license": null,
+        "downloads": 347628,
+        "likes": 64,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "multimodal",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "4-bit"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+        "license": "other",
+        "downloads": 191335,
+        "likes": 156,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "chat",
+          "text-generation",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-3B-Instruct",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-3B-Instruct-AWQ",
+        "license": "other",
+        "downloads": 187675,
+        "likes": 16,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "chat",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-3B-Instruct",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "4-bit"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "license": "other",
+        "downloads": 134488,
+        "likes": 121,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "code",
+          "codeqwen",
+          "chat",
+          "qwen",
+          "qwen-coder",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-Coder-3B"
+        ]
+      },
+      {
+        "id": "RedHatAI/Qwen2.5-VL-3B-Instruct-quantized.w8a8",
+        "license": "apache-2.0",
+        "downloads": 129697,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "vllm",
+          "vision",
+          "w8a8",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct",
+          "text-generation-inference"
+        ]
+      },
+      {
+        "id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "license": "other",
+        "downloads": 75204,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "safetensors",
+          "qwen2",
+          "chat",
+          "text-generation",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B",
+          "base_model:finetune:Qwen/Qwen2.5-3B"
+        ]
+      },
+      {
+        "id": "RedHatAI/Qwen2.5-VL-3B-Instruct-FP8-dynamic",
+        "license": "apache-2.0",
+        "downloads": 65196,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "vllm",
+          "vision",
+          "fp8",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct",
+          "text-generation-inference"
+        ]
+      },
+      {
+        "id": "unsloth/Qwen2.5-3B-Instruct-bnb-4bit",
+        "license": "apache-2.0",
+        "downloads": 65017,
+        "likes": 13,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "unsloth",
+          "qwen",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-3B-Instruct",
+          "text-generation-inference",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+        "license": "other",
+        "downloads": 61956,
+        "likes": 99,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "code",
+          "codeqwen",
+          "chat",
+          "qwen",
+          "qwen-coder",
+          "text-generation",
+          "en",
+          "base_model:Qwen/Qwen2.5-Coder-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-Coder-3B-Instruct",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+        "license": "other",
+        "downloads": 46880,
+        "likes": 32,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "chat",
+          "text-generation",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-3B-Instruct",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "unsloth/Qwen2.5-3B-Instruct",
+        "license": "other",
+        "downloads": 36513,
+        "likes": 16,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "unsloth",
+          "qwen",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-3B-Instruct",
+          "base_model:finetune:Qwen/Qwen2.5-3B-Instruct",
+          "text-generation-inference",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+        "license": "apache-2.0",
+        "downloads": 27610,
+        "likes": 14,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "gguf",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "mlc-ai/Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC",
+        "license": null,
+        "downloads": 24182,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "mlc-llm",
+          "web-llm",
+          "base_model:Qwen/Qwen2.5-Coder-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-Coder-3B-Instruct"
+        ]
+      },
+      {
+        "id": "unsloth/Qwen2.5-Coder-3B-Instruct-bnb-4bit",
+        "license": "apache-2.0",
+        "downloads": 21047,
+        "likes": 7,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "unsloth",
+          "code",
+          "qwen",
+          "qwen-coder",
+          "codeqwen",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-Coder-3B-Instruct"
+        ]
+      },
+      {
+        "id": "mobicham/Qwen2.5-VL-3B-Instruct_int8wo_ao",
+        "license": null,
+        "downloads": 17083,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "pytorch",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "conversational",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "torchao"
+        ]
+      },
+      {
+        "id": "lmstudio-community/Qwen2.5-VL-3B-Instruct-GGUF",
+        "license": null,
+        "downloads": 15339,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "multimodal",
+          "image-text-to-text",
+          "en",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "huihui-ai/Qwen2.5-VL-3B-Instruct-abliterated",
+        "license": null,
+        "downloads": 13088,
+        "likes": 30,
+        "last_modified": "None",
+        "pipeline_tag": "image-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "gguf",
+          "qwen2_5_vl",
+          "image-text-to-text",
+          "multimodal",
+          "abliterated",
+          "uncensored",
+          "conversational",
+          "en",
+          "base_model:Qwen/Qwen2.5-VL-3B-Instruct",
+          "base_model:quantized:Qwen/Qwen2.5-VL-3B-Instruct"
+        ]
+      }
+    ]
+  },
+  "llm_indic": {
+    "query": "hindi instruct llm",
+    "results": [
+      {
+        "id": "OdiaGenAI-LLM/Hindi-Gemma-2B-instruct",
+        "license": "cc-by-nc-4.0",
+        "downloads": 0,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors"
+        ]
+      },
+      {
+        "id": "1-800-LLMs/Qwen-2.5-14B-Hindi-Custom-Instruct",
+        "license": "apache-2.0",
+        "downloads": 0,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "qwen2",
+          "text-generation",
+          "text-generation-inference",
+          "unsloth",
+          "trl",
+          "sft",
+          "en",
+          "base_model:unsloth/Qwen2.5-14B",
+          "base_model:finetune:unsloth/Qwen2.5-14B",
+          "endpoints_compatible"
+        ]
+      }
+    ]
+  },
+  "llm_sarvam": {
+    "query": "sarvam",
+    "results": [
+      {
+        "id": "sarvamai/sarvam-105b",
+        "license": "apache-2.0",
+        "downloads": 59737,
+        "likes": 283,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "sarvam_mla",
+          "text-generation",
+          "conversational",
+          "custom_code",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-translate",
+        "license": "gpl-3.0",
+        "downloads": 59098,
+        "likes": 150,
+        "last_modified": "None",
+        "pipeline_tag": "translation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "gemma3",
+          "image-text-to-text",
+          "translation",
+          "as",
+          "bn",
+          "brx",
+          "doi",
+          "gom",
+          "gu",
+          "en"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-30b",
+        "license": "apache-2.0",
+        "downloads": 35376,
+        "likes": 217,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "sarvam_moe",
+          "text-generation",
+          "conversational",
+          "custom_code",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-m",
+        "license": "apache-2.0",
+        "downloads": 10648,
+        "likes": 348,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "mistral",
+          "text-generation",
+          "conversational",
+          "en",
+          "bn",
+          "hi",
+          "kn",
+          "gu",
+          "mr",
+          "ml"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-1",
+        "license": null,
+        "downloads": 8207,
+        "likes": 142,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "llama",
+          "text-generation",
+          "conversational",
+          "bn",
+          "en",
+          "gu",
+          "hi",
+          "kn",
+          "ml",
+          "mr"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-105b-fp8",
+        "license": "apache-2.0",
+        "downloads": 4167,
+        "likes": 5,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "sarvam_mla",
+          "text-generation",
+          "conversational",
+          "custom_code",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-1-v0.5",
+        "license": "other",
+        "downloads": 3297,
+        "likes": 102,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "llama",
+          "text-generation",
+          "conversational",
+          "text-generation-inference",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "sarvamai/OpenHathi-7B-Hi-v0.1-Base",
+        "license": "llama2",
+        "downloads": 1957,
+        "likes": 119,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "gguf",
+          "llama",
+          "text-generation",
+          "hi",
+          "text-generation-inference",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "bartowski/sarvamai_sarvam-m-GGUF",
+        "license": "apache-2.0",
+        "downloads": 1282,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-generation",
+          "en",
+          "bn",
+          "hi",
+          "kn",
+          "gu",
+          "mr",
+          "ml",
+          "or",
+          "pa",
+          "ta"
+        ]
+      },
+      {
+        "id": "lmstudio-community/sarvam-m-GGUF",
+        "license": "apache-2.0",
+        "downloads": 1249,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-generation",
+          "en",
+          "bn",
+          "hi",
+          "kn",
+          "gu",
+          "mr",
+          "ml",
+          "or",
+          "pa",
+          "ta"
+        ]
+      },
+      {
+        "id": "frankmorales2020/sarvam-30b-fp8-unesco-resilient",
+        "license": "apache-2.0",
+        "downloads": 954,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "sarvam_moe",
+          "unesco-resilient-ai",
+          "h2e-framework",
+          "fp8",
+          "llm-compressor",
+          "sovereign-ai",
+          "custom_code",
+          "hi",
+          "en",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "mradermacher/sarvam-translate-i1-GGUF",
+        "license": "gpl-3.0",
+        "downloads": 728,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "as",
+          "bn",
+          "brx",
+          "doi",
+          "gom",
+          "gu",
+          "en",
+          "hi",
+          "kn",
+          "ks"
+        ]
+      },
+      {
+        "id": "sarvamai/shuka-1",
+        "license": "llama3",
+        "downloads": 619,
+        "likes": 92,
+        "last_modified": "None",
+        "pipeline_tag": "audio-text-to-text",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "shuka",
+          "feature-extraction",
+          "audio-text-to-text",
+          "custom_code",
+          "en",
+          "hi"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-30b-fp8",
+        "license": "apache-2.0",
+        "downloads": 473,
+        "likes": 13,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "sarvam_moe",
+          "text-generation",
+          "conversational",
+          "custom_code",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      },
+      {
+        "id": "mradermacher/sarvam-30b-uncensored-i1-GGUF",
+        "license": "apache-2.0",
+        "downloads": 450,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "abliteration",
+          "uncensored",
+          "moe",
+          "indic",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-30b-gguf",
+        "license": "apache-2.0",
+        "downloads": 441,
+        "likes": 21,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "text-generation",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr",
+          "gu",
+          "kn",
+          "ml"
+        ]
+      },
+      {
+        "id": "Mungert/sarvam-m-GGUF",
+        "license": "apache-2.0",
+        "downloads": 375,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "en",
+          "bn",
+          "hi",
+          "kn",
+          "gu",
+          "mr",
+          "ml",
+          "or",
+          "pa",
+          "ta"
+        ]
+      },
+      {
+        "id": "sarvamai/sarvam-105b-gguf",
+        "license": "apache-2.0",
+        "downloads": 372,
+        "likes": 16,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "text-generation",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr",
+          "gu",
+          "kn",
+          "ml"
+        ]
+      },
+      {
+        "id": "QuantTrio/sarvam-30b-AWQ",
+        "license": null,
+        "downloads": 359,
+        "likes": 2,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "safetensors",
+          "sarvam_moe",
+          "awq",
+          "vllm",
+          "text-generation",
+          "conversational",
+          "custom_code",
+          "base_model:sarvamai/sarvam-30b",
+          "base_model:quantized:sarvamai/sarvam-30b",
+          "compressed-tensors"
+        ]
+      },
+      {
+        "id": "mradermacher/sarvam-30b-uncensored-GGUF",
+        "license": "apache-2.0",
+        "downloads": 322,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "abliteration",
+          "uncensored",
+          "moe",
+          "indic",
+          "en",
+          "hi",
+          "bn",
+          "ta",
+          "te",
+          "mr"
+        ]
+      }
+    ]
+  },
+  "llm_smollm3": {
+    "query": "SmolLM3-3B",
+    "results": [
+      {
+        "id": "HuggingFaceTB/SmolLM3-3B",
+        "license": "apache-2.0",
+        "downloads": 867643,
+        "likes": 987,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "smollm3",
+          "text-generation",
+          "conversational",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar"
+        ]
+      },
+      {
+        "id": "HuggingFaceTB/SmolLM3-3B-Base",
+        "license": "apache-2.0",
+        "downloads": 160743,
+        "likes": 167,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "onnx",
+          "safetensors",
+          "smollm3",
+          "text-generation",
+          "transformers.js",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh"
+        ]
+      },
+      {
+        "id": "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
+        "license": "apache-2.0",
+        "downloads": 19490,
+        "likes": 10,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-generation",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar",
+          "ru",
+          "base_model:HuggingFaceTB/SmolLM3-3B",
+          "base_model:quantized:HuggingFaceTB/SmolLM3-3B"
+        ]
+      },
+      {
+        "id": "HuggingFaceTB/SmolLM3-3B-checkpoints",
+        "license": "apache-2.0",
+        "downloads": 9672,
+        "likes": 24,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar",
+          "ru",
+          "base_model:HuggingFaceTB/SmolLM3-3B-Base",
+          "base_model:finetune:HuggingFaceTB/SmolLM3-3B-Base",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "ggml-org/SmolLM3-3B-GGUF",
+        "license": "apache-2.0",
+        "downloads": 7627,
+        "likes": 68,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "gguf",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar",
+          "ru",
+          "base_model:HuggingFaceTB/SmolLM3-3B",
+          "base_model:quantized:HuggingFaceTB/SmolLM3-3B",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "unsloth/SmolLM3-3B-GGUF",
+        "license": "apache-2.0",
+        "downloads": 6029,
+        "likes": 29,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "unsloth",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar",
+          "ru",
+          "base_model:HuggingFaceTB/SmolLM3-3B"
+        ]
+      },
+      {
+        "id": "mradermacher/Parable-SmolLM3-3B-Claude-Fable-5-i1-GGUF",
+        "license": "apache-2.0",
+        "downloads": 3210,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "safetensors",
+          "qlora",
+          "agentic",
+          "coding",
+          "reasoning",
+          "smollm3",
+          "en",
+          "dataset:Glint-Research/Fable-5-traces",
+          "dataset:Roman1111111/gpt5.5-terminal",
+          "base_model:AnkitAI/Parable-SmolLM3-3B-Claude-Fable-5"
+        ]
+      },
+      {
+        "id": "unsloth/SmolLM3-3B-128K-GGUF",
+        "license": "apache-2.0",
+        "downloads": 2496,
+        "likes": 43,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "unsloth",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar",
+          "ru",
+          "base_model:HuggingFaceTB/SmolLM3-3B"
+        ]
+      },
+      {
+        "id": "mradermacher/Ektome-SmolLM3-3B-PristinelyUncensored-i1-GGUF",
+        "license": "apache-2.0",
+        "downloads": 2277,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "uncensored",
+          "abliterated",
+          "uncertified",
+          "ektome",
+          "sphragis",
+          "smollm3",
+          "en",
+          "base_model:Zynerji/Ektome-SmolLM3-3B-PristinelyUncensored",
+          "base_model:quantized:Zynerji/Ektome-SmolLM3-3B-PristinelyUncensored",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "mlx-community/SmolLM3-3B-4bit",
+        "license": "apache-2.0",
+        "downloads": 2019,
+        "likes": 7,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "safetensors",
+          "smollm3",
+          "text-generation",
+          "conversational",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "pt",
+          "zh",
+          "ar"
+        ]
+      }
+    ]
+  },
+  "llm_granite_micro": {
+    "query": "granite-4.0-micro",
+    "results": [
+      {
+        "id": "ibm-granite/granite-4.0-micro",
+        "license": "apache-2.0",
+        "downloads": 123665,
+        "likes": 274,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "granitemoehybrid",
+          "text-generation",
+          "language",
+          "granite-4.0",
+          "conversational",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "ibm-granite/granite-4.0-h-micro",
+        "license": "apache-2.0",
+        "downloads": 26078,
+        "likes": 148,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "transformers",
+          "safetensors",
+          "granitemoehybrid",
+          "text-generation",
+          "language",
+          "granite-4.0",
+          "conversational",
+          "endpoints_compatible",
+          "deploy:azure"
+        ]
+      },
+      {
+        "id": "ibm-granite/granite-4.0-micro-GGUF",
+        "license": "apache-2.0",
+        "downloads": 4930,
+        "likes": 22,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "language",
+          "granite-4.0",
+          "base_model:ibm-granite/granite-4.0-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "ibm-granite/granite-4.0-h-micro-GGUF",
+        "license": "apache-2.0",
+        "downloads": 4746,
+        "likes": 20,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "language",
+          "granite-4.0",
+          "base_model:ibm-granite/granite-4.0-h-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "ibm-granite/granite-4.0-micro-base-GGUF",
+        "license": "apache-2.0",
+        "downloads": 2725,
+        "likes": 4,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "language",
+          "granite-4.0",
+          "base_model:ibm-granite/granite-4.0-micro-base",
+          "base_model:quantized:ibm-granite/granite-4.0-micro-base",
+          "endpoints_compatible"
+        ]
+      },
+      {
+        "id": "unsloth/granite-4.0-h-micro-GGUF",
+        "license": "apache-2.0",
+        "downloads": 1681,
+        "likes": 18,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "transformers",
+          "gguf",
+          "language",
+          "unsloth",
+          "granite-4.0",
+          "base_model:ibm-granite/granite-4.0-h-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "lmstudio-community/granite-4.0-micro-GGUF",
+        "license": "apache-2.0",
+        "downloads": 1454,
+        "likes": 0,
+        "last_modified": "None",
+        "pipeline_tag": null,
+        "gated": null,
+        "tags": [
+          "gguf",
+          "base_model:ibm-granite/granite-4.0-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "bartowski/ibm-granite_granite-4.0-micro-GGUF",
+        "license": null,
+        "downloads": 1435,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-generation",
+          "base_model:ibm-granite/granite-4.0-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "bartowski/ibm-granite_granite-4.0-h-micro-GGUF",
+        "license": null,
+        "downloads": 876,
+        "likes": 3,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "gguf",
+          "text-generation",
+          "base_model:ibm-granite/granite-4.0-h-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+          "endpoints_compatible",
+          "conversational"
+        ]
+      },
+      {
+        "id": "mlx-community/granite-4.0-h-micro-4bit",
+        "license": "apache-2.0",
+        "downloads": 796,
+        "likes": 1,
+        "last_modified": "None",
+        "pipeline_tag": "text-generation",
+        "gated": null,
+        "tags": [
+          "mlx",
+          "safetensors",
+          "granitemoehybrid",
+          "language",
+          "granite-4.0",
+          "text-generation",
+          "conversational",
+          "base_model:ibm-granite/granite-4.0-h-micro",
+          "base_model:quantized:ibm-granite/granite-4.0-h-micro",
+          "4-bit"
+        ]
+      }
+    ]
+  }
+}
