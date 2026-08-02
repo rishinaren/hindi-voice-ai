@@ -1,0 +1,48 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Rust
+rust/**/target/
+**/*.rs.bk
+
+# Models & weights — large, redownloadable. Manifest is committed instead.
+models/**
+!models/README.md
+!models/MANIFEST.json
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.pt
+*.pth
+
+# Data — corpora are redownloadable; generated SFT sets ARE committed (small)
+data/raw/**
+data/utterances/*.wav
+
+# Bench raw outputs are committed (they are the proof artifacts).
+# Only exclude scratch.
+bench/scratch/
+
+# Logs: keep the ones that are proof artifacts, drop installer noise
+logs/pip_install.log
+logs/rustup_install.log
+logs/rustup_toolchain.log
+logs/venv_setup.log
+
+# Audio scratch
+*.wav.tmp
+
+# macOS
+.DS_Store
+
+# Secrets — never commit. Belt-and-braces; nothing should ever write these.
+.env
+*.key
+*.pem
+secrets/
