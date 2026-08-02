@@ -14,7 +14,8 @@ export HF_HOME := $(REPO_ROOT)/models/hf
 ORCH := $(REPO_ROOT)/rust/orchestrator
 
 .DEFAULT_GOAL := help
-.PHONY: help check setup space test bench demo offline-test clean clean-models fmt
+.PHONY: help check setup space test bench demo offline-test clean clean-models fmt \
+        models build bargein lora-eval corpus
 
 help: ## Show this help
 	@echo "Conversational Hindi Voice AI"
@@ -39,6 +40,21 @@ space: ## Report disk headroom and what this repo is consuming
 
 setup: ## Install the full local toolchain (python venv + rust + deps)
 	@bash scripts/setup.sh
+
+models: ## Download all models (~1.9 GB) + the Hindi speech eval set. No credentials needed.
+	@$(PY) scripts/fetch_models.py
+
+build: ## Build the Rust orchestrator (release)
+	@cd $(ORCH) && cargo build --release
+
+corpus: ## Build the fixed replay corpus (needs the TTS service running)
+	@$(PY) scripts/build_replay_corpus.py
+
+bargein: ## G4: barge-in trials, verified server-side
+	@bash scripts/bargein_test.sh --trials 30
+
+lora-eval: ## G2: base vs LoRA on the held-out Hindi eval
+	@$(PY) python/lora/eval_adapter.py
 
 test: ## Run all tests: rust unit tests + python numerics tests
 	@echo "── cargo test ─────────────────────────────────────────"
