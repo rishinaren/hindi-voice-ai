@@ -42,6 +42,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 hound = "3.5"          # WAV read/write for demo artifacts and replay harness
 rubato = "0.16"        # sample-rate conversion (device rate -> 16 kHz model rate)
 parking_lot = "0.12"
+rustfft = "6"
 
 [dev-dependencies]
 approx = "0.5"

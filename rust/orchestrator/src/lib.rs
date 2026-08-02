@@ -26,7 +26,9 @@
 //! * [`clause`] — incremental clause splitting, so TTS can start on the first
 //!   few words instead of the finished reply.
 
+pub mod asr;
 pub mod clause;
+pub mod llm;
 pub mod metrics;
 pub mod vad;
 
