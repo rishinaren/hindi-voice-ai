@@ -52,8 +52,18 @@ ADAPTER="models/adapters/hindi-voice-lora-peft"
 VLLM_ARGS=(--model "$MODEL" --max-model-len 4096 --gpu-memory-utilization 0.85
            --port 8080)
 if [[ -d "$ADAPTER" ]]; then
-  VLLM_ARGS+=(--enable-lora --lora-modules "hindi=$ADAPTER" --max-lora-rank 16)
-  echo "  serving WITH the LoRA adapter"
+  # Read the rank from the adapter itself rather than hardcoding it. A
+  # --max-lora-rank below the adapter's actual rank makes vLLM refuse to load
+  # it, and the error names neither the adapter nor the rank clearly.
+  RANK="$(python3 -c "import json;print(json.load(open('$ADAPTER/adapter_config.json'))['r'])" 2>/dev/null || echo 16)"
+  VLLM_ARGS+=(--enable-lora --lora-modules "hindi=$ADAPTER" --max-lora-rank "$RANK")
+  echo "  serving WITH the LoRA adapter (rank $RANK)"
+  # Known risk, stated up front: this adapter targets some of Qwen3.5's hybrid
+  # blocks (in_proj_a / in_proj_z / out_proj) as well as the usual attention and
+  # MLP projections. vLLM's LoRA support covers the standard projections; if it
+  # rejects the unusual ones, fall back to serving the base model and SAY SO
+  # rather than silently dropping the adapter.
+  echo "  target modules: $(python3 -c "import json;print(','.join(json.load(open('$ADAPTER/adapter_config.json'))['target_modules']))" 2>/dev/null)"
 else
   echo "  no PEFT adapter at $ADAPTER — serving the base model."
   echo "  (convert the MLX adapter first: python python/lora/convert_adapter.py)"
