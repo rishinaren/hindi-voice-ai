@@ -30,3 +30,5 @@ Have fun!
 Connection to 1.193.139.179 closed by remote host.
 client_loop: send disconnect: Broken pipe
 rsync(15419): error: unexpected end of file
+
+!! WATCHDOG FIRED after 40 min — destroying 46714290

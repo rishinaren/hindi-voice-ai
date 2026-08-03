@@ -261,7 +261,10 @@ DENIED_STREAK=0
 # So: retry, and only give up after DENIED_LIMIT consecutive refusals, which
 # distinguishes "still propagating" from "genuinely no key on the account".
 DENIED_LIMIT=8
-for i in $(seq 1 60); do
+# 60 x 10s = 10 min was not enough. The vllm/vllm-openai image is ~10 GB and a
+# host has to pull it before sshd answers; an instance sat in "loading" for the
+# whole window and the run was destroyed having done nothing. 20 minutes.
+for i in $(seq 1 120); do
   SSH_URL="$(vastai ssh-url "$INSTANCE_ID" 2>/dev/null)"
   if [[ "$SSH_URL" == ssh://* ]]; then
     HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
@@ -293,7 +296,7 @@ for i in $(seq 1 60); do
   fi
   sleep 10
 done
-[[ "$SSH_READY" == "1" ]] || { echo "instance never accepted SSH" >&2; exit 1; }
+[[ "$SSH_READY" == "1" ]] || { echo "instance never accepted SSH in 20 min (image pull too slow)" >&2; exit 1; }
 
 SSH="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$HOST"
 
