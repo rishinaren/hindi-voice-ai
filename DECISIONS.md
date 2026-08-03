@@ -619,3 +619,64 @@ numbers*. `mark_asr_final` stamps when the transcript was actually in hand,
 so a slow speculative encode shows up rather than being assumed away. The
 `stream-asr` ablation row, which previously measured nothing (the flag was
 plumbed and unread — see §D of PROGRESS.md), now measures this mechanism.
+
+## D-027 — The adapter that applied to nothing: verify the interface, not just the math
+
+The MLX→PEFT converter emitted LoRA keys with mlx-lm's module paths —
+`language_model.model.layers…` — while the HF transformers build of the same
+text-only Qwen3.5-2B checkpoint has no `language_model` nesting. PEFT resolves
+adapter keys against the model it is handed and **silently applies nothing on
+a miss**, so base, +lora, and merged all produced identical text. Every PEFT
+load of this adapter to date had been a no-op.
+
+Two things let it survive that long:
+
+1. **The converter's verification checked the transform, not the interface.**
+   `verify()` proves A@B is numerically preserved through the layout change —
+   a check that passes with every key wrong. What was missing was resolving
+   the emitted stems against the real module tree; the converter now
+   meta-inits the base model (config only, no weights) and asserts every stem
+   exists (31/31). It would have failed loudly on day one.
+2. **Nothing in the serving path validates key coverage either.** The failure
+   surfaced only because the GPU merge script probes base-vs-merged output
+   and warns on equality — a single greedy prompt, so it can also false-alarm
+   (after the fix, the probe prompt still coincides; two discriminative
+   prompts differ, which is what proved the fix live).
+
+Also recorded: transformers versions disagree about this tree over time. The
+same checkpoint materializes as `model.layers…` under both the local version
+and the rental's 5.14.1 — but any future version drift re-opens the question,
+which is exactly why the check runs against the tree at conversion time.
+
+## D-028 — Pin the vllm↔transformers pairing; "latest of both" is not a configuration
+
+`pip install vllm==0.26.0` on a plain PyTorch image resolves transformers to
+the newest release. vllm 0.26.0 declares `transformers>=5.5.3`, and by 5.14.1
+transformers had split Qwen3.5's config into `Qwen3_5TextConfig` — vllm's
+isinstance check (against the class it imports from transformers when
+available) fails with "Invalid type of HuggingFace config", after
+torch.compile has already burned 40 s. The floor version, 5.5.3, returns the
+pre-split `Qwen3_5Config` and satisfies **both** consumers — verified on the
+rental by (a) a full `from_pretrained` + CUDA `generate()` (the R1 baseline
+path) and (b) vLLM reaching healthy. The remote script now pins it.
+
+The wider lesson mirrors D-024's: the vllm/vllm-openai docker image ships a
+tested pairing but costs a ~10 GB pull that killed a rental; a small base
+image plus pip costs a version-resolution lottery instead. Either way the
+pairing must be pinned by evidence, not resolved by the day's PyPI state.
+
+## D-029 — A destroy is confirmed by the API saying "gone", not by silence
+
+During a local network outage the provision script's destroy path ran, its
+API call failed, and the verification — `grep` over an EMPTY instance list —
+printed "confirmed destroyed" while the box kept billing for another hour.
+The false positive was found only because the next session re-checked
+`vastai show instances` on recovery (append-only ledger correction follows in
+BUDGET.md; the instance was then reused rather than wasted, since it held a
+fully provisioned cache).
+
+The verification now parses the API response and treats parse-failure or
+empty output as **UNVERIFIED**, printing the manual commands loudly. Same
+family as D-024's guard lessons: a guard that cannot tell "checked and clean"
+from "could not check" will eventually report the one as the other, in
+whichever direction is most expensive.

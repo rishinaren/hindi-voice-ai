@@ -233,14 +233,33 @@ destroy() {
     echo
     echo "── destroying instance $INSTANCE_ID ──────────────────────────"
     vastai destroy instance -y "$INSTANCE_ID" 2>&1 | tail -2
+    # The verification must distinguish "the API says it is gone" from "the
+    # API is unreachable". During a local network outage the old grep saw an
+    # EMPTY instance list, printed "confirmed destroyed", and a $0.33/hr box
+    # kept running for an hour. Empty-or-error output is now UNVERIFIED, and
+    # says so, loudly.
+    VERIFIED=0
     for i in 1 2 3; do
       sleep 4
-      if ! vastai show instances --raw 2>/dev/null | grep -q "\"id\": $INSTANCE_ID,"; then
-        echo "  confirmed destroyed."; break
-      fi
-      echo "  still listed, retrying destroy ($i/3) ..."
+      LISTED="$(vastai show instances --raw 2>/dev/null | \
+        "$REPO_ROOT/.venv/bin/python" -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print("api-error"); raise SystemExit
+print(sum(1 for x in d if str(x.get("id")) == sys.argv[1]))' "$INSTANCE_ID")"
+      case "$LISTED" in
+        0) echo "  confirmed destroyed (API listed 0 matching instances)."; VERIFIED=1; break ;;
+        api-error|"") echo "  destroy UNVERIFIED (API unreachable) — retrying ($i/3) ..." ;;
+        *) echo "  still listed, retrying destroy ($i/3) ..." ;;
+      esac
       vastai destroy instance -y "$INSTANCE_ID" >/dev/null 2>&1
     done
+    if [[ "$VERIFIED" != "1" ]]; then
+      echo "!! DESTROY NOT CONFIRMED for instance $INSTANCE_ID — verify manually:"
+      echo "!!   vastai show instances && vastai destroy instance -y $INSTANCE_ID"
+    fi
     local ended; ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local mins=$(( ( $(date +%s) - START_EPOCH ) / 60 ))
     local actual; actual="$("$REPO_ROOT/.venv/bin/python" -c "print(f'{$PRICE * $mins / 60:.2f}')")"

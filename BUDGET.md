@@ -85,3 +85,6 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | — | 2026-08-03T22:14:55Z | vast.ai | RTX_4090 (instance 46739910) | $0.2860 | destroyed after 16 min | $0.08 | (update running total) |
 | — | 2026-08-03T22:17:10Z | vast.ai | RTX_4090 (offer 40361337) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
 | — | 2026-08-03T22:24:51Z | vast.ai | RTX_4090 (instance 46740788) | $0.2860 | destroyed after 7 min | $0.03 | (update running total) |
+| — | 2026-08-03T22:26:20Z | vast.ai | RTX_4090 (offer 40912227) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
+| — | 2026-08-03T23:25:15Z | vast.ai | RTX_4090 (instance 46741282) | $0.2860 | destroyed after 58 min | $0.28 | (update running total) |
+| — | 2026-08-03T23:44:34Z | vast.ai | RTX_4090 (instance 46741282) | $0.3281 | **CORRECTION**: the earlier 'destroyed after 58 min' row was false — the destroy ran during a local network outage, its API call failed, and an empty instance-list read as 'confirmed destroyed'. Found still running on recovery. Since the box was fully provisioned (pip, rust build, base model cached), the job was relaunched on it rather than wasted; manual 50-min watchdog armed. True destroy row follows. | — | (pending) |

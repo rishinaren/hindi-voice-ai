@@ -80,7 +80,14 @@ $PY -m pip install -q --upgrade pip 2>&1 | tail -1
 # attempt 11 finally paid for it when tts_service.py hit "No module named
 # 'phonemizer'"). The local venv satisfies the import via phonemizer-fork, so
 # install exactly what works locally, pinned.
-$PY -m pip install -q "vllm==0.26.0" peft accelerate "huggingface_hub[hf_transfer]" \
+# transformers is PINNED: vllm 0.26.0 declares >=5.5.3 but transformers
+# later split Qwen3.5's config into Qwen3_5TextConfig, and vllm's
+# isinstance check (against the class it imports FROM transformers) dies
+# with "Invalid type of HuggingFace config". 5.5.3 returns the pre-split
+# Qwen3_5Config that both vllm and HF generate() accept — verified by
+# loading + generating on the rental before this pin was written down.
+$PY -m pip install -q "vllm==0.26.0" "transformers==5.5.3" peft accelerate \
+    "huggingface_hub[hf_transfer]" \
     onnxruntime-gpu soundfile "misaki==0.9.4" "phonemizer-fork==3.3.2" \
     "espeakng-loader==0.2.4" num2words 2>&1 | tail -2 || \
   { echo "pip install failed"; exit 1; }

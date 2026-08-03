@@ -1,0 +1,56 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $2.63
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.45/hr ──
+  excluding  : machines [137888,140607] (failed measured probes)
+  offer      : 40912227
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2860/hr
+  watchdog   : 90 min
+  PROJECTED  : $0.43  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46741282
+  watchdog   : armed (pid 42881, 90 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 46s: 137.175.76.24:41935
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+── measuring real upload throughput ────────────────────────
+  measured   : ~409 KB/s (2 MB in 5s)
+  estimate   : ~113s to push ~45 MB
+  uploading repo ...
+Warning: Permanently added '[137.175.76.24]:41935' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41935' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41935' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41935' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  adapter    : uploaded
+  upload verified
+Warning: Permanently added '[137.175.76.24]:41935' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+launched
+Read from remote host 137.175.76.24: Can't assign requested address
+client_loop: send disconnect: Broken pipe
+  no evidence of the job yet — relaunching once
+ssh: connect to host 137.175.76.24 port 41935: Network is unreachable
+could not launch remote script
+
+── destroying instance 46741282 ──────────────────────────
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='console.vast.ai', port=443): Max retries exceeded with url: /api/v0/instances/46741282/?api_key=REDACTED (Caused by NameResolutionError("HTTPSConnection(host='console.vast.ai', port=443): Failed to resolve 'console.vast.ai' ([Errno 8] nodename nor servname provided, or not known)"))
+  confirmed destroyed.
+  ledger: actual $0.28 for 58 min appended to BUDGET.md
