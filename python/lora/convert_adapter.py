@@ -84,6 +84,15 @@ def convert(tensors: dict, base_model: str, cfg: dict):
         if not (m_a or m_b):
             continue
         stem = (m_a or m_b).group(1)
+        # mlx-lm builds Qwen3.5 with its text weights nested under
+        # `language_model.` (the ForConditionalGeneration layout). The HF
+        # transformers build of the same text-only checkpoint has no such
+        # nesting — its tree is `model.layers...` — and PEFT matches adapter
+        # keys against *that* tree, silently applying nothing on a miss.
+        # This exact mismatch shipped an adapter that base==+lora'd on the
+        # GPU rental until the merge probe flagged it.
+        if stem.startswith("language_model."):
+            stem = stem[len("language_model."):]
         # `model.layers.0.self_attn.q_proj` -> target module `q_proj`
         targets.add(stem.rsplit(".", 1)[-1])
 
@@ -144,6 +153,8 @@ def verify(mlx_tensors: dict, peft_tensors: dict) -> None:
         b = mlx_tensors.get(f"{stem}.lora_b")
         if b is None:
             continue
+        if stem.startswith("language_model."):
+            stem = stem[len("language_model."):]
         pa = peft_tensors[f"base_model.model.{stem}.lora_A.weight"]
         pb = peft_tensors[f"base_model.model.{stem}.lora_B.weight"]
 
@@ -153,6 +164,40 @@ def verify(mlx_tensors: dict, peft_tensors: dict) -> None:
         assert err < 1e-4, f"{stem}: A@B differs by {err:.3e} after conversion"
         checked += 1
     print(f"  verified {checked} layer pairs: A@B preserved to <1e-4")
+
+
+def verify_keys_against_hf_tree(peft_tensors: dict, base_model: str) -> None:
+    """Check the *interface*, not just the math.
+
+    `verify()` proves A@B survives the transform — it passed while every key
+    still carried mlx-lm's `language_model.` nesting, and PEFT silently
+    matched nothing at load time. The only check that catches that class of
+    bug is resolving the emitted module paths against the actual HF module
+    tree the adapter will be loaded into. Meta-device init: no weights are
+    downloaded, only the config.
+    """
+    try:
+        from transformers import AutoConfig, AutoModelForCausalLM
+        from accelerate import init_empty_weights
+    except ImportError:
+        print("  (skipping HF-tree key check: transformers/accelerate unavailable)")
+        return
+    try:
+        cfg = AutoConfig.from_pretrained(base_model)
+        with init_empty_weights():
+            m = AutoModelForCausalLM.from_config(cfg)
+    except Exception as e:  # offline, gated repo, …
+        print(f"  (skipping HF-tree key check: {e})")
+        return
+    modules = {n for n, _ in m.named_modules()}
+    stems = {k[len("base_model.model."):].rsplit(".lora_", 1)[0]
+             for k in peft_tensors}
+    missing = sorted(s for s in stems if s not in modules)
+    assert not missing, (
+        f"{len(missing)}/{len(stems)} adapter stems do not exist in "
+        f"{base_model}'s module tree (PEFT would silently ignore them); "
+        f"first: {missing[0]}")
+    print(f"  verified {len(stems)} stems resolve in {base_model}'s module tree")
 
 
 def main() -> int:
@@ -177,6 +222,7 @@ def main() -> int:
     peft_tensors, peft_cfg, n_pairs = convert(tensors, args.base, cfg)
     if args.verify:
         verify(tensors, peft_tensors)
+        verify_keys_against_hf_tree(peft_tensors, args.base)
 
     save_file(peft_tensors, str(dst / "adapter_model.safetensors"))
     (dst / "adapter_config.json").write_text(json.dumps(peft_cfg, indent=2))
