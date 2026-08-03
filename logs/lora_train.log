@@ -1,0 +1,6 @@
+Loading pretrained model
+Loading datasets
+Training
+Trainable parameters: 0.074% (1.402M/1881.825M)
+Starting training..., iters: 80
+Calculating loss...:   0%|          | 0/2 [00:00<?, ?it/s]
