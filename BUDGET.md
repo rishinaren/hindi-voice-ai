@@ -8,7 +8,7 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Running total: **$0.94 / $7.00** *(+ one rental in flight, watchdog-capped at $0.44)*
+## Running total: **$1.02 / $7.00** *(+ one rental in flight, watchdog-capped at $0.46)*
 
 *(Convenience summary — the ledger table at the bottom is the source of truth.)*
 
@@ -83,3 +83,4 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | — | 2026-08-03T21:55:17Z | vast.ai | RTX_4090 (instance 46733116) | $0.2947 | destroyed after 88 min | $0.43 | (update running total) |
 | — | 2026-08-03T21:58:33Z | vast.ai | RTX_4090 (offer 40197460) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
 | — | 2026-08-03T22:14:55Z | vast.ai | RTX_4090 (instance 46739910) | $0.2860 | destroyed after 16 min | $0.08 | (update running total) |
+| — | 2026-08-03T22:17:10Z | vast.ai | RTX_4090 (offer 40361337) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |

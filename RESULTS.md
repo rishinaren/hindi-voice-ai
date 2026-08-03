@@ -41,7 +41,8 @@
 | **Hindi ASR WER** | **12.46 %** | IndicConformer fp32, 60 unique FLEURS `hi_in` dev utterances, **real human speech**, CPU |
 | **ASR realtime factor** | **0.058** (17× realtime) | same |
 | **TTS realtime factor** | **0.341** (2.9× realtime) | Kokoro-82M ONNX `uint8f16`, CPU, 5 Hindi/Hinglish utterances, best-of-3 |
-| **End-to-end pipeline speedup** | **2.92×** — 21165 → 7243 ms p50 (target was 3.4×) | 119 turns, 4 configs, CPU |
+| **End-to-end pipeline speedup** | **2.92×** — 21165 → 7243 ms p50 (target was 3.4×) | 119 turns, 4 configs, CPU, same binary (structure isolated) |
+| **Speedup vs the §7 naive-Python baseline** | **1.79×** — 16139 → 9035 ms p50; optimised row ordering-stable within 6 % | 50 turns/row, **two opposite row orderings** to bound thermal bias, CPU |
 | **Prompt-cache speedup (TTFT)** | **4.34×** — 3702.7 → 852.6 ms p50 | llama.cpp CPU, Q4_K_M, 12 turns |
 | **Metal vs CPU: prefill** | **6.7×** — 40.4 → 270.7 tok/s | llama-bench, `-t 4`, r=3 |
 | **Metal vs CPU: decode** | **no gain** — 12.77 → 11.85 tok/s | same. Decode is bandwidth-bound. |
@@ -51,6 +52,8 @@
 | **Kernel numerics on real hardware** | **22/22 tests pass** | `pytest kernels/tests` on the 4090 |
 | **Barge-in: generation truly cancelled** | **0 tokens decoded after onset**, of a 400-token cap, in **30/30 trials** | llama.cpp `/metrics` + `/slots`, server-side |
 | **Barge-in success rate** | **100 %** (30/30) | `bench/results/bargein/bargein.json` |
+| **Barge-in: audio cessation** | onset→silence **98 ms p50** (972 ms p95, strict); detection→silence **5.9 / 10.5 ms p50/p95** | 30 trials, real output device + flush path, `bench/results/bargein/cessation.json` |
+| **Speculative ASR win** | ASR-after-endpoint **169 → 2 ms** p50, transcripts byte-identical | Conformer encode overlapped with the 320 ms VAD hangover; D-026 |
 | **Best Hindi tokenizer fertility** | **1.566 tok/word** (`pragna-1b`) vs **4.975** (`granite-4.0-micro`) — **3.18×** | 239 real FLEURS Hindi sentences |
 | **TTS hidden latency removed** | **428 ms/turn** | leading silence 440 ms → 12 ms |
 | **LoRA: emoji rate** | **56.7 % → 0.0 %** | 30 held-out prompts, greedy decode |
@@ -151,65 +154,105 @@ demo.
 ## C. The ablation table
 
 The harness is complete and each row is a *configuration*, not a separate code
-path — baseline and optimised run through the same functions, on the same
-machine, in the same session, differing only in flags. §7 asks for a baseline a
-competent person would actually write, and a hand-written "slow version" would
-be a straw man.
+path — the optimised rows all run through the same Rust binary with different
+flags, and the §7 baseline is the naive-but-reasonable Python script §7 defines
+(HF `generate()`, whole-utterance ASR, TTS only after the full reply; float32
+because PyTorch has no fp16 CPU kernels — both deviations stated in
+`python/bench/baseline_pipeline.py`, and both make the *baseline* faster).
 
-```bash
-scripts/run_bench.sh --turns 50      # runs all four rows, then aggregates
-python/bench/aggregate.py            # nearest-rank percentiles, table, plots
-```
+### The thermal problem, and how it was bounded instead of ignored
 
-| Configuration | p50 ms | Δ vs previous | Cumulative |
-|---|---|---|---|
-| Baseline (whole-utterance ASR, TTS after full reply, no cache) | **not completed** | — | — |
-| + prompt-prefix KV cache | **not completed** | — | — |
-| + streaming ASR partials | **not completed** | — | — |
-| + clause-level TTS streaming | **not completed** | — | — |
-| + custom CUDA kernel | **not measurable** — no GPU | — | — |
+An earlier single-ordering run of this table was **discarded**: latency rose
+monotonically within the run (16.6 s → 34.9 s → 77.9 s on comparable turns)
+because a fanless MacBook Air throttles under sustained load — the TTS stage
+ran ~15× slower than its own cold-measured RTF, so the run was measuring the
+laptop's temperature, not the software (raw records kept:
+`bench/raw/degradation_evidence.json`). A single ordering cannot distinguish
+"this configuration is faster" from "the machine was cooler when that row
+ran".
 
-### Why the table is empty, with the evidence
+So the table was measured **twice, in opposite orders**, 50 turns per row:
 
-The harness ran. It did not produce a *valid* table, and publishing the numbers
-it did produce would be dishonest. Raw:
-`bench/raw/degradation_evidence.json`.
+* **forward** — baseline first (coldest) → full stack last (hottest); heat
+  biases *against* the optimisations;
+* **reverse** — full stack first (coldest) → baseline last (hottest); heat
+  biases *for* them.
 
-| run | turn | voice_to_voice | ASR | LLM | TTS |
+A claim that survives both orderings is not a thermal artifact. Two logistics
+events in the reverse pass, stated rather than hidden:
+
+1. Reverse rows 3–4 ran after a ~45-minute idle gap (a session restart),
+   which cools the machine for the late rows — favouring the *baseline*, the
+   conservative direction.
+2. **The reverse baseline row does not exist, and here is exactly why.** It
+   was attempted twice; both attempts measured memory starvation, not the
+   pipeline. By evening the machine carried 9–18.5 GB of swap, the fp32
+   weights (~7.5 GB) no longer fit resident, and `generate()` re-streamed
+   the weight file from SSD *per token* — LLM stage 89–269 s/turn against
+   its own 8.4 s forward-pass median, arithmetic that matches a ~2 s weight
+   sweep × ~96 new tokens. Both partial runs are kept, not hidden:
+   `bench/raw/latency_rev_baseline_swapthrash_discarded.jsonl` and
+   `…swapthrash2_discarded.jsonl`. The row reruns automatically if swap
+   drains below 1.5 GB; it had not by the time this table was written.
+
+**Why the missing cell does not weaken the claim it was meant to check:** in
+the reverse ordering the baseline runs *last and hottest*, so its only
+possible effect on the ratio is to inflate it. The conservative bound is the
+forward ordering — cold baseline, hot optimised stack.
+
+### CPU ablation, two orderings — voice_to_voice_ms p50, 50 turns/row
+
+Corpus `data/replay/synth_convo` (mean utterance 2.80 s); nearest-rank
+percentiles; incomplete turns excluded (reverse clause-TTS row: n=49).
+
+| configuration (cumulative) | fwd p50 | rev p50 | ASR p50 (f/r) | LLM p50 (f/r) | TTS p50 (f/r) |
 |---|---:|---:|---:|---:|---:|
-| baseline | 1 | 16,642 ms | 205 | 4,061 | 12,376 |
-| baseline | 3 | 34,867 ms | 2,327 | 19,132 | 13,408 |
-| baseline | 10 | **77,874 ms** | 1,863 | 48,938 | 27,070 |
-| clause-tts | 1 | 30,927 ms | 627 | 10,605 | 19,695 |
-| clause-tts | 4 | **42,752 ms** | 2,629 | 14,597 | 25,526 |
+| §7 baseline — Python, HF fp32 `generate()`, whole-reply TTS | 16139 | — (note 2) | 136 / — | 8441 / — | 6805 / — |
+| llama.cpp Q4_K_M server + prompt-prefix KV cache | 11883 | 11632 | 169 / 179 | 1876 / 2017 | 8802 / 9522 |
+| + speculative ASR (encode during VAD hangover) | 14608 | 12140 | 2.1 / 2.1 | 2248 / 2158 | 12077 / 9721 |
+| + clause-level TTS streaming | **9035** | **9566** | 2.1 / 2.2 | 2620 / 2610 | 6406 / 6745 |
 
-**Latency rises monotonically within a single run** — baseline went 16.6 s →
-34.9 s → 77.9 s on turns of comparable length. That is not a property of the
-pipeline; it is a fanless MacBook Air thermally throttling under sustained load,
-on top of memory pressure. The giveaway is the TTS column: Kokoro's stage reached
-**22.6–27.1 s** here, against a **cold-measured RTF of 0.341** — roughly 1.7 s for
-the same clause. The component is ~15× slower than its own measured speed, so
-every one of these totals is describing the thermal state of the laptop, not the
-software.
+What the two orderings establish:
 
-An ablation compares configurations. If the machine's speed changes by 4.7×
-*during* a run, the comparison measures run order, not configuration — and the
-optimised rows run last, so they would look worst. §8 is explicit that a number
-I cannot defend is worse than a smaller number, and worse than none.
+* **The end-to-end claim is ordering-stable where both orderings exist.** The
+  full stack measures 9035 ms run last-and-hottest and 9566 ms run
+  first-and-coldest — a 6 % spread; prompt-cache measures 11883 vs 11632 —
+  2 %. Baseline → full stack is **1.79×**, taken from the forward ordering,
+  which is the conservative one.
+* **The middle rows are where the thermal confound lives, and it is visible.**
+  The *identical* speculative-ASR configuration measures 14608 ms as forward
+  row 3 (hot) and 12140 ms as reverse row 2 (cool), and the drift is carried
+  almost entirely by the TTS stage (12077 vs 9721 ms, same config, same
+  texts). Adjacent-row deltas in the middle of the table are therefore *not*
+  readable as the value of one optimisation; the stage columns are.
+* **Speculative ASR is real now, and honestly small.** The ASR stage falls
+  169 → 2 ms because the Conformer encode runs during the 320 ms VAD
+  hangover — work the §7 clock never sees — with byte-identical transcripts
+  on a paired check (D-026). It cannot move the total much because ASR was
+  under 2 % of it. The row exists because an earlier version of this table
+  shipped a `stream-asr` flag that was *plumbed but never read* — found by
+  grepping, fixed by implementing the thing (commit `2caec70`).
+* **The ladder's first step is bundled, and §D isolates it.** Step 1 changes
+  backend, quantisation, and caching at once (Python fp32 `generate()` →
+  llama.cpp Q4_K_M with a prefix cache); the LLM stage column (8441 →
+  1876 ms) is where that step's win lives. The §7 baseline also answers each
+  utterance statelessly, while the optimised pipeline carries bounded
+  conversation history — a capability difference the ratio ignores, again in
+  the baseline's favour. The table in §D holds backend and quantisation
+  fixed (same binary, llama.cpp both sides) and measures the
+  pipeline-structure win alone: **2.92×** over 119 turns.
 
-**What would fix it:** a machine that is not thermally throttling and not
-swapping — any desktop, or this laptop when it is not sharing 8 cores. The
-harness is unchanged and reproduces every row in one command:
+Reproduce (forward shown; reverse is the same four commands in the opposite
+order, writing `latency_rev_*.jsonl`):
 
 ```bash
-scripts/run_bench.sh --turns 50
+.venv/bin/python python/bench/baseline_pipeline.py --turns 50
+rust/orchestrator/target/release/hindi-voice-orchestrator replay \
+  --audio-dir data/replay/synth_convo --turns 50 --ablation prompt-cache \
+  --out bench/results/latency_promptcache.jsonl   # then stream-asr, clause-tts
 ```
 
-**What is measured cleanly, and is defensible**, are the component-level
-optimisations below, each taken as an isolated A/B on a machine that was quiet at
-the time.
-
-**What is already measured, in isolation:**
+**What is measured in isolation** (each an A/B on a machine quiet at the time):
 
 | Optimisation | Measured effect | Source |
 |---|---|---|
@@ -217,6 +260,7 @@ the time.
 | Correct thread count (4, not 8) | **3.9× decode** (3.09 → 12.01 tok/s) | `bench/raw/llamacpp_serving_sweep.json` |
 | TTS leading-silence trim | **428 ms/turn** of perceived latency | D-016 |
 | Short first clause | ~1.1 s swing in time-to-first-audio at RTF 0.341 | D-013 |
+| Speculative ASR during hangover | ASR-after-endpoint 169 → 2 ms; transcripts byte-identical | D-026, stage columns above |
 
 ---
 
@@ -477,7 +521,7 @@ Direct answer, claim by claim. **Two of the headline numbers are false.**
 | "…served with vLLM" | ❌ **FALSE** | vLLM never served. Four rentals, four blockers; the last is a host driver older than the image's toolkit. |
 | "Runs offline on a laptop with no GPU" | ✅ **TRUE, verified** | `nvidia-smi` absent, `torch.cuda` unavailable, llama.cpp reports 0 layers offloaded, 10-turn Hindi conversation, **0 new non-loopback connections**. |
 | "Custom CUDA kernel" | ✅ **TRUE** | Compiled on an RTX 4090, **22/22** numerics tests, **46–63×** vs the PyTorch baseline, **540.8 GB/s** (54 % of peak). Triton version too. |
-| "Barge-in" | ⚠️ **HALF TRUE** | Cancellation is **proven**: 0 tokens decoded after onset out of a 400-token cap, 30/30 trials. The **≤150 ms audio-cessation figure is unmeasured.** |
+| "Barge-in" | ⚠️ **HALF TRUE** | Cancellation is **proven**: 0 tokens decoded after onset out of a 400-token cap, 30/30 trials. Cessation is now measured: onset→silence **98 ms p50**, but **972 ms p95** on the strict all-onsets reading (abrupt-onset subset p95 262 ms; detection→silence p95 **10.5 ms**). The ≤150 ms p95 letter is missed by VAD detection lag on soft lead-ins, not by the stop path. |
 | "Rust orchestrator" | ⚠️ **TRUE with a caveat** | Rust owns capture, VAD, endpointing, barge-in, playback and the streaming glue, and every measured number ran through it. **But no live-microphone session was ever recorded** — all 119+ turns are replayed audio. |
 
 ### Bullets that are defensible

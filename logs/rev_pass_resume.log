@@ -1,0 +1,37 @@
+[rev] promptcache start 16:31:36
+    ASR          : 226.3
+    LLM to 1st tok: 3638.9
+    TTS 1st chunk: 10101.3
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 11951.8 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: bench/results/latency_rev_promptcache.jsonl
+[rev] baseline (python hf) start 16:43:15
+  device: cpu  dtype: torch.float32
+  ASR   : whole-utterance, no partials
+  TTS   : synthesised only after the FULL reply exists
+  turns : 50
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:08<42:43,  8.04s/it]Loading weights: 100%|██████████| 320/320 [00:08<00:00, 39.75it/s]
+/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[rev] baseline (python hf, retry after swap-thrash discard) start 18:00:30
+── §7 BASELINE (naive, non-streaming) ──────────────────────
+  LLM   : Qwen/Qwen3.5-2B  HF transformers generate(), non-streaming
+  device: cpu  dtype: torch.float32
+  ASR   : whole-utterance, no partials
+  TTS   : synthesised only after the FULL reply exists
+  turns : 50
+
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:06<36:04,  6.79s/it]Loading weights: 100%|██████████| 320/320 [00:06<00:00, 47.04it/s]
+  model load: 10.7s
+
+  [  1] v2v=129646.4ms  asr=1241.7  llm=122511.1  tts= 5893.6  | नमस्ते! मैं बहुत अच्छा हूँ, धन्यवा
+  [  2] v2v=288055.7ms  asr=1360.1  llm=269391.7  tts=17303.9  | हो, सुबह उठना एक बहुत ही अच्छा सफर
+  [  3] v2v=259483.2ms  asr=2037.8  llm=246301.8  tts=11143.6  | पानी १०० डिग्री सेल्सियस पर उबलता 
+  [  4] v2v=209876.3ms  asr= 354.6  llm=197623.0  tts=11898.7  | नमस्ते! 😊
+आज तुम बहुत उदास हो, तो 
+/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
