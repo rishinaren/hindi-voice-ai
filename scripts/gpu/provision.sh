@@ -424,10 +424,37 @@ REMOTE_LOG="$LOGDIR/$(basename "$REMOTE_SCRIPT" .sh).log"
 # the job were both fine, the *pipe* wasn't. nohup decouples the job from the
 # connection; each poll is a fresh SSH, so a transient drop costs one poll
 # cycle instead of the rental. The watchdog still bounds the whole thing.
-$SSH "cd /workspace/voice && rm -f remote.rc && \
+# The launch connection's exit status is NOT the launch's status. Attempt 6
+# printed "launched", the flaky connection then broke, ssh exited nonzero,
+# and the old `|| exit 1` destroyed an instance whose nohup'd job was almost
+# certainly running fine. So: fire the launch (its ssh exit code is ignored),
+# then verify by EVIDENCE — the log file the job writes — over fresh
+# connections.
+$SSH "cd /workspace/voice && rm -f remote.rc remote_run.log && \
       nohup bash -c 'bash $REMOTE_SCRIPT; echo \$? > remote.rc' \
-        > remote_run.log 2>&1 & echo launched" \
-  || { echo "could not launch remote script" >&2; exit 1; }
+        > remote_run.log 2>&1 & echo launched" || true
+LAUNCHED=0
+for i in 1 2 3 4 5 6; do
+  sleep 5
+  if $SSH 'test -s /workspace/voice/remote_run.log' 2>/dev/null; then
+    LAUNCHED=1; echo "  remote job confirmed (log is growing)"; break
+  fi
+done
+if [[ "$LAUNCHED" != "1" ]]; then
+  # One clean retry: the first attempt may genuinely have died with its pipe
+  # before bash ever ran.
+  echo "  no evidence of the job yet — relaunching once"
+  $SSH "cd /workspace/voice && rm -f remote.rc && \
+        nohup bash -c 'bash $REMOTE_SCRIPT; echo \$? > remote.rc' \
+          > remote_run.log 2>&1 & echo relaunched" || true
+  for i in 1 2 3 4 5 6; do
+    sleep 5
+    if $SSH 'test -s /workspace/voice/remote_run.log' 2>/dev/null; then
+      LAUNCHED=1; echo "  remote job confirmed on retry"; break
+    fi
+  done
+fi
+[[ "$LAUNCHED" == "1" ]] || { echo "could not launch remote script" >&2; exit 1; }
 
 OFFSET=0
 REMOTE_RC=""

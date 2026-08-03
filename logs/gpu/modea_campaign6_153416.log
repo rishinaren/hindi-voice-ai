@@ -1,0 +1,53 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.06
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.45/hr ──
+  excluding  : machines [137888] (failed measured probes)
+  offer      : 41890592
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2860/hr
+  watchdog   : 75 min
+  PROJECTED  : $0.36  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46728927
+  watchdog   : armed (pid 31369, 75 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 70s: 137.175.76.24:42788
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+── measuring real upload throughput ────────────────────────
+  measured   : ~292 KB/s (2 MB in 7s)
+  estimate   : ~158s to push ~45 MB
+  uploading repo ...
+Warning: Permanently added '[137.175.76.24]:42788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:42788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:42788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:42788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  adapter    : uploaded
+  upload verified
+Warning: Permanently added '[137.175.76.24]:42788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+launched
+Read from remote host 137.175.76.24: Can't assign requested address
+client_loop: send disconnect: Broken pipe
+could not launch remote script
+
+── destroying instance 46728927 ──────────────────────────
+destroying instance 46728927.
+  confirmed destroyed.
+  ledger: actual $0.08 for 16 min appended to BUDGET.md
