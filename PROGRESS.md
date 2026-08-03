@@ -1,99 +1,91 @@
 # PROGRESS
 
-Continuously updated so an interrupted session can resume.
-
-**Budget spent:** $0.60 / $7.00 across 9 rentals. All destroyed; verified 0 running.
-**Open blocks:** none. G6 remains PARTIAL for a logistics reason, not a blocker:
-vLLM loads the LoRA, but the ~10 GB image pull exceeds a short rental on most
-hosts. Next attempt should pre-pull or pick on measured download speed.
-**Standing hazard:** the build machine is shared with another project's workload
-(D-019). Check `uptime` before trusting any latency number.
+**Budget:** $0.60 / $7.00 across 9 rentals. All destroyed; verified 0 running.
+**Open blocks:** none. G6 is partial for logistics, not capability — see below.
+**Standing hazard:** this machine is shared. Run `scripts/preflight.sh` before
+trusting any latency number; it gates on load *stability*, memory, competing
+processes, thermal throttling and AC power.
 
 | Phase | State |
 |---|---|
 | P0 environment | ✅ complete |
 | P1 component bake-off | ✅ complete |
-| P2 Rust orchestrator | ✅ complete — end-to-end turn works, 61 tests green |
-| P3 honest baseline | ✅ harness written (`python/bench/baseline_pipeline.py`), run pending |
-| P4 LoRA | 🔄 dataset ✅, training in progress, eval harness ✅ |
-| P5 serving + streaming | ✅ CPU path complete and measured; vLLM blocked |
-| P6 custom kernel | ✅ written (CUDA + Triton), ✅ verified without a GPU, ❌ unmeasurable |
-| P7 barge-in | ✅ implemented + 12 tests; server-side probe written, trials pending |
-| P8 offline mode | ✅ CPU-only serving verified; full proof run pending |
-| P9 full harness | ✅ built (`scripts/run_bench.sh`), full run pending |
-| P10 deliverables | ✅ `RESULTS.md`, `README.md`, `docs/*` written |
+| P2 Rust orchestrator | ✅ complete — 67 tests, live-mic path built |
+| P3 honest baseline | ✅ measured (30 turns, it is the ablation's row 1) |
+| P4 LoRA | ✅ trained + evaluated; win measured, regression documented |
+| P5 serving + streaming | ✅ CPU path measured end to end |
+| P6 custom kernel | ✅ **measured on an RTX 4090**, 22/22 tests |
+| P7 barge-in | ✅ 30 trials, cancellation proven server-side |
+| P8 offline mode | ✅ verified: 0 non-loopback connections, 0 GPU layers |
+| P9 full harness | ✅ 119-turn ablation + plots |
+| P10 deliverables | ✅ `RESULTS.md`, `README.md`, `docs/*`, demo audio |
 
 ---
 
-## What is measured and committed
-
-All raw output lives in `bench/raw/` and every table names the script that
-regenerates it.
+## Measured and committed
 
 | Measurement | Result | File |
 |---|---|---|
-| Hindi tokenizer fertility, 7 models, 239 real sentences | 1.566 → 4.975 tok/word (**3.18× spread**) | `tokenizer_fertility.json` |
-| ASR WER × latency, real human speech | **12.46 % WER, RTF 0.058** (fp32) | `asr_bakeoff.json` |
-| ASR int8 quantization delta | **+2.49 WER points AND 53 % slower** | `asr_bakeoff.json` |
-| TTS variant sweep | **RTF 0.341, 114 MB** (`uint8f16`) | `tts_bakeoff.json` |
-| LLM generation + defect rates | TTFT p50 586 ms; **57 % emoji, 33 % markdown** | `llm_bakeoff.json` |
-| Prompt-prefix cache | **4.34× TTFT** (3702.7 → 852.6 ms) | `llamacpp_probe.json` |
-| Thread + backend sweep | 4 threads optimal; **Metal 6.7× prefill, 0× decode** | `llamacpp_serving_sweep.json` |
-| Kernel traffic model | **8.39× ceiling**, 13 tests pass without a GPU | `kernels/tests/` |
-| SFT dataset | 646/700 kept (92.3 %), 19.1 words mean | `data/sft/dataset_stats.json` |
+| **End-to-end ablation** | **21165 → 7243 ms p50 = 2.92×** (119 turns) | `bench/results/ablation.json` |
+| **CUDA kernel** | **46–63×** vs PyTorch, **540.8 GB/s** (54 % of peak) | `bench/raw/kernel_microbench.json` |
+| **Triton kernel** | 7.5× — hand-written CUDA is **8.5× faster** | same |
+| **LoRA win** | emoji 56.7→0 %, markdown 33.3→0 %, 29→10 words | `bench/raw/lora_eval.json` |
+| **LoRA regression** | repetition loops in ~10 % of replies (worst: 41 words) | same |
+| **Offline proof** | 0 non-loopback connections, 0 GPU layers, 10 turns | `bench/results/offline/offline_proof.txt` |
+| **Barge-in** | **0 tokens** decoded after onset (cap 400), 30/30 | `bench/results/bargein/bargein.json` |
+| ASR | **12.46 % WER, RTF 0.058**, real human speech | `bench/raw/asr_bakeoff.json` |
+| TTS | RTF 0.341, 114 MB | `bench/raw/tts_bakeoff.json` |
+| Tokenizer fertility | 1.566 → 4.975 tok/word (**3.18× spread**) | `bench/raw/tokenizer_fertility.json` |
+| Prompt cache | **4.34×** TTFT standalone; 1.84× end-to-end | `bench/raw/llamacpp_probe.json` |
+| Thread/backend sweep | 4 threads optimal; **Metal 6.7× prefill, 0× decode** | `bench/raw/llamacpp_serving_sweep.json` |
+
+---
+
+## What is NOT done
+
+1. **G6 — vLLM serving the LoRA.** vLLM 0.26.0 *loaded* the adapter and reached
+   healthy state in 275 s, but **no request has completed through it**. The last
+   blocker is the ~10 GB image pull exceeding a short rental. Next attempt should
+   pre-pull the image, use a cached/smaller one, or select hosts on *measured*
+   download speed the way the upload probe already selects on measured upload
+   speed.
+2. **G3 — Mode-A latency.** Follows directly from (1).
+3. **G1 — live microphone session.** The path is built (`live.rs`, `audio.rs`,
+   `hindi-voice-orchestrator converse`) and compiles, but **every measured turn
+   is replayed audio.** This needs a human to speak Hindi at the machine.
+4. **G4 — the ≤150 ms audio-cessation figure.** Cancellation is proven; the
+   client-side stop latency is not instrumented end to end.
+5. **G5 — the 3.4× target.** Measured 2.92×. Missed.
 
 ---
 
 ## Findings that changed the plan
 
-1. **No GPU and no credential.** G3/G6 unmeasurable; G8 unverifiable. Everything
-   else moved to CPU and got measured properly. (`BLOCKED.md`)
-2. **Disk hit zero mid-build** at 12.4 GB free. Forced delete-after-measure
-   discipline. Later relieved to 35 GB by the user. (D-011)
-3. **The brief's own first kernel target was wrong for this system** — the
-   log-Mel frontend is 0.5–0.8 % of ASR time. Measurement redirected the kernel
-   to 4-bit decode. (`docs/KERNEL.md`)
-4. **Quantization made things slower, twice.** ASR int8 and TTS q8f16 both. (D-012)
-5. **A 440 ms latency bug the metric was blind to** — Kokoro's leading silence
+1. **The brief's own first kernel target was wrong for this system.** The log-Mel
+   frontend is 0.5–0.8 % of ASR time; measurement redirected the kernel to 4-bit
+   decode, which then hit 63×. (`docs/KERNEL.md`)
+2. **Quantization made things slower, twice** — ASR int8 and TTS q8f16. (D-012)
+3. **A 440 ms latency bug the metric was blind to** — Kokoro's leading silence
    satisfies "first sample handed to the device" while the user hears nothing.
    (D-016)
-6. **`--mask-prompt` trained on literally nothing** — loss exactly 0.000 for 140
+4. **`--mask-prompt` trained on literally nothing** — loss exactly 0.000 for 140
    iterations, checkpoints written, no error. (D-018)
-7. **The build machine is shared.** Identical input gave TTFT of 754/956/1752 ms.
-   (D-019)
+5. **A traffic-ceiling guard fired and the guard was wrong**, not the kernel.
+   (D-021)
+6. **Two of my own guards substituted invented numbers for measured ones** and
+   rejected good hosts. (D-024)
+7. **`streaming_asr` was plumbed but never read**, so one ablation row measures
+   nothing. Found by grepping, not by trusting a comment. (§D)
 
 ---
 
-## To finish, in priority order
-
-Each is a single command; all harnesses are built and tested.
+## Commands
 
 ```bash
-make lora-eval          # G2  — base vs LoRA on the held-out set
-scripts/run_bench.sh --turns 50   # G5  — the ablation table + plots
-make bargein            # G4  — 30 trials, verified server-side
-make offline-test       # G9  — network-down run with egress capture
+scripts/preflight.sh                 # is this machine fit to benchmark?
+scripts/run_bench.sh --turns 30      # the 4-row ablation + plots
+scripts/offline_test.sh --turns 10   # G9 proof
+make bargein                         # G4, 30 trials
+scripts/gpu/provision.sh --dry-run   # price a rental without creating one
+scripts/gpu/destroy_all.sh --force   # emergency stop
 ```
-
-Then update `RESULTS.md` sections A, B, C and the pending rows in D.
-
-**If a GPU appears** (set `VAST_API_KEY` or `RUNPOD_API_KEY`), additionally:
-
-```bash
-python kernels/build_cuda.py && pytest kernels/tests -q   # 10 more tests
-python kernels/bench.py --shapes 4096x4096 --iters 200    # G8 numbers
-```
-
----
-
-## Known gaps, stated plainly
-
-- **No live-microphone session recorded.** The replay path (§7's repeatability
-  requirement) works; `cpal` capture is wired for device enumeration but the
-  live loop is not exercised.
-- **Ablation table has no numbers yet.** The harness runs; the full 4×50-turn
-  sweep needs a quiet machine.
-- **Neither GPU kernel has ever compiled.** Semantics and index arithmetic are
-  verified; the compiled artifacts are not.
-- **LoRA adapter is small** (4 layers, 80 iterations) — sized to complete on a
-  contended 16 GiB laptop, not to maximise quality.
