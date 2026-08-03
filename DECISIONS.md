@@ -339,3 +339,72 @@ returns `X-Synth-Ms` so model time and transport time stay separable.
 **Verification that the port is faithful:** the Rust filterbank is pinned by test
 to the Python implementation's total (2.5583), and that implementation was
 verified against librosa to 1.9e-9. The two cannot drift without a test failing.
+
+---
+
+## D-018 — `--mask-prompt` silently trained on nothing
+**Phase:** P4
+**What happened:** A 50-minute LoRA run reported, from iteration 10 onward:
+
+```
+Iter 140: Train loss 0.000, Tokens/sec 0.000, Trained Tokens 0, Peak mem 19.739 GB
+```
+
+**Train loss exactly 0.000 and Trained Tokens 0.** The run completed, wrote
+checkpoints at iterations 50 and 100, and produced an `adapters.safetensors`
+that had learned nothing at all. Nothing errored. Had the log not been read
+line-by-line, a null adapter would have gone into the eval and "no measurable
+win vs base" would have been reported as a *model* result rather than a *bug*.
+
+**Cause:** `--mask-prompt` masks every token up to the assistant turn so the loss
+is computed only on the reply. With this dataset's `{"messages": [...]}` records
+— which carry a **system** turn — the masking consumed the entire sequence,
+leaving zero unmasked tokens per example. The optimiser then had no gradient
+signal, and `mlx_lm` reports that as a clean zero rather than an error.
+
+**Fix:** drop `--mask-prompt` and train on the full formatted sequence. For a
+style-transfer objective (shorter replies, no emoji, no markdown) this is
+perfectly adequate — the target behaviour is in the assistant turn, and the
+system/user turns are identical across examples so they contribute almost no
+gradient.
+
+**Verified before committing another hour:** a deliberate 12-iteration probe run
+with the flag removed:
+
+```
+Iter 4: Train loss 1.489, Tokens/sec 39.688, Trained Tokens 1559, Peak mem 5.857 GB
+```
+
+Non-zero loss, non-zero trained tokens — and **peak memory fell from 19.7 GB to
+5.9 GB**, which on a 16 GB machine is the difference between running and
+thrashing. The earlier run's 872-second validation pass was swap, not compute.
+
+**Two lessons worth keeping:**
+1. *A metric reading exactly 0.000 is a bug signal, not a good result.* Loss
+   that low that fast is not convergence.
+2. *Probe before committing wall-clock.* A 90-second run with the flag toggled
+   would have caught this before the first 50-minute run, let alone the second.
+
+---
+
+## D-019 — Benchmarking on a machine that is not yours alone
+**Phase:** P2–P4
+**What happened:** Identical input to an identical model produced TTFT p50 of
+**754 ms, 956 ms, and 1752 ms** across three runs. Investigation found the host
+running a *separate project's* workload — a `uvicorn` server and a
+`parc.ingest.pull --concurrency 14` ingestion job — with a 15-minute load average
+of **14.38 on 8 cores** and **11.1 GB of swap in use**. At one point this build's
+own training process sat in uninterruptible I/O wait with an RSS of **2 MB**:
+entirely swapped out.
+**Chose:** (a) `caffeinate -i` on every timed run; (b) warm-up passes so model
+load and ORT graph setup are never charged to turn 1; (c) fixed row order,
+reported, since a later row runs on a hotter machine and that biases *against*
+the optimised configurations which come last; (d) report standard deviations;
+and (e) **refuse to publish numbers taken under known contention** — `RESULTS.md`
+marks those rows `CONTENDED` rather than quoting them.
+**Why (e) matters most:** a 2.3× spread from background load is not a
+measurement, and §8 is explicit that a number I cannot defend is worse than no
+number. The temptation is to quote the fastest of three runs; that is exactly
+the thing that falls apart in an interview.
+**Would change if:** the machine were quiet. The harness is unchanged and
+`scripts/run_bench.sh` reproduces every row in one session.
