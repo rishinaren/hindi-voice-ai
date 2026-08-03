@@ -14,3 +14,6 @@
   watchdog   : armed (pid 89340, 75 min)
 
 ── waiting for SSH ─────────────────────────────────────────
+./scripts/gpu/provision.sh: line 226: 89342 Terminated: 15          sleep $((MAX_MINUTES * 60))
+
+!! WATCHDOG FIRED after 75 min — destroying 46661518

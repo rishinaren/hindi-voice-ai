@@ -73,3 +73,7 @@ cuda_fused               0.04490    0.04506     63.82x     542.7
 wrote bench/raw/kernel_microbench.json
 
 ── 3. vLLM + LoRA (G6) ─────────────────────────────────────
+Connection to 137.175.76.24 closed by remote host.
+── fetching results ────────────────────────────────────────
+Connection closed by 137.175.76.24 port 41369
+rsync(91032): error: unexpected end of file

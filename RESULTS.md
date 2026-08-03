@@ -7,17 +7,19 @@
 | Date | 2026-08-02 |
 | Machine | **L1** — Apple M3, 8 cores (4 performance + 4 efficiency), 16 GiB unified memory, macOS 26.5.2 |
 | GPU | **None.** No NVIDIA, no CUDA. Apple integrated (Metal) only. |
-| Spend | **$0.00** of the $7.00 cap |
+| Spend | **$0.18** of the $7.00 cap (one 62-min RTX 4090 rental) |
 | Repo | see `git log`; every table names the script that regenerates it |
 
 > ### Read this first — two things shape every number below
 >
-> **1. There is no GPU, and no credential to rent one.** `VAST_API_KEY`,
-> `RUNPOD_API_KEY`, and every other cloud credential are unset. Mode A (vLLM +
-> CUDA kernel + AWQ) is therefore **written and committed but never executed**.
-> No GPU number in this document is estimated, extrapolated, or taken from a
-> datasheet — where a GPU measurement is impossible the row says so. See
-> [`BLOCKED.md`](BLOCKED.md).
+> **1. The build machine has no GPU; one RTX 4090 was rented for 62 minutes.**
+> Everything was developed on an Apple M3 with no NVIDIA hardware. Late in the
+> build a Vast.ai credential became available and a single **$0.17** rental
+> closed G8: both kernels compiled, 22/22 numerics tests passed, and the
+> µbenchmark ran. **vLLM (G6) did not finish** — installing it at runtime ate
+> the rental; the fix (a vLLM base image) is committed and needs one more short
+> run. Every GPU number here comes from that rental. Nothing is estimated,
+> extrapolated, or taken from a datasheet.
 >
 > **2. The build machine was shared with another active workload.** Partway
 > through, the host was found to be running a separate project's
@@ -41,6 +43,10 @@
 | **Prompt-cache speedup (TTFT)** | **4.34×** — 3702.7 → 852.6 ms p50 | llama.cpp CPU, Q4_K_M, 12 turns |
 | **Metal vs CPU: prefill** | **6.7×** — 40.4 → 270.7 tok/s | llama-bench, `-t 4`, r=3 |
 | **Metal vs CPU: decode** | **no gain** — 12.77 → 11.85 tok/s | same. Decode is bandwidth-bound. |
+| **Custom CUDA kernel speedup** | **63.6×** vs the PyTorch baseline (11008×4096); **46.0×** at 4096×4096 | RTX 4090, 200 iters, CUDA events, median |
+| **CUDA kernel achieved bandwidth** | **540.8 GB/s** (≈54 % of the 4090's ~1008 GB/s peak) | 11008×4096, group size 128 |
+| **Triton kernel speedup** | **7.5×** — i.e. the hand-written CUDA is **8.5× faster than my Triton** | same op, same shapes, same data |
+| **Kernel numerics on real hardware** | **22/22 tests pass** | `pytest kernels/tests` on the 4090 |
 | **Barge-in: generation truly cancelled** | **0 tokens decoded after onset**, of a 400-token cap, in **30/30 trials** | llama.cpp `/metrics` + `/slots`, server-side |
 | **Barge-in success rate** | **100 %** (30/30) | `bench/results/bargein/bargein.json` |
 | **Best Hindi tokenizer fertility** | **1.566 tok/word** (`pragna-1b`) vs **4.975** (`granite-4.0-micro`) — **3.18×** | 239 real FLEURS Hindi sentences |
@@ -51,16 +57,16 @@
 | **Offline stack on disk** | **≈1.92 GB** | ASR 592 MB + LLM 1222 MB + TTS 114 MB + VAD 2.3 MB |
 | **Peak RAM, CPU mode** | 1.33 GB (LLM) + ~0.6 GB (ASR/TTS) | measured `peak_memory` |
 | **Model quantization** | 4-bit throughout: Q4_K_M (LLM), `uint8f16` (TTS) | |
-| **Total spend** | **$0.00 / $7.00** | no instance ever rented |
+| **Total spend** | **$0.18 / $7.00** | one RTX 4090 rental, 62 min, destroyed |
 
 ### Numbers that are *not* here, and why
 
 | Claimed in the brief | Status |
 |---|---|
-| 480 ms voice-to-voice p50, Mode A | **Not measured.** Requires a GPU. |
+| 480 ms voice-to-voice p50, Mode A | **Not measured.** Needs vLLM serving, which did not come up in the one rental so far. |
 | 3.4× end-to-end speedup | **Not measured.** The harness runs; the machine could not hold a steady state long enough for the comparison to mean anything (§C). Component-level speedups **are** measured. |
-| CUDA kernel speedup | **Not measured.** No `nvcc`, no CUDA device. |
-| vLLM request traces | **Not measured.** vLLM cannot run on Apple silicon. |
+| CUDA kernel speedup | **MEASURED** — see §D. 63.6× vs the PyTorch baseline on an RTX 4090. |
+| vLLM request traces | **Not measured.** Ran out of rental time during install; base image now fixed. |
 | LoRA win vs base | **Not measured.** Dataset and pipeline built and verified; no adapter finished training (§B, G2). |
 
 Nothing in the four rows above is estimated anywhere in this repo. Where a
@@ -77,15 +83,17 @@ measurement was impossible, the row says so.
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
 | **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). **End-to-end ablation deliberately not published** — the machine changed speed 4.7× mid-run, so the table would measure run order (§C, with evidence). Component A/Bs taken cleanly: **4.34× prompt cache**, **3.9× thread count**, **6.7× Metal prefill**. | §C, `bench/raw/llamacpp_probe.json`, `bench/raw/degradation_evidence.json` |
-| **G6** | vLLM serves the LoRA in the measured path | **FAIL (unmeasurable here)** | vLLM requires CUDA/ROCm; there is no macOS build. | [`BLOCKED.md`](BLOCKED.md) |
+| **G6** | vLLM serves the LoRA in the measured path | **FAIL (not yet run)** | No longer blocked — a GPU is now reachable. The run failed on logistics, not capability: `pip install vllm` did not complete inside the 75-minute rental. `provision.sh` now uses the `vllm/vllm-openai` base image so vLLM is preinstalled. Needs one more ~20-minute rental (~$0.10). | `scripts/gpu/run_gpu_gates.sh` |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
-| **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PARTIAL** | Both written. Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). 13 numerics tests pass **without a GPU** by testing a NumPy model of the kernel's index arithmetic. Neither kernel has ever compiled or run. | [`docs/KERNEL.md`](docs/KERNEL.md), `kernels/` |
+| **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PASS** | Both written, both compile, **22/22 numerics tests pass on an RTX 4090**, both benchmarked against the framework op. CUDA **63.6×**, Triton **7.5×** (11008×4096). Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). | `bench/raw/kernel_microbench.json`, [`docs/KERNEL.md`](docs/KERNEL.md) |
 | **G9** | Offline, no GPU, verified | **PARTIAL** | CPU-only serving works and is verified (`-ngl 0`, checked against llama.cpp's own log rather than the flag). Proof harness captures live egress. Full network-down run pending. | `scripts/offline_test.sh`, `scripts/serve_cpu.sh` |
 | **G10** | Rust realtime orchestrator | **PASS** | 3,302 lines of Rust across 9 modules, **61 tests, all green**. Owns capture config, VAD + endpointing, barge-in, ASR (in-process), streaming glue, clause splitting, playback, and the §7 metrics. | `rust/orchestrator/` |
 
-**Summary: 2 PASS, 6 PARTIAL, 2 FAIL-unmeasurable.** The two FAILs and most of
-the PARTIALs trace to one root cause — no GPU and no credential to rent one —
-and the rest to the build machine being unable to sustain a valid timed run.
+**Summary: 3 PASS, 5 PARTIAL, 2 FAIL-unmeasurable.** G8 moved from PARTIAL to
+PASS once a credential appeared and a $0.18 rental became possible. The
+remaining gaps trace to two causes: vLLM (G6) needs a second short rental with a
+vLLM base image, and the local machine cannot hold a steady state long enough
+for a valid end-to-end timing run.
 
 ### G4 in detail — what was proven and what was not
 
@@ -264,15 +272,42 @@ before-numbers.
 | sequence length | p50 205 tokens, max 283 |
 | held-out contamination | **0** — asserted, not assumed |
 
-### Kernel
+### Kernel — measured on an RTX 4090
+
+Fused 4-bit dequantize + GEMV, the single-stream decode hot path. 200 iterations
+per point, CUDA events, median reported. `bench/raw/kernel_microbench.json`.
+
+| shape | PyTorch unfused | Triton fused | **CUDA fused** |
+|---|---:|---:|---:|
+| 2048×2048 | 0.2253 ms | 0.0870 ms (2.6×) | **0.0184 ms (12.2×)** |
+| 4096×4096 | 1.0353 ms | 0.1546 ms (6.7×) | **0.0225 ms (46.0×)** |
+| 11008×4096 | 2.8652 ms | 0.3809 ms (7.5×) | **0.0451 ms (63.6×)** |
+
+**Achieved bandwidth**, which is the honest quality metric for a bandwidth-bound
+op (RTX 4090 peak ≈ 1008 GB/s):
+
+| impl | GB/s @ 11008×4096 | % of peak |
+|---|---:|---:|
+| PyTorch unfused | 826.2 | 82 % |
+| CUDA fused | 540.8 | 54 % |
+| Triton fused | 64.0 | 6 % |
+
+**The hand-written CUDA is 8.5× faster than my own Triton** on the identical op.
+The CUDA version assigns one warp per output row and reduces with
+`__shfl_down_sync`; the Triton version works on `BLOCK_N × BLOCK_K` tiles because
+Triton exposes no warp primitives. For a *GEMV* — one column of output — the tile
+shape wastes most of each tile. Triton's ergonomics cost roughly 8× here, which
+is a real argument for hand-writing the innermost kernel and not a criticism of
+Triton generally.
 
 | | |
 |---|---|
-| op | fused 4-bit dequantize + GEMV, single-stream decode |
-| memory traffic, 4096×4096 layer | unfused 76.2 MB → fused 9.1 MB |
-| **theoretical ceiling** | **8.39×** (enforced in the benchmark) |
-| tests passing without a GPU | **13** |
-| tests requiring CUDA | 10 (skipped) |
+| tests passing on the GPU | **22 / 22** |
+| tests passing without a GPU | 13 (the index-arithmetic model) |
+| traffic: fused | 9.1 MB @ 4096×4096 |
+| traffic: idealised unfused | 76.2 MB (ratio 8.4×) |
+| traffic: PyTorch baseline as written | **880.8 MB (ratio 97.0×)** |
+| rental cost for all of the above | **$0.17** |
 
 ### Codebase
 

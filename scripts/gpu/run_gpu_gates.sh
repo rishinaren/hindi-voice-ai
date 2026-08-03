@@ -40,7 +40,12 @@ python3 kernels/bench.py --shapes 2048x2048 4096x4096 11008x4096 --iters 200 2>&
 
 echo
 echo "── 3. vLLM + LoRA (G6) ─────────────────────────────────────"
-python3 -m pip install -q vllm
+# Do NOT `pip install vllm` here. Measured: it did not finish inside a 75-minute
+# rental (vLLM pulls a very large dependency tree), which cost a whole run's G6.
+# The base image is `vllm/vllm-openai` so vLLM is already present; installing at
+# runtime is the slow path and burns billable minutes.
+python3 -c "import vllm; print(f'  vllm {vllm.__version__} (from the image)')" 2>/dev/null \
+  || python3 -m pip install -q vllm
 MODEL="${VLLM_MODEL:-Qwen/Qwen3.5-2B}"
 ADAPTER="models/adapters/hindi-voice-lora-peft"
 

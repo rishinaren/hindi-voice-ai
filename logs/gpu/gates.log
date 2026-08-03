@@ -73,3 +73,7 @@ triton.compiler.errors.CompilationError: at 18:29:
 NameError("Cannot access global variable PACK_FACTOR from within @jit'ed function. Triton kernels can only access global variables that are annotated as constexpr (`x: triton.language.constexpr = 42` or `x = triton.language.constexpr(42)`).  Alternatively, set the envvar TRITON_ALLOW_NON_CONSTEXPR_GLOBALS=1, but we do not promise to support this forever.")
 
 ── 3. vLLM + LoRA (G6) ─────────────────────────────────────
+Connection to 137.175.76.24 closed by remote host.
+── fetching results ────────────────────────────────────────
+Connection closed by 137.175.76.24 port 41369
+rsync(91033): error: unexpected end of file

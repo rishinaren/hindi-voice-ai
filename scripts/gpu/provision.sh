@@ -209,7 +209,7 @@ echo
 echo "── creating instance ───────────────────────────────────────"
 START_EPOCH=$(date +%s)
 CREATE="$(vastai create instance "$ID" \
-  --image pytorch/pytorch:2.5.1-cuda12.1-cudnn9-devel \
+  --image "${GPU_IMAGE:-vllm/vllm-openai:latest}" \
   --disk 40 --ssh --direct \
   --onstart-cmd 'touch /root/.ready' --raw 2>&1)"
 INSTANCE_ID="$(printf '%s' "$CREATE" | helper instance-id)"
