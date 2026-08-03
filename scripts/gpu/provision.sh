@@ -301,6 +301,30 @@ echo
 echo "── running the GPU gates ───────────────────────────────────"
 $SSH 'nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv' 2>&1 | tail -3
 
+# ---- measured throughput probe -------------------------------------------
+#
+# Do NOT trust the advertised `inet_up`. The host that burned the previous
+# rental advertised **809 Mbit/s up** and delivered roughly **6 KB/s** — the
+# figure is a self-reported benchmark, not the throughput you get from where you
+# actually are. (That host was in CN; this machine is not.)
+#
+# So measure it: push 2 MB, time it, and bail immediately if the effective rate
+# is hopeless. One minute wasted beats twenty-five.
+echo "── measuring real upload throughput ────────────────────────"
+PROBE="$(mktemp)"; dd if=/dev/zero of="$PROBE" bs=1m count=2 2>/dev/null
+T0=$(date +%s)
+scp -P "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ConnectTimeout=10 "$PROBE" "root@$HOST:/tmp/.probe" >/dev/null 2>&1
+T1=$(date +%s); rm -f "$PROBE"
+ELAPSED=$(( T1 - T0 )); [[ $ELAPSED -lt 1 ]] && ELAPSED=1
+KBPS=$(( 2048 / ELAPSED ))
+echo "  measured   : ~${KBPS} KB/s (2 MB in ${ELAPSED}s)"
+if (( KBPS < 200 )); then
+  echo "  ABORT: uplink is unusable for a ~7 MB upload. Destroying and exiting;" >&2
+  echo "         re-run to draw a different host." >&2
+  exit 1
+fi
+
 echo "  uploading repo ..."
 # The remote directory must exist first. Base images differ: the PyTorch image
 # ships a /workspace, the vllm/vllm-openai image does not, and rsync will not
