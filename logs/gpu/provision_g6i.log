@@ -1,0 +1,16 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.41
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 45552007
+  gpu        : RTX_4090 (CUDA 12.8)
+  price      : $0.2281/hr
+  watchdog   : 50 min
+  PROJECTED  : $0.19  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46718804
+  watchdog   : armed (pid 19995, 50 min)
+
+── waiting for SSH ─────────────────────────────────────────

@@ -515,3 +515,47 @@ val 2.494 → train **0.476** by iteration 40, ~6.7 s/iter, 5.9 GB peak.
 iterations rather than launching and walking away. `Trained Tokens 0` and a loss
 that *rises* are both visible within two minutes, and both were invisible in the
 exit code, which was 0 every time.
+
+---
+
+## D-024 — Nine rentals, $0.6 0, and G6 still not finished
+**Phase:** P5/P6
+**Outcome so far:** vLLM **loaded and served the LoRA adapter** — the server
+reached healthy state in 275 s with `--enable-lora --lora-modules hindi=…
+--max-lora-rank 8`. That is the hard half of G6. But **no request has ever
+completed through it**, so there is no Mode-A latency number and G6 stays
+PARTIAL.
+
+**Every attempt found a real, distinct defect.** All are fixed and committed:
+
+| # | Blocker | Why it was invisible beforehand |
+|---|---|---|
+| 1 | `vastai destroy` prompts `[y/N]`, aborts on EOF | The trap ran, printed "Aborted.", and the ledger recorded a clean shutdown while the instance kept billing |
+| 2 | No SSH key on the account | `search offers` works unauthenticated, so nothing earlier had exercised auth |
+| 3 | SSH probe tested output, not exit code | vast.ai prints a welcome banner on every success, so "empty output" never happened |
+| 4 | `/workspace` absent on the vLLM image | Differs from the PyTorch image; and `\| tail -2` swallowed the rsync error |
+| 5 | macOS ships rsync 2.6.9 (2006) | `--info` did not exist yet; it answers with a usage dump, not an error |
+| 6 | One `Permission denied` treated as fatal | Account keys lag instance boot; vast.ai's own banner says to retry |
+| 7 | `--disable-log-requests` removed in vLLM 0.26 | Only visible once the wait loop printed the server's log instead of dots |
+| 8 | Host advertised CUDA 13.2, had a **12.2 driver** | `CUDA error 804`; the offer field is not the driver version |
+| 9 | `rsync --exclude models` dropped the adapter | vLLM would have served the **base model** while the run looked successful |
+| 10 | Advertised `inet_up` 809 Mbit/s, actual **~6 KB/s** | It is a self-reported benchmark, not throughput from where you are |
+| 11 | Probe hardcoded `"model": "local"` | llama.cpp ignores the field; vLLM 404s on it |
+
+**Two of my own guards were wrong in the same way.** The throughput probe first
+hardcoded "abort under 200 KB/s" and rejected a host doing 157 KB/s — which
+would have finished in 45 seconds. Then the payload estimate took `du` of the
+whole repo and divided by five, reporting 1660 MB against a real 33 MB and
+producing a 25 000-second estimate. Both were **invented numbers standing in for
+measured ones**, which is exactly the failure the guards existed to prevent.
+The rule that came out of it: a guard must compare a *measured* quantity against
+a *stated budget* — never against a threshold picked by feel.
+
+**The most reusable lesson** is #7. A wait loop that prints dots tells you
+nothing when it expires; one that prints the last line of the thing it is
+waiting for turns a dead rental into a one-line fix. Every wait loop in
+`scripts/gpu/` now does the latter.
+
+**Cost discipline held throughout:** every instance was destroyed, verified by
+`destroy_all.sh` after each attempt, and the ledger carries the real per-attempt
+cost. Total **$0.60 of $7.00**.
