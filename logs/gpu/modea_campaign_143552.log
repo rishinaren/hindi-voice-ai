@@ -14,3 +14,19 @@
   watchdog   : armed (pid 26688, 75 min)
 
 ── waiting for SSH ─────────────────────────────────────────
+  ready after 200s: 1.193.139.179:38056
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.126.20
+── measuring real upload throughput ────────────────────────
+  measured   : ~136 KB/s (2 MB in 15s)
+  estimate   : ~449s to push ~59 MB
+  ABORT: ~449s of upload would eat the rental. Destroying; re-run to
+         draw a different host.
+
+── destroying instance 46724698 ──────────────────────────
+destroying instance 46724698.
+  confirmed destroyed.
+  ledger: actual $0.02 for 4 min appended to BUDGET.md

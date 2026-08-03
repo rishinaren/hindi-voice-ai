@@ -172,10 +172,16 @@ LOGDIR="$REPO_ROOT/logs/gpu"; mkdir -p "$LOGDIR"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 echo "── searching for an interruptible $GPU_NAME under \$$MAX_PRICE/hr ──"
+# `geolocation notin [CN,HK]`: two separate rentals landed on CN hosts whose
+# *measured* throughput to this machine was ~6-130 KB/s despite advertised
+# hundreds of Mbit/s. The measured probe catches them, but each bad draw costs
+# ~4 minutes and a few cents; excluding the region that produced both burns
+# cuts the redraw loop. The probe stays — geography is a prior, not a
+# measurement.
 OFFERS="$(vastai search offers \
   "reliability > 0.98 num_gpus=1 gpu_name=$GPU_NAME dph_total < $MAX_PRICE \
    cuda_vers >= ${MIN_CUDA:-12.8} inet_down > 200 inet_up > ${MIN_UP:-100} \
-   disk_space > 40" \
+   disk_space > 40 geolocation notin [CN,HK]" \
   --order 'dph_total' --raw 2>/dev/null)"
 
 OFFER_ID="$(printf '%s' "$OFFERS" | helper pick-offer)"
@@ -346,6 +352,9 @@ KBPS=$(( 2048 / ELAPSED ))
 PAYLOAD_KB=$(find "$REPO_ROOT" -type f \
   -not -path '*/.venv/*' -not -path '*/models/*' -not -path '*/target/*' \
   -not -path '*/.git/*' -not -path '*/data/fleurs_hi/audio/*' \
+  -not -path '*/bench/results/*' -not -path '*/bench/raw/*' \
+  -not -path '*/demo/*' -not -path '*/logs/*' \
+  -not -path '*/data/replay/synth_convo/*' \
   -print0 2>/dev/null | xargs -0 du -k 2>/dev/null | awk '{s+=$1} END{print s+0}')
 # The adapter is excluded by the pattern above but re-included by the rsync
 # --include rules, so add it back.
@@ -379,6 +388,8 @@ if ! rsync -az \
     --include 'models/' --include 'models/adapters/***' \
     --exclude '.venv' --exclude 'models/*' --exclude 'target' --exclude '.git' \
     --exclude 'data/fleurs_hi/audio' \
+    --exclude 'bench/results' --exclude 'bench/raw' --exclude 'demo' \
+    --exclude 'logs' --exclude 'data/replay/synth_convo' \
     "$REPO_ROOT/" "root@$HOST:/workspace/voice/"; then
   echo "UPLOAD FAILED — aborting before wasting rental time" >&2
   exit 1
