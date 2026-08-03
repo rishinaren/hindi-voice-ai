@@ -184,13 +184,20 @@ OFFERS="$(vastai search offers \
    disk_space > 40 geolocation notin [CN,HK]" \
   --order 'dph_total' --raw 2>/dev/null)"
 
+# Hosts that failed a MEASURED probe are excluded from redraws for the rest
+# of the session (they are also usually the cheapest listing, which is why
+# they keep coming back).
+BADLIST="$LOGDIR/bad_hosts.txt"
+export BAD_MACHINE_IDS="$( [[ -f "$BADLIST" ]] && paste -sd, - < "$BADLIST" || true )"
+[[ -n "$BAD_MACHINE_IDS" ]] && echo "  excluding  : machines [$BAD_MACHINE_IDS] (failed measured probes)"
+
 OFFER_ID="$(printf '%s' "$OFFERS" | helper pick-offer)"
 
 if [[ -z "$OFFER_ID" ]]; then
   echo "no offers matched. Try --max-price 0.60 or --gpu RTX_3090" >&2
   exit 1
 fi
-read -r ID PRICE GPU CUDA <<<"$OFFER_ID"
+read -r ID PRICE GPU CUDA MACHINE <<<"$OFFER_ID"
 PROJECTED="$("$REPO_ROOT/.venv/bin/python" -c "print(f'{$PRICE * $MAX_MINUTES / 60:.2f}')")"
 
 echo "  offer      : $ID"
@@ -369,6 +376,8 @@ echo "  estimate   : ~${EST}s to push ~$(( PAYLOAD_KB / 1024 )) MB"
 if (( EST > 240 )); then
   echo "  ABORT: ~${EST}s of upload would eat the rental. Destroying; re-run to" >&2
   echo "         draw a different host." >&2
+  echo "$MACHINE" >> "$BADLIST"
+  echo "  (machine $MACHINE added to the measured-failure exclusion list)"
   exit 1
 fi
 
@@ -448,6 +457,12 @@ while :; do
   fi
 done
 echo "  remote script exit code: $REMOTE_RC"
+# rc=3 is the remote download-speed abort; rc=255 is sustained unreachability.
+# Both are measured host failures — exclude the machine from redraws.
+if [[ "$REMOTE_RC" == "3" || "$REMOTE_RC" == "255" ]]; then
+  echo "$MACHINE" >> "$BADLIST"
+  echo "  (machine $MACHINE added to the measured-failure exclusion list)"
+fi
 
 echo "  fetching results ..."
 for pair in "${FETCH_PAIRS[@]}"; do

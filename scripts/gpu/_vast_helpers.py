@@ -32,14 +32,26 @@ def _load():
 
 
 def pick_offer() -> int:
-    """Print `<id> <price> <gpu> <cuda>` for the cheapest offer, or nothing."""
+    """Print `<id> <price> <gpu> <cuda> <machine_id>` for the cheapest offer.
+
+    BAD_MACHINE_IDS (comma-separated, from the environment) excludes hosts
+    that already FAILED A MEASURED PROBE this session. Without this, the
+    cheapest listing keeps getting redrawn no matter how many times its real
+    throughput flunks — one host was drawn three times in one afternoon.
+    Exclusion is by measured failure only; geography and advertised specs are
+    handled elsewhere.
+    """
+    import os
     offers = _load()
     if not offers or not isinstance(offers, list):
         return 0
+    bad = {b for b in os.environ.get("BAD_MACHINE_IDS", "").split(",") if b}
     # `--order dph_total` already sorts, but sort again so this is correct
     # regardless of how the caller invoked the CLI. Picking a non-cheapest
     # offer here costs real money.
-    offers = [o for o in offers if o.get("dph_total") is not None]
+    offers = [o for o in offers
+              if o.get("dph_total") is not None
+              and str(o.get("machine_id", "")) not in bad]
     if not offers:
         return 0
     o = min(offers, key=lambda x: x["dph_total"])
@@ -47,9 +59,10 @@ def pick_offer() -> int:
     dph = o.get("dph_total", 0.0)
     gpu = str(o.get("gpu_name", "?")).replace(" ", "_")
     cuda = o.get("cuda_max_good", "?")
+    machine = o.get("machine_id", "?")
     if oid is None:
         return 0
-    print(f"{oid} {dph:.4f} {gpu} {cuda}")
+    print(f"{oid} {dph:.4f} {gpu} {cuda} {machine}")
     return 0
 
 
