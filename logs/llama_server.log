@@ -1076,3 +1076,4 @@
 34.13.341.009 I slot print_timing: id  3 | task 7355 |       total time =    3575.46 ms /    99 tokens
 34.13.341.010 I slot print_timing: id  3 | task 7355 |    graphs reused =       6645
 34.13.341.047 I slot      release: id  3 | task 7355 | stop processing: n_tokens = 258, truncated = 0
+42.59.620.805 I srv    operator(): operator(): cleaning up before exit...

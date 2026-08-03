@@ -1,0 +1,39 @@
+── replay ──────────────────────────────────────────────────
+  ablation      : ClauseTts
+  streaming ASR : true (NOT IMPLEMENTED — flag has no effect)
+  clause TTS    : true
+  prompt cache  : true
+  turns         : 10
+  models loaded : 1.48s
+
+  [  1] v2v= 6512.7ms  asr= 217.2  llm=3841.6  tts=2453.9  clauses=3  | नमस्ते! मैं बहुत अच्छा हूँ, बस एक मशीन ह
+  [  2] v2v= 7474.6ms  asr= 170.9  llm=1643.7  tts=5660.0  clauses=4  | कल सुबह छह बजे उठना बहुत अच्छा है, लेकिन
+  [  3] v2v= 7070.9ms  asr= 146.9  llm=2357.8  tts=4566.2  clauses=2  | पानी जलने के लिए 100 डिग्री सेल्सियस (10
+  [  4] v2v= 8020.9ms  asr= 198.2  llm=1790.7  tts=6031.9  clauses=2  | मुझको भी अक्सर उदास लगता है, लेकिन मैंने
+  [  5] v2v= 6884.0ms  asr= 177.2  llm=1746.1  tts=4960.7  clauses=2  | दिल्ली से मूवी जाने का सबसे तेज़ तरीका ह
+  [  6] v2v= 6913.8ms  asr= 187.1  llm=1881.9  tts=4844.8  clauses=4  | हाँ, मुझे कहीं भी छोटी कहानी सुनानी है! 
+  [  7] v2v= 8255.7ms  asr= 107.2  llm=2911.1  tts=5237.4  clauses=4  | चाय बनाने की विधि बहुत साफ़ है, इसे दो ब
+  [  8] v2v= 6915.6ms  asr= 113.5  llm=2724.0  tts=4078.1  clauses=3  | आज का मौसम बहुत अच्छा है, बस थोड़ा पानी 
+  [  9] v2v= 6342.8ms  asr= 164.9  llm=1448.5  tts=4729.4  clauses=3  | मेरा नाम होम है, और मैं सिर्फ एक मशीन हू
+  [ 10] v2v=19589.0ms  asr= 167.3  llm=14494.9  tts=4926.8  clauses=3  | सिरदर्द में थोड़ी देर रुकें और थोड़ा पान
+
+  wrote /Users/rishi/Downloads/proj/voice proj/demo/conversation_offline_cpu.wav (91.1s of audio)
+
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 10 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 6915.6 ms
+  p90            : 8255.7 ms
+  p95            : 19589.0 ms
+  p99            : 19589.0 ms
+  mean           : 8398.0 ms
+  min / max      : 6342.8 / 19589.0 ms
+
+  stage means (ms):
+    ASR          : 165.0
+    LLM to 1st tok: 3484.0
+    TTS 1st chunk: 4748.9
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 7235.6 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/offline/latency_offline.jsonl

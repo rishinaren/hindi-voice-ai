@@ -70,10 +70,15 @@ run_row clausetts   clause-tts
 
 echo
 echo "── demo artifact: optimised conversation ───────────────────"
+# Filename says cpu_optimised, NOT conversation_gpu. It was conversation_gpu.wav
+# until it was noticed that this script has only ever run on CPU — the name was
+# a leftover from the original Mode A / Mode B split. An artifact labelled "gpu"
+# that was produced on a laptop CPU is the kind of thing that destroys a
+# portfolio's credibility in one question.
 caffeinate -i env RUST_LOG=error "$BIN" replay \
     --audio-dir "data/replay/$CORPUS" --turns 12 --ablation clause-tts \
     --out "$RESULTS/latency_demo.jsonl" \
-    --wav-out "$REPO_ROOT/demo/conversation_gpu.wav" \
+    --wav-out "$REPO_ROOT/demo/conversation_cpu_optimised.wav" \
     2>&1 | tail -4
 
 echo

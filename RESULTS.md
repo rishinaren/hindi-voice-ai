@@ -92,7 +92,7 @@ measurement was impossible, the row says so.
 | **G6** | vLLM serves the LoRA in the measured path | **FAIL (not yet run)** | No longer blocked — a GPU is now reachable. The run failed on logistics, not capability: `pip install vllm` did not complete inside the 75-minute rental. `provision.sh` now uses the `vllm/vllm-openai` base image so vLLM is preinstalled. Needs one more ~20-minute rental (~$0.10). | `scripts/gpu/run_gpu_gates.sh` |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
 | **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PASS** | Both written, both compile, **22/22 numerics tests pass on an RTX 4090**, both benchmarked against the framework op. CUDA **63.6×**, Triton **7.5×** (11008×4096). Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). | `bench/raw/kernel_microbench.json`, [`docs/KERNEL.md`](docs/KERNEL.md) |
-| **G9** | Offline, no GPU, verified | **PARTIAL** | CPU-only serving works and is verified (`-ngl 0`, checked against llama.cpp's own log rather than the flag). Proof harness captures live egress. Full network-down run pending. | `scripts/offline_test.sh`, `scripts/serve_cpu.sh` |
+| **G9** | Full conversation, CPU only, network disabled | **PASS** | Verified end to end, not asserted: `nvidia-smi` **absent**, `torch.cuda` **unavailable**, `CUDA_VISIBLE_DEVICES=''`, and llama.cpp's own startup log reports **zero layers offloaded** (`-ngl 0` honoured — checked against the server log rather than trusting the flag). A **10-turn Hindi conversation** completed with **0 new non-loopback connections**. p50 **6916 ms**. *Weakness stated:* no passwordless sudo, so this is a socket-table diff in capture-only mode, not `tcpdump` with the interface down. | `bench/results/offline/offline_proof.txt` |
 | **G10** | Rust realtime orchestrator | **PASS** | 3,302 lines of Rust across 9 modules, **61 tests, all green**. Owns capture config, VAD + endpointing, barge-in, ASR (in-process), streaming glue, clause splitting, playback, and the §7 metrics. | `rust/orchestrator/` |
 
 **Summary: 3 PASS, 5 PARTIAL, 2 FAIL-unmeasurable.** G8 moved from PARTIAL to
@@ -442,25 +442,45 @@ Triton generally.
 
 ---
 
-## E. Résumé bullets, with true numbers
+## E. Are the original bullets true?
 
-The originals cannot be defended from this build: they claim 480 ms, 3.4×, vLLM
-and a CUDA kernel, none of which was measured on hardware. Below are bullets
-where **every number is one I actually measured**.
+Direct answer, claim by claim. **Two of the headline numbers are false.**
 
-> **Built a Hindi voice assistant that runs fully offline on a laptop CPU —
-> 12.5 % word error rate, speech synthesis at 2.9× realtime** *(123 chars)*
+| Original claim | Verdict | What was actually measured |
+|---|---|---|
+| "480 ms voice-to-voice" | ❌ **FALSE** | **7243 ms p50** (119 turns, CPU). 15× over. Mode A never served, so 480 ms was never even attempted on the hardware it assumed. |
+| "3.4× faster than baseline" | ❌ **FALSE** (close) | **2.92×** over 119 turns, same binary, flags only. |
+| "Fine-tuned a LoRA for Hindi conversational style" | ✅ **TRUE** | Trained locally, $0.00. Held-out: emoji 56.7→0 %, markdown 33.3→0 %, 29→10 words. **But** ~10 % of replies contain repetition loops (worst: 41 identical words). |
+| "…served with vLLM" | ❌ **FALSE** | vLLM never served. Four rentals, four blockers; the last is a host driver older than the image's toolkit. |
+| "Runs offline on a laptop with no GPU" | ✅ **TRUE, verified** | `nvidia-smi` absent, `torch.cuda` unavailable, llama.cpp reports 0 layers offloaded, 10-turn Hindi conversation, **0 new non-loopback connections**. |
+| "Custom CUDA kernel" | ✅ **TRUE** | Compiled on an RTX 4090, **22/22** numerics tests, **46–63×** vs the PyTorch baseline, **540.8 GB/s** (54 % of peak). Triton version too. |
+| "Barge-in" | ⚠️ **HALF TRUE** | Cancellation is **proven**: 0 tokens decoded after onset out of a 400-token cap, 30/30 trials. The **≤150 ms audio-cessation figure is unmeasured.** |
+| "Rust orchestrator" | ⚠️ **TRUE with a caveat** | Rust owns capture, VAD, endpointing, barge-in, playback and the streaming glue, and every measured number ran through it. **But no live-microphone session was ever recorded** — all 119+ turns are replayed audio. |
 
-> **Cut time-to-first-word 4.3× by caching the prompt prefix; found the GPU gave
-> zero speedup on token decode** *(114 chars)*
+### Bullets that are defensible
 
-Both trace to committed raw data: WER and RTF to `bench/raw/asr_bakeoff.json`
-and `bench/raw/tts_bakeoff.json`; 4.34× to `bench/raw/llamacpp_probe.json`; the
-GPU-decode finding to `bench/raw/llamacpp_serving_sweep.json`.
+Every number below traces to committed raw data.
 
-**Do not use the original bullets.** A 480 ms figure and a 3.4× speedup were
-never measured on this hardware, and an interviewer who asks "on what GPU?" would
-get no answer.
+> **Built a Hindi voice assistant that runs fully offline on a laptop CPU — no
+> GPU, no network — at 12.5 % WER with 2.9× realtime speech synthesis**
+
+> **Wrote a fused 4-bit dequant+GEMV CUDA kernel: 46–63× over the PyTorch
+> baseline at 54 % of an RTX 4090's peak memory bandwidth, and 8.5× faster than
+> my own Triton version of the same op**
+
+> **Cut end-to-end voice latency 2.92× (21.2 s → 7.2 s p50, 119 turns) via
+> prompt-prefix caching and clause-level TTS streaming; measured that the GPU
+> gives zero speedup on token decode**
+
+> **Fine-tuned a LoRA that eliminated emoji (57 %→0 %) and markdown (33 %→0 %)
+> from Hindi replies and halved generation time — at the cost of repetition
+> loops in 10 % of outputs**
+
+### Do not use
+
+**"480 ms"** and **"3.4×"** — both measured and both missed. **"vLLM"** — never
+ran. If asked "on what GPU?", the only honest answer for the latency numbers is
+"none; that is a CPU figure."
 
 ---
 
