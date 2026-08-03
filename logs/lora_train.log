@@ -1,7 +1,11 @@
 Loading pretrained model
 Loading datasets
 Training
-Trainable parameters: 0.149% (2.803M/1881.825M)
-Starting training..., iters: 150
-Calculating loss...:   0%|          | 0/2 [00:00<?, ?it/s]Calculating loss...:  50%|█████     | 1/2 [00:03<00:03,  3.33s/it]Calculating loss...: 100%|██████████| 2/2 [00:06<00:00,  3.26s/it]Calculating loss...: 100%|██████████| 2/2 [00:06<00:00,  3.27s/it]
-Iter 1: Val loss 2.480, Val took 6.568s
+Trainable parameters: 0.074% (1.402M/1881.825M)
+Starting training..., iters: 200
+Calculating loss...:   0%|          | 0/1 [00:00<?, ?it/s]Calculating loss...: 100%|██████████| 1/1 [00:01<00:00,  1.11s/it]Calculating loss...: 100%|██████████| 1/1 [00:01<00:00,  1.11s/it]
+Iter 1: Val loss 2.494, Val took 1.128s
+Iter 10: Train loss 1.340, Learning Rate 3.000e-05, It/sec 0.148, Tokens/sec 60.305, Trained Tokens 4066, Peak mem 5.867 GB
+Iter 20: Train loss 0.531, Learning Rate 3.000e-05, It/sec 0.159, Tokens/sec 65.225, Trained Tokens 8163, Peak mem 5.867 GB
+Iter 30: Train loss 0.526, Learning Rate 3.000e-05, It/sec 0.148, Tokens/sec 61.019, Trained Tokens 12298, Peak mem 6.409 GB
+Iter 40: Train loss 0.476, Learning Rate 3.000e-05, It/sec 0.154, Tokens/sec 65.700, Trained Tokens 16571, Peak mem 6.409 GB

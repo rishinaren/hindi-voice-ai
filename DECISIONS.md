@@ -493,3 +493,25 @@ diagnosable because the wait loop was changed to print *the server's own last lo
 line* every 30 s instead of dots. The previous silent dot-loop expired after six
 minutes having told me nothing at all. **When a wait loop times out, the thing
 you most need is what it was waiting on.**
+
+---
+
+## D-023 — Three failed LoRA configurations, and what each one actually was
+**Phase:** P4
+**Why this is worth writing down:** all three failures printed a *plausible*
+training log. None raised an error. Two of them wrote checkpoint files.
+
+| Config | Symptom | Cause |
+|---|---|---|
+| `--mask-prompt`, 8 layers, batch 4 | `Train loss 0.000, Trained Tokens 0` for 140 iterations; peak mem **19.7 GB**; checkpoints written | Prompt masking consumed the whole sequence (these records carry a **system** turn), leaving zero unmasked tokens. No gradient signal; `mlx_lm` reports that as a clean zero. See D-018. |
+| no mask, **8 layers, batch 4** | *Same* `Trained Tokens 0` and *same* **19.7 GB** peak — even with the flag removed | Not diagnosed. Removing `--mask-prompt` was necessary but **not sufficient**; the 8-layer/batch-4 shape reproduces the identical signature. Since the memory figure is also identical and 19.7 GB on a 16 GiB machine means swapping, the likeliest story is an allocation failure degrading to a no-op rather than raising. **Recorded as unexplained rather than guessed at.** |
+| 4 layers, batch 2, **lr 2e-4** | Trains for real (4,066 tokens by iter 10) but loss **diverges**: 2.04 → 2.73 → 6.19 | Learning rate far too high for a 2-example batch. Tiny batches give noisy gradients; 2e-4 is an aggressive LoRA rate even at batch 32. |
+
+**Shipped:** 4 layers, batch 2, **lr 3e-5**, 200 iterations, `max_seq_length 320`
+(p99 of the corpus is 261 tokens, so nothing is truncated). Converges:
+val 2.494 → train **0.476** by iteration 40, ~6.7 s/iter, 5.9 GB peak.
+
+**The habit that caught all three:** read the training log for the first ~40
+iterations rather than launching and walking away. `Trained Tokens 0` and a loss
+that *rises* are both visible within two minutes, and both were invisible in the
+exit code, which was 0 every time.
