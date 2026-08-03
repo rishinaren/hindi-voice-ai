@@ -559,3 +559,63 @@ waiting for turns a dead rental into a one-line fix. Every wait loop in
 **Cost discipline held throughout:** every instance was destroyed, verified by
 `destroy_all.sh` after each attempt, and the ledger carries the real per-attempt
 cost. Total **$0.60 of $7.00**.
+
+---
+
+## D-025 — The VAD was silently deaf for the entire project, and what found it
+**Phase:** P7 (revisited)
+**Chose:** Feed each 512-sample frame to Silero v5 as `[64 context samples |
+512 new samples]` with a 0-d `sr` scalar, matching the official wrapper; add a
+regression test that runs the REAL model on REAL recorded Hindi speech.
+**Why:** The G4 cessation harness was the first code in the project to feed
+real speech through the Rust Silero wrapper — and 30/30 trials failed to fire.
+The wrapper fed bare 512-sample frames; the model ran without error and
+returned probabilities of **~0.001 on clear human speech**. With the context
+prefix, the same audio scores 1.000.
+
+Why nothing caught it earlier: the replay harness bypasses the VAD entirely
+(WAVs are pre-endpointed), the endpointer is unit-tested against *synthetic*
+probability streams, and no live-microphone session had ever been run. So the
+entire live path — G1's "no text typed" loop and G4's barge-in — depended on a
+component that had never once been exercised with real input. The module's own
+doc comment even warned about this exact failure *shape* for the LSTM state
+("the model still runs and still returns plausible probabilities") while the
+same trap sat unnoticed in the input format.
+
+The general rule this adds to the project's collection: **a component that has
+never processed real input is not integrated, no matter how green the unit
+tests are.** The new `real_speech_produces_confident_probabilities_and_fires_bargein`
+test pins it: max prob must exceed 0.9 on a corpus file and BargeIn must
+actually fire through the endpointer.
+
+---
+
+## D-026 — Speculative ASR: the encode hides inside the hangover the metric refuses to count
+**Phase:** P5 (revisited)
+**Chose:** Start the full-utterance encode at the endpointer's new
+`SilenceCandidate` event (the first silent frame) on a dedicated worker
+thread, and let `SpeechEnd` — fired one hangover (320 ms) later — collect the
+result. Replay reproduces the live timeline exactly: submit at silence onset
+plus one frame, endpoint at silence onset plus hangover, both actually slept.
+**Why:** §7 starts `voice_to_voice_ms` at the VAD's end-of-speech *event*,
+which by design trails the talker going quiet by the hangover window. That
+window exists for turn-taking correctness, not for measurement flattery — but
+work done inside it is work the user never waits for. The encode takes
+~170–210 ms at RTF 0.058; the hangover is 320 ms; so the transcript is
+(almost always) ready the instant the clock starts.
+
+Alternatives considered: chunked incremental conformer encoding (true
+streaming) was rejected because IndicConformer is full-context — chunked
+attention degrades WER, and the win would have to be re-verified against a new
+WER measurement. The speculative approach encodes exactly the same audio the
+inline path encodes, so equivalence is checkable: **8/8 transcripts
+byte-identical** in the paired validation, ASR-after-endpoint 190–368 ms →
+1.5–57 ms.
+
+Honesty mechanics: if speech resumes (`SilenceAbort`), the job is discarded
+and a fresh submission supersedes it in the worker queue; if the speculative
+job dies, the turn re-encodes inline and pays full price *in the recorded
+numbers*. `mark_asr_final` stamps when the transcript was actually in hand,
+so a slow speculative encode shows up rather than being assumed away. The
+`stream-asr` ablation row, which previously measured nothing (the flag was
+plumbed and unread — see §D of PROGRESS.md), now measures this mechanism.
