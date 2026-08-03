@@ -67,29 +67,24 @@ command -v vastai >/dev/null 2>&1 || {
 # past it and try to create an instance. The payload has to be inspected.
 # (`search offers` is public and works unauthenticated, so a successful search
 # proves nothing about auth either.)
+# A FUNCTION, not a string. `HELPER="$REPO_ROOT/... $REPO_ROOT/..."` then `$HELPER`
+# word-splits on the space in this repo's path ("voice proj") and tries to exec
+# "/Users/rishi/Downloads/proj/voice". Same class of bug bit check_env.sh in P0.
+helper() {
+  "$REPO_ROOT/.venv/bin/python" "$REPO_ROOT/scripts/gpu/_vast_helpers.py" "$@"
+}
+
 auth_ok() {
   local out
   out="$(vastai show user --raw 2>&1)" || return 1
   case "$out" in
     *"requires login"*|*"403"*|*"401"*|*"Failed with error"*) return 1 ;;
   esac
-  printf '%s' "$out" | "$REPO_ROOT/.venv/bin/python" -c '
-import json, sys
-try:
-    d = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-sys.exit(0 if isinstance(d, dict) and "id" in d else 1)' 2>/dev/null
+  printf '%s' "$out" | helper auth-check
 }
 
 report_balance() {
-  vastai show user --raw 2>/dev/null | "$REPO_ROOT/.venv/bin/python" -c '
-import json, sys
-try:
-    d = json.load(sys.stdin)
-    print(f"  balance    : ${d.get(\"credit\", 0):.2f}")
-except Exception:
-    pass' 2>/dev/null
+  vastai show user --raw 2>/dev/null | helper balance
 }
 
 if auth_ok; then
@@ -125,21 +120,7 @@ OFFERS="$(vastai search offers \
    cuda_vers >= 12.1 inet_down > 200 disk_space > 40" \
   --order 'dph_total' --raw 2>/dev/null)"
 
-# NB: `python - <<'PY' <<<"$DATA"` does NOT work — the here-string overrides the
-# heredoc, so Python reads the JSON *as its own source*. The symptom is a
-# baffling `NameError: name 'null' is not defined`, because JSON `null` is not
-# Python. Pass the script with -c and the data on stdin instead.
-OFFER_ID="$(printf '%s' "$OFFERS" | "$REPO_ROOT/.venv/bin/python" -c '
-import json, sys
-try:
-    offers = json.load(sys.stdin)
-except Exception as e:
-    print(f"PARSE_ERROR {type(e).__name__}", file=sys.stderr)
-    sys.exit(0)
-if offers:
-    o = offers[0]
-    print(f"{o[\"id\"]} {o[\"dph_total\"]:.4f} {o.get(\"gpu_name\",\"?\")} {o.get(\"cuda_max_good\",\"?\")}")
-')"
+OFFER_ID="$(printf '%s' "$OFFERS" | helper pick-offer)"
 
 if [[ -z "$OFFER_ID" ]]; then
   echo "no offers matched. Try --max-price 0.60 or --gpu RTX_3090" >&2
@@ -154,15 +135,18 @@ echo "  price      : \$$PRICE/hr"
 echo "  watchdog   : $MAX_MINUTES min"
 echo "  PROJECTED  : \$$PROJECTED  (worst case, full watchdog)"
 
-# ---- ledger entry BEFORE creating anything (§5) ---------------------------
-{
-  echo "| — | $STAMP | vast.ai | $GPU (offer $ID) | \$$PRICE | **PROJECTED** for a ${MAX_MINUTES}-min job, watchdog-capped | \$$PROJECTED | (pending) |"
-} >> "$LEDGER"
-echo "  ledger     : projection appended to BUDGET.md"
-
 if [[ "$DRY_RUN" == "1" ]]; then
-  echo; echo "--dry-run: nothing was created."; exit 0
+  # A dry-run is not a rental, so it does not touch the ledger. §5 requires the
+  # projection to be written "before any rental"; writing one for a job that
+  # will never exist just pollutes an append-only record.
+  echo
+  echo "--dry-run: nothing was created, ledger untouched."
+  exit 0
 fi
+
+# ---- ledger entry BEFORE creating anything (§5) ---------------------------
+echo "| — | $STAMP | vast.ai | $GPU (offer $ID) | \$$PRICE | **PROJECTED** for a ${MAX_MINUTES}-min job, watchdog-capped | \$$PROJECTED | (pending) |" >> "$LEDGER"
+echo "  ledger     : projection appended to BUDGET.md"
 
 # ---- the destroy path, written BEFORE the create (§5) ---------------------
 INSTANCE_ID=""
@@ -197,10 +181,7 @@ CREATE="$(vastai create instance "$ID" \
   --image pytorch/pytorch:2.5.1-cuda12.1-cudnn9-devel \
   --disk 40 --ssh --direct \
   --onstart-cmd 'touch /root/.ready' --raw 2>&1)"
-INSTANCE_ID="$(echo "$CREATE" | "$REPO_ROOT/.venv/bin/python" -c \
-  'import json,sys
-try: print(json.load(sys.stdin).get("new_contract",""))
-except Exception: pass')"
+INSTANCE_ID="$(printf '%s' "$CREATE" | helper instance-id)"
 
 if [[ -z "$INSTANCE_ID" ]]; then
   echo "create failed:"; echo "$CREATE" | tail -5; exit 1

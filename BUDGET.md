@@ -8,35 +8,49 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Ledger
-
-| # | Timestamp (UTC) | Provider | Instance | $/hr | Event | Δ$ | Running total |
-|---|---|---|---|---|---|---|---|
-| 1 | 2026-08-02T21:42Z | — | — | — | Project start. Hardware inventory taken: local Apple M3, no NVIDIA GPU. | $0.00 | **$0.00** |
-| 2 | 2026-08-02T21:47Z | — | — | — | No cloud credential present in env (see `BLOCKED.md`). No rental possible; GPU phases deferred. | $0.00 | **$0.00** |
-| 3 | 2026-08-02T21:50Z | — | local M3 | $0.00 | Decision: LoRA training moved to local MLX on 4-bit base instead of a rented 4090. Avoids the single largest projected line item. | $0.00 | **$0.00** |
-
 ## Running total: **$0.00 / $7.00**
+
+*(Convenience summary — the ledger table at the bottom is the source of truth.)*
+
+## What a deposit does and does not protect
+
+Recorded because the intuition is wrong, and getting it wrong is what shaped
+`scripts/gpu/provision.sh`: **a Vast.ai balance is not a spending ceiling.**
+Per Vast's own billing page, at $0 balance "your instances stop but aren't
+destroyed—and storage charges keep accruing", the balance can go negative, and
+Auto Top-Up (enabled by default) recharges the card. The only real protection is
+*destroying* the instance — hence the destroy trap installed before the create
+call, plus a wall-clock watchdog. Auto Top-Up is also disabled manually.
+
+## Why the projected spend is so low
+
+The expensive line item in the original plan was LoRA training — §5 estimated
+2–5 GPU-hours, roughly $0.70–1.75. That was eliminated, not deferred: MLX trains
+a LoRA against a 4-bit quantized base directly on the M3's unified memory, for
+$0.00 and with no credential. See `DECISIONS.md` D-004.
 
 ## Projected remaining spend
 
-Only incurred if a credential appears (see `BLOCKED.md` for the breakdown):
-
 | Job | Est. $ |
 |---|---|
-| vLLM + 4-bit serving benchmark | 0.53 |
-| CUDA/Triton kernel dev + µbench | 0.88 |
-| Mode-A latency + barge-in harness | 0.35 |
+| Kernel numerics + µbenchmark (G8) | 0.15 |
+| vLLM + LoRA serving (G6) | 0.15 |
+| Mode-A latency (G3 / G5) | 0.15 |
 | Contingency (interruption / re-run) | 0.50 |
-| **Projected total** | **$2.26** |
+| **Projected total** | **$0.95** |
 
-Projected total is below the $6.00 re-plan trigger, so no down-scoping of the GPU
-plan is needed on cost grounds.
+Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 
-## Notes on why this is so cheap
+---
 
-The expensive line item in the original plan was LoRA training (§5 estimated 2–5
-GPU-hours). That was eliminated, not deferred: MLX trains a LoRA against a 4-bit
-quantized base directly on the M3's unified memory. This costs $0.00, needs no
-credential, and is what makes G2 pass while BLOCK-1 is open. See `DECISIONS.md`
-D-004.
+## Ledger
+
+<!-- APPEND-ONLY. scripts/gpu/provision.sh appends rows to the END of this file,
+     so this table must remain the last thing in it. Do not add prose below. -->
+
+| # | Timestamp (UTC) | Provider | Instance | $/hr | Event | Δ$ | Running total |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-08-02T21:42Z | — | — | — | Project start. Hardware inventory: Apple M3, no NVIDIA GPU. | $0.00 | **$0.00** |
+| 2 | 2026-08-02T21:47Z | — | — | — | No cloud credential in env (see `BLOCKED.md`). GPU phases deferred. | $0.00 | **$0.00** |
+| 3 | 2026-08-02T21:50Z | — | local M3 | $0.00 | LoRA training moved to local MLX on a 4-bit base rather than a rented 4090. Removes the largest projected line item. | $0.00 | **$0.00** |
+| 4 | 2026-08-03T01:54Z | vast.ai | — | — | Credential added by operator; $5.00 credit on account. **Dry-run only** — cheapest qualifying RTX 4090 was $0.2947/hr, CUDA 12.8. No instance created. | $0.00 | **$0.00** |
