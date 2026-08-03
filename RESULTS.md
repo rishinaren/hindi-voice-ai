@@ -45,8 +45,9 @@
 | **Barge-in success rate** | **100 %** (30/30) | `bench/results/bargein/bargein.json` |
 | **Best Hindi tokenizer fertility** | **1.566 tok/word** (`pragna-1b`) vs **4.975** (`granite-4.0-micro`) — **3.18×** | 239 real FLEURS Hindi sentences |
 | **TTS hidden latency removed** | **428 ms/turn** | leading silence 440 ms → 12 ms |
-| **LoRA adapter size** | **2.803 M params = 0.149 %** of the 1.88 B base | MLX, 8 layers |
-| **LoRA training cost** | **$0.00**, 0 GPU-hours rented | trained locally on the M3 |
+| **LoRA adapter size** *(configured, not converged)* | **2.803 M params = 0.149 %** of the 1.88 B base | MLX, 8 layers |
+| **LoRA training cost** | **$0.00**, 0 GPU-hours rented | local MLX; §5 had budgeted 2–5 GPU-hours for this |
+| **SFT dataset** | **646 examples** kept from 700 (92.3 %), 0 eval contamination | `data/sft/dataset_stats.json` |
 | **Offline stack on disk** | **≈1.92 GB** | ASR 592 MB + LLM 1222 MB + TTS 114 MB + VAD 2.3 MB |
 | **Peak RAM, CPU mode** | 1.33 GB (LLM) + ~0.6 GB (ASR/TTS) | measured `peak_memory` |
 | **Model quantization** | 4-bit throughout: Q4_K_M (LLM), `uint8f16` (TTS) | |
@@ -75,7 +76,7 @@ measurement was impossible, the row says so.
 | **G2** | LoRA adapter you trained, measurable win vs base | **PARTIAL** | Dataset ✅ (646 examples, 92.3 % keep rate, contamination-checked). Training pipeline ✅ **verified working** — a probe run reached `Train loss 1.489, 4,893 tokens trained` at 5.86 GB peak. Held-out eval harness ✅. **No completed adapter**: four training attempts were killed by machine conditions (one 872 s validation pass, one process swapped down to 2 MB RSS). A real bug was found and fixed along the way — see D-018. | `data/sft/`, `python/lora/`, D-018 |
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
-| **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). One component speedup **is** measured: prompt-prefix caching alone gives **4.34×** on TTFT. Full ablation pending. | `python/bench/baseline_pipeline.py`, `bench/raw/llamacpp_probe.json` |
+| **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). **End-to-end ablation deliberately not published** — the machine changed speed 4.7× mid-run, so the table would measure run order (§C, with evidence). Component A/Bs taken cleanly: **4.34× prompt cache**, **3.9× thread count**, **6.7× Metal prefill**. | §C, `bench/raw/llamacpp_probe.json`, `bench/raw/degradation_evidence.json` |
 | **G6** | vLLM serves the LoRA in the measured path | **FAIL (unmeasurable here)** | vLLM requires CUDA/ROCm; there is no macOS build. | [`BLOCKED.md`](BLOCKED.md) |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
 | **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PARTIAL** | Both written. Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). 13 numerics tests pass **without a GPU** by testing a NumPy model of the kernel's index arithmetic. Neither kernel has ever compiled or run. | [`docs/KERNEL.md`](docs/KERNEL.md), `kernels/` |
