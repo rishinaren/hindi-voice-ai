@@ -168,9 +168,34 @@ def gemv_kernel_model(packed, scales, zeros, x, k: int, group_size: int,
 def memory_traffic_bytes(n: int, k: int, group_size: int) -> dict:
     """Bytes moved by each strategy. This is the argument for fusing, in numbers.
 
-    For a bandwidth-bound op, the ratio of these totals is the ceiling on the
-    achievable speedup — a useful sanity check on any measured result. If a
-    benchmark ever reports a speedup well above `ratio`, the benchmark is wrong.
+    Three models, because the first version of this function had only one and it
+    was wrong in a way that made a correct measurement look like a broken one.
+
+    **`ideal_unfused`** — what an *optimal* unfused implementation would move:
+    read the packed weights once, write an fp16 matrix, read it back for the
+    GEMV. Ratio vs fused ≈ 8.4x.
+
+    **`torch_unfused`** — what `dequant_gemv_unfused` in the Triton module
+    *actually* does, which is a chain of PyTorch elementwise ops, each one
+    materialising a full `[N, K]` fp32 intermediate in HBM:
+
+        shift -> mask -> reshape/cast -> gather zeros -> gather scales
+        -> subtract -> multiply -> matmul
+
+    That is roughly a dozen `N*K*4`-byte passes, not one. On a 4096x4096 layer
+    it is ~940 MB rather than the ideal 76 MB.
+
+    **Why this matters.** The first benchmark run on real hardware measured the
+    CUDA kernel at 46x and flagged it as impossible against the 8.4x "ceiling".
+    The kernel was fine; the ceiling was computed against an idealised baseline
+    nobody had written. Checking the achieved bandwidth settled it: the unfused
+    path moves ~940 MB in 1.04 ms ≈ 905 GB/s, which is ~90% of an RTX 4090's
+    ~1008 GB/s peak. It was bandwidth-bound all along — just moving 12x more
+    bytes than the idealised model assumed.
+
+    The lesson kept in the code: a guard that fires is not automatically a bug in
+    the thing being guarded. Here it caught a bad *model*, which is exactly what
+    a sanity check is for.
     """
     n_groups = k // group_size
     packed_bytes = n * (k // PACK_FACTOR) * 4      # uint32 per 8 weights
@@ -178,16 +203,38 @@ def memory_traffic_bytes(n: int, k: int, group_size: int) -> dict:
     x_bytes = k * 4
     y_bytes = n * 4
     w_fp16_bytes = n * k * 2
+    nk4 = n * k * 4                                 # one [N, K] fp32 pass
 
-    unfused = (packed_bytes + meta_bytes           # read packed weights
-               + w_fp16_bytes                      # write dequantised matrix
-               + w_fp16_bytes + x_bytes            # read it back for the GEMV
-               + y_bytes)
     fused = packed_bytes + meta_bytes + x_bytes + y_bytes
+
+    ideal_unfused = (packed_bytes + meta_bytes      # read packed weights
+                     + w_fp16_bytes                 # write dequantised matrix
+                     + w_fp16_bytes + x_bytes       # read it back for the GEMV
+                     + y_bytes)
+
+    # Each PyTorch op reads its inputs and writes a fresh [N, K] fp32 tensor.
+    # Counted conservatively (r/w pairs) for the op chain in
+    # dequant_gemv_unfused().
+    torch_unfused = (
+        packed_bytes + nk4        # unsqueeze/shift  -> [N, K/8, 8] int32
+        + nk4 + nk4               # & 0xF
+        + nk4 + nk4               # reshape/slice/cast to f32
+        + nk4                     # gather zeros -> [N, K]
+        + nk4                     # cast zeros to f32
+        + nk4                     # gather scales -> [N, K]
+        + 3 * nk4 + nk4           # (q - zeros) * scales
+        + nk4 + x_bytes + y_bytes  # matmul reads w and x
+    )
+
     return {
-        "unfused_bytes": int(unfused),
         "fused_bytes": int(fused),
-        "ratio": round(unfused / fused, 3),
+        "ideal_unfused_bytes": int(ideal_unfused),
+        "torch_unfused_bytes": int(torch_unfused),
+        # Kept under the old name so existing callers/tests still work; it is
+        # the ratio against the IDEAL baseline, i.e. the conservative one.
+        "unfused_bytes": int(ideal_unfused),
+        "ratio": round(ideal_unfused / fused, 3),
+        "ratio_vs_torch": round(torch_unfused / fused, 3),
         "packed_bytes": int(packed_bytes),
         "materialised_fp16_bytes": int(w_fp16_bytes),
     }

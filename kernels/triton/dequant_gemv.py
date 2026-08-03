@@ -52,6 +52,14 @@ if HAVE_TRITON:
         packed_ptr, scales_ptr, zeros_ptr, x_ptr, y_ptr,
         N, K, GROUP_SIZE: tl.constexpr,
         stride_packed_n, stride_scales_n, stride_zeros_n,
+        # PACK_FACTOR must be a kernel parameter, not the module-level global.
+        # Triton's JIT refuses to close over plain Python globals:
+        #   NameError: Cannot access global variable PACK_FACTOR from within
+        #   @jit'ed function ... only ... annotated as constexpr
+        # This compiles fine as ordinary Python and fails only when Triton
+        # actually lowers the kernel, so it is invisible to any test that does
+        # not have a GPU. It was caught on the first real hardware run.
+        PACK_FACTOR: tl.constexpr,
         BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr,
     ):
         pid_n = tl.program_id(0)
@@ -122,6 +130,7 @@ def dequant_gemv_triton(
         packed, scales, zeros, x, y,
         N, K, group_size,
         packed.stride(0), scales.stride(0), zeros.stride(0),
+        PACK_FACTOR=PACK_FACTOR,
         BLOCK_N=block_n, BLOCK_K=block_k,
     )
     return y

@@ -128,9 +128,17 @@ def main() -> int:
         base = entry["impls"]["pytorch_unfused"]["median_ms"]
         for name, m in entry["impls"].items():
             m["speedup_vs_unfused"] = round(base / m["median_ms"], 3)
-            m["achieved_gbs"] = round(
-                traffic["fused_bytes"] / (m["median_ms"] / 1000) / 1e9, 1)
+            # Each implementation moves a DIFFERENT number of bytes, so the
+            # achieved-bandwidth figure has to use its own traffic. The first
+            # version used fused_bytes for every row, which made the unfused
+            # row's GB/s meaningless (it read ~9 GB/s against a 1008 GB/s part,
+            # which should have been the tell).
+            bytes_moved = (traffic["torch_unfused_bytes"]
+                           if name == "pytorch_unfused" else traffic["fused_bytes"])
+            m["bytes_moved"] = bytes_moved
+            m["achieved_gbs"] = round(bytes_moved / (m["median_ms"] / 1000) / 1e9, 1)
         entry["ceiling_from_traffic_model"] = traffic["ratio"]
+        entry["ceiling_vs_torch_baseline"] = traffic["ratio_vs_torch"]
         results["shapes"][shape] = entry
 
         print(f"\n{'='*78}\n{shape}  (group_size={g})\n{'='*78}")
@@ -142,11 +150,15 @@ def main() -> int:
         print(f"\n  traffic-model ceiling: {traffic['ratio']}x  "
               f"(unfused {traffic['unfused_bytes']/1e6:.1f} MB -> "
               f"fused {traffic['fused_bytes']/1e6:.1f} MB)")
+        print(f"  ceiling vs the PyTorch baseline as written: "
+              f"{traffic['ratio_vs_torch']}x  "
+              f"({traffic['torch_unfused_bytes']/1e6:.1f} MB -> "
+              f"{traffic['fused_bytes']/1e6:.1f} MB)")
         for name, m in entry["impls"].items():
-            if m["speedup_vs_unfused"] > traffic["ratio"] * 1.15:
-                print(f"  !! {name} reports {m['speedup_vs_unfused']}x, above the "
-                      f"{traffic['ratio']}x traffic ceiling — the benchmark is wrong, "
-                      f"not the kernel.")
+            if m["speedup_vs_unfused"] > traffic["ratio_vs_torch"] * 1.15:
+                print(f"  !! {name} reports {m['speedup_vs_unfused']}x, above even "
+                      f"the {traffic['ratio_vs_torch']}x ceiling for the baseline as "
+                      f"written — check the benchmark before believing it.")
 
     (OUT / "kernel_microbench.json").write_text(json.dumps(results, indent=2))
     print(f"\nwrote {(OUT/'kernel_microbench.json').relative_to(REPO)}")

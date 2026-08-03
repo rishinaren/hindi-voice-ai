@@ -1,0 +1,144 @@
+{
+  "device": "NVIDIA GeForce RTX 4090",
+  "peak_bw_gbs": null,
+  "shapes": {
+    "2048x2048": {
+      "n": 2048,
+      "k": 2048,
+      "group_size": 128,
+      "traffic": {
+        "fused_bytes": 2277376,
+        "ideal_unfused_bytes": 19054592,
+        "torch_unfused_bytes": 220217344,
+        "unfused_bytes": 19054592,
+        "ratio": 8.367,
+        "ratio_vs_torch": 96.698,
+        "packed_bytes": 2097152,
+        "materialised_fp16_bytes": 8388608
+      },
+      "impls": {
+        "pytorch_unfused": {
+          "median_ms": 0.22528,
+          "p95_ms": 0.23552,
+          "min_ms": 0.222208,
+          "iters": 200,
+          "speedup_vs_unfused": 1.0,
+          "bytes_moved": 220217344,
+          "achieved_gbs": 977.5
+        },
+        "triton_fused": {
+          "median_ms": 0.08704,
+          "p95_ms": 0.093184,
+          "min_ms": 0.084992,
+          "iters": 200,
+          "speedup_vs_unfused": 2.588,
+          "bytes_moved": 2277376,
+          "achieved_gbs": 26.2
+        },
+        "cuda_fused": {
+          "median_ms": 0.018432,
+          "p95_ms": 0.019296,
+          "min_ms": 0.017408,
+          "iters": 200,
+          "speedup_vs_unfused": 12.222,
+          "bytes_moved": 2277376,
+          "achieved_gbs": 123.6
+        }
+      },
+      "ceiling_from_traffic_model": 8.367,
+      "ceiling_vs_torch_baseline": 96.698
+    },
+    "4096x4096": {
+      "n": 4096,
+      "k": 4096,
+      "group_size": 128,
+      "traffic": {
+        "fused_bytes": 9076736,
+        "ideal_unfused_bytes": 76185600,
+        "torch_unfused_bytes": 880836608,
+        "unfused_bytes": 76185600,
+        "ratio": 8.394,
+        "ratio_vs_torch": 97.043,
+        "packed_bytes": 8388608,
+        "materialised_fp16_bytes": 33554432
+      },
+      "impls": {
+        "pytorch_unfused": {
+          "median_ms": 1.035264,
+          "p95_ms": 1.041408,
+          "min_ms": 1.029088,
+          "iters": 200,
+          "speedup_vs_unfused": 1.0,
+          "bytes_moved": 880836608,
+          "achieved_gbs": 850.8
+        },
+        "triton_fused": {
+          "median_ms": 0.154624,
+          "p95_ms": 0.155648,
+          "min_ms": 0.1536,
+          "iters": 200,
+          "speedup_vs_unfused": 6.695,
+          "bytes_moved": 9076736,
+          "achieved_gbs": 58.7
+        },
+        "cuda_fused": {
+          "median_ms": 0.022528,
+          "p95_ms": 0.023552,
+          "min_ms": 0.021504,
+          "iters": 200,
+          "speedup_vs_unfused": 45.955,
+          "bytes_moved": 9076736,
+          "achieved_gbs": 402.9
+        }
+      },
+      "ceiling_from_traffic_model": 8.394,
+      "ceiling_vs_torch_baseline": 97.043
+    },
+    "11008x4096": {
+      "n": 11008,
+      "k": 4096,
+      "group_size": 128,
+      "traffic": {
+        "fused_bytes": 24366080,
+        "ideal_unfused_bytes": 204721152,
+        "torch_unfused_bytes": 2367220736,
+        "unfused_bytes": 204721152,
+        "ratio": 8.402,
+        "ratio_vs_torch": 97.152,
+        "packed_bytes": 22544384,
+        "materialised_fp16_bytes": 90177536
+      },
+      "impls": {
+        "pytorch_unfused": {
+          "median_ms": 2.865152,
+          "p95_ms": 2.869248,
+          "min_ms": 2.861056,
+          "iters": 200,
+          "speedup_vs_unfused": 1.0,
+          "bytes_moved": 2367220736,
+          "achieved_gbs": 826.2
+        },
+        "triton_fused": {
+          "median_ms": 0.380928,
+          "p95_ms": 0.382976,
+          "min_ms": 0.379904,
+          "iters": 200,
+          "speedup_vs_unfused": 7.522,
+          "bytes_moved": 24366080,
+          "achieved_gbs": 64.0
+        },
+        "cuda_fused": {
+          "median_ms": 0.045056,
+          "p95_ms": 0.045056,
+          "min_ms": 0.044032,
+          "iters": 200,
+          "speedup_vs_unfused": 63.591,
+          "bytes_moved": 24366080,
+          "achieved_gbs": 540.8
+        }
+      },
+      "ceiling_from_traffic_model": 8.402,
+      "ceiling_vs_torch_baseline": 97.152
+    }
+  }
+}

@@ -43,6 +43,12 @@
 
 #ifdef WITH_TORCH
 #include <torch/extension.h>
+// torch/extension.h does NOT pull in the CUDA stream API. Without this the
+// build fails with:
+//   error: namespace "at::cuda" has no member "getCurrentCUDAStream"
+// Caught on the first real nvcc run; no amount of host-side testing finds it.
+#include <c10/cuda/CUDAStream.h>
+#include <ATen/cuda/CUDAContext.h>
 #endif
 
 namespace {

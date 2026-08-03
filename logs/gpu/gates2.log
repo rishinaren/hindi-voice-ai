@@ -1,0 +1,75 @@
+── uploading repo ──────────────────────────────────────────
+Warning: Permanently added '[137.175.76.24]:41369' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  upload rc=0
+── running gates ───────────────────────────────────────────
+Warning: Permanently added '[137.175.76.24]:41369' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+==============================================================
+ GPU GATES — 2026-08-03T02:18:08Z
+==============================================================
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03, 8.9
+
+── 0. environment ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  torch 2.5.1+cu121  cuda=True  NVIDIA GeForce RTX 4090
+
+── 1. kernel numerics (G8 correctness) ─────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[2/2] c++ dequant_gemv.cuda.o -shared -L/opt/conda/lib/python3.11/site-packages/torch/lib -lc10 -lc10_cuda -ltorch_cpu -ltorch_cuda -ltorch -ltorch_python -L/usr/local/cuda/lib64 -lcudart -o dequant_gemv_cuda.so
+Loading extension module dequant_gemv_cuda...
+built: <module 'dequant_gemv_cuda' from '/root/.cache/torch_extensions/py311_cu121/dequant_gemv_cuda/dequant_gemv_cuda.so'>
+  /opt/conda/lib/python3.11/site-packages/torch/utils/cpp_extension.py:1964: UserWarning: TORCH_CUDA_ARCH_LIST is not set, all archs for visible cards are included for compilation. 
+  If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'].
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+22 passed, 1 skipped, 1 warning in 7.46s
+
+── 2. kernel microbenchmark (G8 speed) ─────────────────────
+If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'].
+  warnings.warn(
+
+==============================================================================
+2048x2048  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          0.22936    0.25290      1.00x       9.9
+triton_fused             0.08704    0.08902      2.63x      26.2
+cuda_fused               0.01843    0.01930     12.44x     123.6
+
+  traffic-model ceiling: 8.367x  (unfused 19.1 MB -> fused 2.3 MB)
+  !! cuda_fused reports 12.444x, above the 8.367x traffic ceiling — the benchmark is wrong, not the kernel.
+
+==============================================================================
+4096x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          1.03834    1.04346      1.00x       8.7
+triton_fused             0.15462    0.15667      6.71x      58.7
+cuda_fused               0.02253    0.02355     46.09x     402.9
+
+  traffic-model ceiling: 8.394x  (unfused 76.2 MB -> fused 9.1 MB)
+  !! cuda_fused reports 46.091x, above the 8.394x traffic ceiling — the benchmark is wrong, not the kernel.
+
+==============================================================================
+11008x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          2.86515    2.87130      1.00x       8.5
+triton_fused             0.38195    0.38605      7.50x      63.8
+cuda_fused               0.04490    0.04506     63.82x     542.7
+
+  traffic-model ceiling: 8.402x  (unfused 204.7 MB -> fused 24.4 MB)
+  !! cuda_fused reports 63.818x, above the 8.402x traffic ceiling — the benchmark is wrong, not the kernel.
+
+wrote bench/raw/kernel_microbench.json
+
+── 3. vLLM + LoRA (G6) ─────────────────────────────────────

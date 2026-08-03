@@ -1,0 +1,75 @@
+── uploading repo ──────────────────────────────────────────
+Warning: Permanently added '[137.175.76.24]:41369' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  upload rc=0
+── running gates ───────────────────────────────────────────
+Warning: Permanently added '[137.175.76.24]:41369' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+==============================================================
+ GPU GATES — 2026-08-03T02:15:41Z
+==============================================================
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03, 8.9
+
+── 0. environment ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  torch 2.5.1+cu121  cuda=True  NVIDIA GeForce RTX 4090
+
+── 1. kernel numerics (G8 correctness) ─────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  File "/opt/conda/lib/python3.11/site-packages/torch/utils/cpp_extension.py", line 2120, in _run_ninja_build
+    raise RuntimeError(message) from e
+RuntimeError: Error building extension 'dequant_gemv_cuda'
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[64-128-64]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[128-256-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[256-512-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[333-1024-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_and_triton_agree_with_each_other
+9 failed, 13 passed, 1 skipped, 1 warning in 20.16s
+
+── 2. kernel microbenchmark (G8 speed) ─────────────────────
+  File "/workspace/voice/kernels/bench.py", line 157, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/voice/kernels/bench.py", line 120, in main
+    entry["impls"]["triton_fused"] = time_cuda(
+                                     ^^^^^^^^^^
+  File "/workspace/voice/kernels/bench.py", line 43, in time_cuda
+    fn()
+  File "/workspace/voice/kernels/bench.py", line 121, in <lambda>
+    lambda: dequant_gemv_triton(packed, scales, zeros, xt, group_size=g),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voice/kernels/triton/dequant_gemv.py", line 121, in dequant_gemv_triton
+    _dequant_gemv_kernel[grid](
+  File "/opt/conda/lib/python3.11/site-packages/triton/runtime/jit.py", line 345, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/triton/runtime/jit.py", line 662, in run
+    kernel = self.compile(
+             ^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/triton/compiler/compiler.py", line 276, in compile
+    module = src.make_ir(options, codegen_fns, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/triton/compiler/compiler.py", line 113, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 18:29:
+    pid_n = tl.program_id(0)
+    offs_n = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)      # rows
+    row_mask = offs_n < N
+
+    acc = tl.zeros((BLOCK_N,), dtype=tl.float32)
+
+    for k0 in range(0, K, BLOCK_K):
+        offs_k = k0 + tl.arange(0, BLOCK_K)               # columns
+        k_mask = offs_k < K
+
+        # Locate each k inside the packed representation.
+        word_idx = offs_k // PACK_FACTOR
+                             ^
+NameError("Cannot access global variable PACK_FACTOR from within @jit'ed function. Triton kernels can only access global variables that are annotated as constexpr (`x: triton.language.constexpr = 42` or `x = triton.language.constexpr(42)`).  Alternatively, set the envvar TRITON_ALLOW_NON_CONSTEXPR_GLOBALS=1, but we do not promise to support this forever.")
+
+── 3. vLLM + LoRA (G6) ─────────────────────────────────────
