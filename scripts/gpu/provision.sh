@@ -110,6 +110,37 @@ EOF
 fi
 report_balance
 
+# ---- preflight: an SSH key must exist BEFORE we rent anything --------------
+#
+# Learned the expensive way. The first rental attempt created an instance,
+# failed to SSH into it ("Connection refused", then no key to offer), and billed
+# for the privilege. An account with zero registered SSH keys cannot use *any*
+# instance, so checking costs nothing and must happen before `create`.
+SSH_KEY_COUNT="$(vastai show ssh-keys --raw 2>/dev/null | "$REPO_ROOT/.venv/bin/python" -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(0); sys.exit()
+ks = d if isinstance(d, list) else d.get("ssh_keys", [])
+print(len(ks))' 2>/dev/null || echo 0)"
+
+if [[ "${SSH_KEY_COUNT:-0}" == "0" ]]; then
+  cat >&2 <<'EOF'
+
+No SSH key is registered on this Vast.ai account, so no instance would accept a
+connection. Refusing to rent something unusable.
+
+Register your public key (it is not a secret):
+
+    vastai create ssh-key "$(cat ~/.ssh/id_ed25519.pub)"
+
+or paste it at https://cloud.vast.ai/manage-keys/ under SSH Keys.
+EOF
+  exit 1
+fi
+echo "  ssh keys   : $SSH_KEY_COUNT registered"
+
 LEDGER="$REPO_ROOT/BUDGET.md"
 LOGDIR="$REPO_ROOT/logs/gpu"; mkdir -p "$LOGDIR"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
