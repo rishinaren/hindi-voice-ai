@@ -3,4 +3,18 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 → Silero VAD v5 (MIT)  (~2 MB)
 → IndicConformer Hindi ASR (MIT)  (~620 MB)
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:03,  1.55it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:01<00:02,  1.86it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:01<00:01,  2.48it/s]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:03,  1.60it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:02,  2.13it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:01<00:01,  2.65it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:14<00:08,  4.32s/it]Fetching 7 files:  86%|████████▌ | 6/7 [00:16<00:03,  3.38s/it]Fetching 7 files: 100%|██████████| 7/7 [00:18<00:00,  3.22s/it]Fetching 7 files: 100%|██████████| 7/7 [00:18<00:00,  2.70s/it]
+→ Qwen3.5-2B Q4_K_M (Apache-2.0)  (~1280 MB)
+→ Kokoro TTS uint8f16 (Apache-2.0)  (~114 MB)
+→ Kokoro tokenizer  (~1 MB)
+→ Kokoro Hindi voices (4)
+
+── on disk ─────────────────────────────────────────────
+        2.3 MB  models/onnx/silero
+      619.8 MB  models/onnx/indicconformer_hi
+      114.2 MB  models/onnx/kokoro
+        2.1 MB  models/onnx/kokoro_voices
+     1280.8 MB  models/gguf
+     2052.9 MB  models/ total
+
+  wrote models/MANIFEST.json

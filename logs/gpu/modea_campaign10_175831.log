@@ -1,0 +1,90 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $3.19
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.45/hr ──
+  excluding  : machines [137888,140607] (failed measured probes)
+  offer      : 40197460
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2860/hr
+  watchdog   : 90 min
+  PROJECTED  : $0.43  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46739910
+  watchdog   : armed (pid 41044, 90 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 39s: 137.175.76.24:41358
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+── measuring real upload throughput ────────────────────────
+  measured   : ~409 KB/s (2 MB in 5s)
+  estimate   : ~113s to push ~45 MB
+  uploading repo ...
+Warning: Permanently added '[137.175.76.24]:41358' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41358' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41358' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[137.175.76.24]:41358' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  adapter    : uploaded
+  upload verified
+Warning: Permanently added '[137.175.76.24]:41358' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+launched
+  remote job confirmed (log is growing)
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD EPYC 7452 32-Core Processor
+128
+               total        used        free      shared  buff/cache   available
+Mem:             251          13          76           0         161         236
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~4 MB/s (25 MB in 6s)
+  [download_probe: 6s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: misaki 0.9.4 does not provide the extra 'hi'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 671s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+  built rust/orchestrator/target/release/hindi-voice-orchestrator  (ORT_DYLIB_PATH=/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0)
+  [downloads_and_build: 103s]
+base model download failed:
+  hf models ls --search "gemma"
+  hf repos ls --format json
+  hf jobs run python:3.12 python -c 'print("Hello!")'
+  hf --help
+[0m
+  remote script exit code: 1
+  fetching results ...
+Have fun!
+  fetched bench/results/modea -> bench/results/modea
+Have fun!
+  fetched logs -> logs/gpu/modea_remote
+Have fun!
+  fetched demo -> demo/modea
+
+── done. the EXIT trap will now destroy the instance. ──────
+
+── destroying instance 46739910 ──────────────────────────
+destroying instance 46739910.
+  confirmed destroyed.
+  ledger: actual $0.08 for 16 min appended to BUDGET.md

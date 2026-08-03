@@ -100,3 +100,32 @@ cargo build FAILED — last 20 lines:
           
 
 error: could not compile `hindi-voice-orchestrator` (bin "hindi-voice-orchestrator") due to 1 previous error
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD EPYC 7452 32-Core Processor
+128
+               total        used        free      shared  buff/cache   available
+Mem:             251          13          76           0         161         236
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~4 MB/s (25 MB in 6s)
+  [download_probe: 6s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: misaki 0.9.4 does not provide the extra 'hi'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 671s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+  built rust/orchestrator/target/release/hindi-voice-orchestrator  (ORT_DYLIB_PATH=/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0)
+  [downloads_and_build: 103s]
+base model download failed:
+  hf models ls --search "gemma"
+  hf repos ls --format json
+  hf jobs run python:3.12 python -c 'print("Hello!")'
+  hf --help
+[0m

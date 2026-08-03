@@ -80,14 +80,18 @@ $PY -m pip install -q "vllm==0.26.0" peft accelerate "huggingface_hub[hf_transfe
     onnxruntime-gpu soundfile "misaki[hi]" num2words 2>&1 | tail -2 || \
   { echo "pip install failed"; exit 1; }
 step_end pip
-export HF_HUB_ENABLE_HF_TRANSFER=1
+# huggingface_hub 1.x REMOVED `huggingface-cli` (it prints a deprecation
+# banner and exits nonzero — attempt 10 died on it after the build finally
+# succeeded). The binary is `hf` now, same download flags. Likewise
+# HF_HUB_ENABLE_HF_TRANSFER is dead; Xet high-performance replaces it.
+export HF_XET_HIGH_PERFORMANCE=1
 
 # ---- long downloads start NOW, in the background, while rust builds --------
 note "background downloads (base model, AWQ, ONNX models)"
 step_start
-( huggingface-cli download "$BASE_REPO" --local-dir /workspace/qwen-base \
+( hf download "$BASE_REPO" --local-dir /workspace/qwen-base \
     >logs/dl_base.log 2>&1; echo $? >/tmp/rc_base ) &
-( huggingface-cli download "$AWQ_REPO" --local-dir /workspace/qwen-awq \
+( hf download "$AWQ_REPO" --local-dir /workspace/qwen-awq \
     >logs/dl_awq.log 2>&1; echo $? >/tmp/rc_awq ) &
 ( $PY scripts/fetch_models.py --skip-eval >logs/dl_onnx.log 2>&1; echo $? >/tmp/rc_onnx ) &
 
