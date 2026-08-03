@@ -16,3 +16,45 @@ Mem:             251          29          95           0         126         219
 ── apt + pip ──────────────────────────────────────────
 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
 Connection to 137.175.76.24 closed by remote host.
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.142
+model name	: AMD EPYC 7K62 48-Core Processor
+96
+               total        used        free      shared  buff/cache   available
+Mem:             125          10          34           0          80         113
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~25 MB/s (25 MB in 1s)
+  [download_probe: 1s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: misaki 0.9.4 does not provide the extra 'hi'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 339s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+cargo build FAILED — last 20 lines:
+   Compiling icu_properties_data v2.2.0
+   Compiling zeroize v1.9.0
+   Compiling icu_normalizer_data v2.2.0
+   Compiling utf8_iter v1.0.4
+   Compiling foreign-types-shared v0.1.1
+   Compiling httparse v1.10.1
+error: linker `cc` not found
+  |
+  = note: No such file or directory (os error 2)
+
+   Compiling native-tls v0.2.18
+error: could not compile `quote` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `libc` (build script) due to 1 previous error
+error: could not compile `proc-macro2` (build script) due to 1 previous error
+error: could not compile `icu_properties_data` (build script) due to 1 previous error
+error: could not compile `icu_normalizer_data` (build script) due to 1 previous error
+error: could not compile `openssl` (build script) due to 1 previous error
+error: could not compile `native-tls` (build script) due to 1 previous error
+error: could not compile `httparse` (build script) due to 1 previous error

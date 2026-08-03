@@ -66,7 +66,12 @@ note "apt + pip"
 step_start
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null 2>&1
-apt-get install -y -qq espeak-ng rsync >/dev/null 2>&1 || \
+# build-essential/pkg-config/libssl-dev/libasound2-dev: the pytorch *runtime*
+# image has no C toolchain ("linker cc not found" killed attempt 3), reqwest's
+# native-tls needs OpenSSL headers, and cpal on Linux needs ALSA headers even
+# though the replay path never opens a device.
+apt-get install -y -qq espeak-ng rsync build-essential pkg-config libssl-dev \
+  libasound2-dev >/dev/null 2>&1 || \
   { echo "apt install failed"; exit 1; }
 $PY -m pip install -q --upgrade pip 2>&1 | tail -1
 # One resolved set, pinned where it matters. vllm==0.26.0 is the version that
