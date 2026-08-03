@@ -318,10 +318,21 @@ scp -P "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
 T1=$(date +%s); rm -f "$PROBE"
 ELAPSED=$(( T1 - T0 )); [[ $ELAPSED -lt 1 ]] && ELAPSED=1
 KBPS=$(( 2048 / ELAPSED ))
+# Derive the verdict from the ACTUAL payload and a time budget, not from a rate
+# plucked out of the air. A first pass hardcoded "abort under 200 KB/s" and then
+# rejected a host doing 157 KB/s — which would have moved the whole 7 MB in 45
+# seconds, i.e. entirely fine. The question is never "is this fast?", it is
+# "will this finish in time I am willing to pay for?".
+PAYLOAD_KB=$(du -sk "$REPO_ROOT" 2>/dev/null | cut -f1)
+# Exclusions (.venv, models, target, .git) are the bulk of the tree; rsync sends
+# far less. Estimate conservatively at a fifth, floored at 8 MB.
+PAYLOAD_KB=$(( PAYLOAD_KB / 5 )); (( PAYLOAD_KB < 8192 )) && PAYLOAD_KB=8192
+EST=$(( PAYLOAD_KB / KBPS ))
 echo "  measured   : ~${KBPS} KB/s (2 MB in ${ELAPSED}s)"
-if (( KBPS < 200 )); then
-  echo "  ABORT: uplink is unusable for a ~7 MB upload. Destroying and exiting;" >&2
-  echo "         re-run to draw a different host." >&2
+echo "  estimate   : ~${EST}s to push ~$(( PAYLOAD_KB / 1024 )) MB"
+if (( EST > 240 )); then
+  echo "  ABORT: ~${EST}s of upload would eat the rental. Destroying; re-run to" >&2
+  echo "         draw a different host." >&2
   exit 1
 fi
 
