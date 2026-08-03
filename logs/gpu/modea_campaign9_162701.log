@@ -1,0 +1,24 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $3.66
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.45/hr ──
+  excluding  : machines [137888,140607] (failed measured probes)
+  offer      : 36206417
+  gpu        : RTX_4090 (CUDA 12.8)
+  price      : $0.2947/hr
+  watchdog   : 90 min
+  PROJECTED  : $0.44  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46733116
+  watchdog   : armed (pid 36132, 90 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  key refused (1/8) — retrying, keys can lag instance boot
+instance never accepted SSH in 20 min (image pull too slow)
+
+── destroying instance 46733116 ──────────────────────────
+destroying instance 46733116.
+  confirmed destroyed.
+  ledger: actual $0.43 for 88 min appended to BUDGET.md

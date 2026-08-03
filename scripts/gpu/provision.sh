@@ -178,10 +178,16 @@ echo "── searching for an interruptible $GPU_NAME under \$$MAX_PRICE/hr ─�
 # ~4 minutes and a few cents; excluding the region that produced both burns
 # cuts the redraw loop. The probe stays — geography is a prior, not a
 # measurement.
+# `verified=true`: vast's own datacenter vetting. The unverified cheap pool
+# produced attempt 9 — a host that never opened SSH in 20 wall-clock minutes
+# and billed $0.43 for it. VERIFIED=any drops the filter if the verified pool
+# is empty at this price.
+VERIFY_CLAUSE="verified=true"
+[[ "${VERIFIED:-true}" == "any" ]] && VERIFY_CLAUSE=""
 OFFERS="$(vastai search offers \
   "reliability > 0.98 num_gpus=1 gpu_name=$GPU_NAME dph_total < $MAX_PRICE \
    cuda_vers >= ${MIN_CUDA:-12.8} inet_down > 200 inet_up > ${MIN_UP:-100} \
-   disk_space > 40 geolocation notin [CN,HK]" \
+   disk_space > 40 geolocation notin [CN,HK] $VERIFY_CLAUSE" \
   --order 'dph_total' --raw 2>/dev/null)"
 
 # Hosts that failed a MEASURED probe are excluded from redraws for the rest
@@ -289,8 +295,18 @@ DENIED_LIMIT=8
 # 60 x 10s = 10 min was not enough. The vllm/vllm-openai image is ~10 GB and a
 # host has to pull it before sshd answers; an instance sat in "loading" for the
 # whole window and the run was destroyed having done nothing. 20 minutes.
-for i in $(seq 1 120); do
-  SSH_URL="$(vastai ssh-url "$INSTANCE_ID" 2>/dev/null)"
+#
+# WALL-CLOCK minutes, not iterations. The first version counted 120 iterations
+# and assumed ~10 s each; on attempt 9 the per-iteration `vastai ssh-url` +
+# probe calls stalled long enough that "20 minutes" of iterations took 88
+# minutes of wall clock — $0.43 billed against a host that never booted, with
+# only the watchdog left between that and worse. The deadline below is the
+# actual clock, and the ssh-url call gets a hard alarm so one hung API call
+# cannot eat the window.
+SSH_WAIT_START=$(date +%s)
+SSH_DEADLINE=$(( SSH_WAIT_START + ${SSH_WAIT_MINUTES:-20} * 60 ))
+while (( $(date +%s) < SSH_DEADLINE )); do
+  SSH_URL="$(perl -e 'alarm 15; exec @ARGV' -- vastai ssh-url "$INSTANCE_ID" 2>/dev/null)"
   if [[ "$SSH_URL" == ssh://* ]]; then
     HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
     PORT="$(echo "$SSH_URL" | sed -E 's|.*:([0-9]+)$|\1|')"
@@ -300,7 +316,9 @@ for i in $(seq 1 120); do
     if ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
            -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
            "root@$HOST" true >/dev/null 2>&1; then
-      SSH_READY=1; echo "  ready after $((i*10))s: $HOST:$PORT"; break
+      SSH_READY=1
+      echo "  ready after $(( $(date +%s) - SSH_WAIT_START ))s: $HOST:$PORT"
+      break
     fi
     PROBE="$(ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
                  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -321,7 +339,15 @@ for i in $(seq 1 120); do
   fi
   sleep 10
 done
-[[ "$SSH_READY" == "1" ]] || { echo "instance never accepted SSH in 20 min (image pull too slow)" >&2; exit 1; }
+if [[ "$SSH_READY" != "1" ]]; then
+  echo "instance never accepted SSH in ${SSH_WAIT_MINUTES:-20} min of wall clock" >&2
+  # This is a measured failure — twenty real minutes without a bootable sshd —
+  # so the machine joins the badlist like any other flunked probe. Attempt 9's
+  # host escaped exactly this way and would have been redrawable.
+  echo "$MACHINE" >> "$BADLIST"
+  echo "  (machine $MACHINE added to the measured-failure exclusion list — never booted)"
+  exit 1
+fi
 
 SSH="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
      -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ConnectTimeout=10 root@$HOST"
