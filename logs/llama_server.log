@@ -84,3 +84,33 @@
 1.44.828.681 I slot      release: id  3 | task 303 | stop processing: n_tokens = 647, truncated = 0
 1.51.230.259 I slot get_availabl: id  3 | task -1 | selected slot by LCP similarity, f_sim_best = 0.853 (> 0.100 thold), f_keep = 0.878
 1.51.230.302 I slot launch_slot_: id  3 | task 384 | processing task, is_child = 0
+1.54.338.360 I slot print_timing: id  3 | task 384 | prompt processing, n_tokens =    154, progress = 0.23, t =   3.11 s / 49.55 tokens per second
+2.04.369.443 I slot print_timing: id  3 | task 384 | prompt processing, n_tokens =    645, progress = 0.97, t =  13.14 s / 49.09 tokens per second
+2.04.755.579 I slot print_timing: id  3 | task 384 | prompt processing, n_tokens =    662, progress = 0.99, t =  13.53 s / 48.95 tokens per second
+2.07.161.927 I slot print_timing: id  3 | task 384 | prompt eval time =   13648.50 ms /   666 tokens (   20.49 ms per token,    48.80 tokens per second)
+2.07.161.932 I slot print_timing: id  3 | task 384 |        eval time =    2283.09 ms /    37 tokens (   61.71 ms per token,    16.21 tokens per second)
+2.07.161.933 I slot print_timing: id  3 | task 384 |       total time =   15931.59 ms /   703 tokens
+2.07.161.934 I slot print_timing: id  3 | task 384 |    graphs reused =        373
+2.07.161.995 I slot      release: id  3 | task 384 | stop processing: n_tokens = 702, truncated = 0
+2.10.435.229 I slot get_availabl: id  3 | task -1 | selected slot by LCP similarity, f_sim_best = 0.911 (> 0.100 thold), f_keep = 0.943
+2.10.435.263 I slot launch_slot_: id  3 | task 426 | processing task, is_child = 0
+2.13.902.881 I slot print_timing: id  3 | task 426 | prompt processing, n_tokens =    191, progress = 0.26, t =   3.47 s / 55.08 tokens per second
+2.14.373.225 I slot print_timing: id  3 | task 426 | prompt processing, n_tokens =    215, progress = 0.30, t =   3.94 s / 54.60 tokens per second
+2.24.157.860 I slot print_timing: id  3 | task 426 | prompt processing, n_tokens =    700, progress = 0.96, t =  13.72 s / 51.01 tokens per second
+2.24.779.688 I slot print_timing: id  3 | task 426 | prompt processing, n_tokens =    723, progress = 0.99, t =  14.34 s / 50.40 tokens per second
+2.28.041.142 I slot print_timing: id  3 | task 426 | prompt eval time =   14451.60 ms /   727 tokens (   19.88 ms per token,    50.31 tokens per second)
+2.28.041.149 I slot print_timing: id  3 | task 426 |        eval time =    3154.19 ms /    51 tokens (   61.85 ms per token,    16.17 tokens per second)
+2.28.041.150 I slot print_timing: id  3 | task 426 |       total time =   17605.79 ms /   778 tokens
+2.28.041.151 I slot print_timing: id  3 | task 426 |    graphs reused =        421
+2.28.041.276 I slot      release: id  3 | task 426 | stop processing: n_tokens = 777, truncated = 0
+2.32.027.545 I slot get_availabl: id  3 | task -1 | selected slot by LCP similarity, f_sim_best = 0.188 (> 0.100 thold), f_keep = 0.181
+2.32.055.350 I slot launch_slot_: id  3 | task 483 | processing task, is_child = 0
+2.36.023.035 I slot print_timing: id  3 | task 483 | prompt processing, n_tokens =    216, progress = 0.29, t =   3.97 s / 54.44 tokens per second
+2.36.474.531 I slot print_timing: id  3 | task 483 | prompt processing, n_tokens =    238, progress = 0.32, t =   4.42 s / 53.86 tokens per second
+2.46.413.856 I slot print_timing: id  3 | task 483 | prompt processing, n_tokens =    722, progress = 0.96, t =  14.36 s / 50.28 tokens per second
+2.46.912.655 I slot print_timing: id  3 | task 483 | prompt processing, n_tokens =    746, progress = 0.99, t =  14.86 s / 50.21 tokens per second
+2.51.533.453 I slot print_timing: id  3 | task 483 | prompt eval time =   14970.54 ms /   750 tokens (   19.96 ms per token,    50.10 tokens per second)
+2.51.533.461 I slot print_timing: id  3 | task 483 |        eval time =    4507.49 ms /    70 tokens (   64.39 ms per token,    15.53 tokens per second)
+2.51.533.462 I slot print_timing: id  3 | task 483 |       total time =   19478.03 ms /   820 tokens
+2.51.533.463 I slot print_timing: id  3 | task 483 |    graphs reused =        488
+2.51.533.564 I slot      release: id  3 | task 483 | stop processing: n_tokens = 819, truncated = 0
