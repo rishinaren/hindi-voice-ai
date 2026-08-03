@@ -14,3 +14,9 @@
   watchdog   : armed (pid 19995, 50 min)
 
 ── waiting for SSH ─────────────────────────────────────────
+instance never accepted SSH in 20 min (image pull too slow)
+
+── destroying instance 46718804 ──────────────────────────
+destroying instance 46718804.
+  confirmed destroyed.
+  ledger: actual $0.08 for 22 min appended to BUDGET.md

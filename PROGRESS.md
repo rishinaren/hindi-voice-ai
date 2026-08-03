@@ -2,8 +2,10 @@
 
 Continuously updated so an interrupted session can resume.
 
-**Budget spent:** $0.00 / $7.00 — no instance was ever rented.
-**Open blocks:** BLOCK-1 (no cloud-GPU credential) — partial, GPU gates only.
+**Budget spent:** $0.60 / $7.00 across 9 rentals. All destroyed; verified 0 running.
+**Open blocks:** none. G6 remains PARTIAL for a logistics reason, not a blocker:
+vLLM loads the LoRA, but the ~10 GB image pull exceeds a short rental on most
+hosts. Next attempt should pre-pull or pick on measured download speed.
 **Standing hazard:** the build machine is shared with another project's workload
 (D-019). Check `uptime` before trusting any latency number.
 
