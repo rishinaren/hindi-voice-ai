@@ -8,7 +8,7 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Running total: **$0.36 / $7.00**
+## Running total: **$0.48 / $7.00**
 
 *(Convenience summary — the ledger table at the bottom is the source of truth.)*
 
@@ -61,3 +61,4 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | — | 2026-08-03T02:51:37Z | vast.ai | RTX_4090 (instance 46663559) | $0.2956 | destroyed after 9 min | $0.04 | (update running total) |
 | — | 2026-08-03T02:55:03Z | vast.ai | RTX_4090 (instance 46664465) | $0.2851 | destroyed after 0 min | $0.00 | (update running total) |
 | 7 | 2026-08-03T02:40–03:25Z | vast.ai | RTX 4090 ×3 (46663268, 46663559, 46664837) | $0.26–0.29/hr | **G6 attempts — not achieved.** Four distinct blockers found and fixed: `/workspace` missing on the vLLM image; macOS rsync 2.6.9 rejecting `--info`; a transient SSH key refusal treated as fatal; `--disable-log-requests` removed in vLLM 0.26. Final blocker is host-side: a host advertising CUDA 13.2 has a **12.2 driver**, and the vLLM image ships CUDA 13.0 → `CUDA error 804`. Offer filter now requires CUDA ≥ 12.8. | $0.09 | **$0.36** |
+| 8 | 2026-08-03T16:15–16:40Z | vast.ai | RTX 4090 (46714290) | $0.2819/hr | **G6 attempt 5 — still not achieved.** CUDA filter worked (driver 580.126.20, no error 804). Two new blockers: `rsync --exclude models` silently dropped the LoRA adapter, so vLLM would have served the base model; and the cheapest qualifying host had a **~6 KB/s uplink** (1.8 MB of a 5.6 MB adapter in 5 min), so the rental expired during upload. Filter now requires `inet_up > 100`; adapter is explicitly included and verified. | $0.12 | **$0.48** |

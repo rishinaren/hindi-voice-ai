@@ -1,0 +1,32 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.62
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 44217729
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2819/hr
+  watchdog   : 40 min
+  PROJECTED  : $0.19  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46714290
+  watchdog   : armed (pid 15204, 40 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 70s: 1.193.139.179:38301
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.126.20
+  uploading repo ...
+Warning: Permanently added '[1.193.139.179]:38301' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[1.193.139.179]:38301' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Connection to 1.193.139.179 closed by remote host.
+client_loop: send disconnect: Broken pipe
+rsync(15419): error: unexpected end of file

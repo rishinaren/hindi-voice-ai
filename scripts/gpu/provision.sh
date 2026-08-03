@@ -37,6 +37,13 @@ MAX_PRICE="${MAX_PRICE:-0.40}"       # $/hr ceiling; §5 targets ~$0.29-0.40
 #   CUDA error 804: forward compatibility was attempted on non supported HW
 # The image needs a driver at least as new as its own toolkit, so filter on it.
 MIN_CUDA="${MIN_CUDA:-12.8}"
+# Minimum UPLOAD bandwidth (Mbit/s). The filter used to constrain only
+# inet_down, which is backwards for this workload: the expensive network step is
+# pushing the repo and a LoRA adapter TO the instance. Sorting purely on price
+# then picked a host with a ~6 KB/s uplink — 1.8 MB of a 5.6 MB adapter in five
+# minutes — and the rental expired before vLLM could start. Cheapest is not
+# usable if you cannot get your files there.
+MIN_UP="${MIN_UP:-100}"
 GPU_NAME="${GPU_NAME:-RTX_4090}"
 DRY_RUN=0
 while [[ $# -gt 0 ]]; do
@@ -155,7 +162,8 @@ STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "── searching for an interruptible $GPU_NAME under \$$MAX_PRICE/hr ──"
 OFFERS="$(vastai search offers \
   "reliability > 0.98 num_gpus=1 gpu_name=$GPU_NAME dph_total < $MAX_PRICE \
-   cuda_vers >= ${MIN_CUDA:-12.8} inet_down > 200 disk_space > 40" \
+   cuda_vers >= ${MIN_CUDA:-12.8} inet_down > 200 inet_up > ${MIN_UP:-100} \
+   disk_space > 40" \
   --order 'dph_total' --raw 2>/dev/null)"
 
 OFFER_ID="$(printf '%s' "$OFFERS" | helper pick-offer)"
@@ -307,7 +315,8 @@ $SSH 'mkdir -p /workspace/voice' || { echo "cannot create remote dir" >&2; exit 
 # message. Stick to flags that existed in 2.6.9.
 if ! rsync -az \
     -e "ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-    --exclude '.venv' --exclude 'models' --exclude 'target' --exclude '.git' \
+    --include 'models/' --include 'models/adapters/***' \
+    --exclude '.venv' --exclude 'models/*' --exclude 'target' --exclude '.git' \
     --exclude 'data/fleurs_hi/audio' \
     "$REPO_ROOT/" "root@$HOST:/workspace/voice/"; then
   echo "UPLOAD FAILED — aborting before wasting rental time" >&2
@@ -315,6 +324,15 @@ if ! rsync -az \
 fi
 $SSH 'test -f /workspace/voice/scripts/gpu/run_gpu_gates.sh' \
   || { echo "upload looked fine but the gate script is missing" >&2; exit 1; }
+# The adapter is the entire point of G6 — without it vLLM serves the base model
+# and the gate is "vLLM works", not "vLLM serves MY LoRA". `--exclude models`
+# silently dropped it on an earlier run, so verify it landed rather than
+# discovering the substitution in the results.
+if [[ -d "$REPO_ROOT/models/adapters/hindi-voice-lora-peft" ]]; then
+  $SSH 'test -f /workspace/voice/models/adapters/hindi-voice-lora-peft/adapter_model.safetensors' \
+    && echo "  adapter    : uploaded" \
+    || echo "  adapter    : MISSING — vLLM will serve the BASE model, not the LoRA"
+fi
 echo "  upload verified"
 
 $SSH 'bash /workspace/voice/scripts/gpu/run_gpu_gates.sh' 2>&1 | tee "$LOGDIR/gpu_gates.log"
