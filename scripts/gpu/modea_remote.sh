@@ -98,10 +98,27 @@ if ! command -v cargo >/dev/null 2>&1; then
     | sh -s -- -y --profile minimal >/dev/null 2>&1
   source "$HOME/.cargo/env"
 fi
-( cd rust/orchestrator && cargo build --release ) >logs/cargo.log 2>&1 || {
+# ort/load-dynamic: the crate's prebuilt STATIC onnxruntime archive wants a
+# newer libstdc++ (GCC-12-era `_M_replace_cold`) than this Ubuntu 22.04 image
+# has, and the link died on undefined symbols (attempt 7). Dynamic loading
+# sidesteps the static link entirely; at runtime the binary dlopens the
+# libonnxruntime.so that pip's onnxruntime-gpu already installed.
+( cd rust/orchestrator && cargo build --release --features ort/load-dynamic ) \
+  >logs/cargo.log 2>&1 || {
   echo "cargo build FAILED — last 20 lines:"; tail -20 logs/cargo.log; exit 1; }
 BIN=rust/orchestrator/target/release/hindi-voice-orchestrator
-echo "  built $BIN"
+ORT_DYLIB_PATH="$($PY - <<'EOF'
+import glob, os, onnxruntime
+d = os.path.join(os.path.dirname(onnxruntime.__file__), "capi")
+cands = sorted(glob.glob(os.path.join(d, "libonnxruntime.so*")))
+# Prefer the fully-versioned .so; the bare symlink may be absent in wheels.
+print(cands[-1] if cands else "")
+EOF
+)"
+[[ -n "$ORT_DYLIB_PATH" && -f "$ORT_DYLIB_PATH" ]] || {
+  echo "could not locate libonnxruntime.so from the pip install"; exit 1; }
+export ORT_DYLIB_PATH
+echo "  built $BIN  (ORT_DYLIB_PATH=$ORT_DYLIB_PATH)"
 
 wait
 step_end downloads_and_build

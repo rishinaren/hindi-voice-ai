@@ -58,3 +58,45 @@ error: could not compile `icu_normalizer_data` (build script) due to 1 previous 
 error: could not compile `openssl` (build script) due to 1 previous error
 error: could not compile `native-tls` (build script) due to 1 previous error
 error: could not compile `httparse` (build script) due to 1 previous error
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD EPYC 7452 32-Core Processor
+128
+               total        used        free      shared  buff/cache   available
+Mem:             251          10          93           0         147         239
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~6 MB/s (25 MB in 4s)
+  [download_probe: 4s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: misaki 0.9.4 does not provide the extra 'hi'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 935s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+cargo build FAILED — last 20 lines:
+          >>> referenced by thread_utils.cc
+          >>>               thread_utils.cc.o:(onnxruntime::concurrency::CreateThreadPool(onnxruntime::Env*, OrtThreadPoolParams, onnxruntime::concurrency::ThreadPoolType)) in archive /workspace/voice/rust/orchestrator/target/release/deps/rustctW81Fg/libort_sys-8111a8af1de14b85.rlib
+          >>> referenced 8 more times
+          
+          rust-lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_replace_cold(char*, unsigned long, char const*, unsigned long, unsigned long)
+          >>> referenced by defs.cc
+          >>>               defs.cc.o:(std::_Function_handler<void (onnx::OpSchema&), onnx::ElementwiseMultiOpDocGenerator(char const*)::$_0>::_M_invoke(std::_Any_data const&, onnx::OpSchema&)) in archive /workspace/voice/rust/orchestrator/target/release/deps/rustctW81Fg/libort_sys-8111a8af1de14b85.rlib
+          >>> referenced by checker.cc
+          >>>               checker.cc.o:(onnx::checker::check_function_call_cycles(onnx::ModelProto const&)) in archive /workspace/voice/rust/orchestrator/target/release/deps/rustctW81Fg/libort_sys-8111a8af1de14b85.rlib
+          >>> referenced by old.cc
+          >>>               old.cc.o:(std::_Function_handler<void (onnx::OpSchema&), onnx::ElementwiseMultiOpDocGenerator_opset8(char const*)::$_0>::_M_invoke(std::_Any_data const&, onnx::OpSchema&)) in archive /workspace/voice/rust/orchestrator/target/release/deps/rustctW81Fg/libort_sys-8111a8af1de14b85.rlib
+          >>> referenced 15 more times
+          
+          rust-lld: error: undefined symbol: std::__cxx11::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t>>::_M_replace_cold(wchar_t*, unsigned long, wchar_t const*, unsigned long, unsigned long)
+          >>> referenced by logging.cc
+          >>>               logging.cc.o:(std::__cxx11::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t>>::_M_replace(unsigned long, unsigned long, wchar_t const*, unsigned long)) in archive /workspace/voice/rust/orchestrator/target/release/deps/rustctW81Fg/libort_sys-8111a8af1de14b85.rlib
+          collect2: error: ld returned 1 exit status
+          
+
+error: could not compile `hindi-voice-orchestrator` (bin "hindi-voice-orchestrator") due to 1 previous error
