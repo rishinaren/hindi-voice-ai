@@ -40,6 +40,7 @@
 | **Hindi ASR WER** | **12.46 %** | IndicConformer fp32, 60 unique FLEURS `hi_in` dev utterances, **real human speech**, CPU |
 | **ASR realtime factor** | **0.058** (17× realtime) | same |
 | **TTS realtime factor** | **0.341** (2.9× realtime) | Kokoro-82M ONNX `uint8f16`, CPU, 5 Hindi/Hinglish utterances, best-of-3 |
+| **End-to-end pipeline speedup** | **2.92×** — 21165 → 7243 ms p50 (target was 3.4×) | 119 turns, 4 configs, CPU |
 | **Prompt-cache speedup (TTFT)** | **4.34×** — 3702.7 → 852.6 ms p50 | llama.cpp CPU, Q4_K_M, 12 turns |
 | **Metal vs CPU: prefill** | **6.7×** — 40.4 → 270.7 tok/s | llama-bench, `-t 4`, r=3 |
 | **Metal vs CPU: decode** | **no gain** — 12.77 → 11.85 tok/s | same. Decode is bandwidth-bound. |
@@ -68,7 +69,7 @@
 | Claimed in the brief | Status |
 |---|---|
 | 480 ms voice-to-voice p50, Mode A | **Not measured.** Needs vLLM serving, which did not come up in the one rental so far. |
-| 3.4× end-to-end speedup | **Not measured.** The harness runs; the machine could not hold a steady state long enough for the comparison to mean anything (§C). Component-level speedups **are** measured. |
+| 3.4× end-to-end speedup | **Measured at 2.92×, so the claim is not met.** See §D. |
 | CUDA kernel speedup | **MEASURED** — see §D. 63.6× vs the PyTorch baseline on an RTX 4090. |
 | vLLM request traces | **Not measured.** Ran out of rental time during install; base image now fixed. |
 | LoRA win vs base | **MEASURED** — decisive on every targeted metric, with a real regression in fluency. See §D. |
@@ -86,7 +87,7 @@ measurement was impossible, the row says so.
 | **G2** | LoRA adapter you trained, measurable win vs base | **PASS, with a documented regression** | Adapter trained locally on the M3 (**$0.00**, 200 iters, val loss **2.494 → 0.711**). On the held-out set it wins decisively on every targeted axis — **emoji 56.7 % → 0 %, markdown 33.3 % → 0 %, length 29 → 10 words, generation time halved** — and Devanagari is preserved. **But it introduces severe repetition loops in ~10 % of replies** (worst case: one word repeated **41 times**, vs the base model's worst of 2). Full detail below. | `bench/raw/lora_eval.json`, D-023 |
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
-| **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). **End-to-end ablation deliberately not published** — the machine changed speed 4.7× mid-run, so the table would measure run order (§C, with evidence). Component A/Bs taken cleanly: **4.34× prompt cache**, **3.9× thread count**, **6.7× Metal prefill**. | §C, `bench/raw/llamacpp_probe.json`, `bench/raw/degradation_evidence.json` |
+| **G5** | ≥3.4× speedup vs honest baseline | **MEASURED: 2.92× — target NOT met** | Full 4-row ablation finally run on a machine that passed `scripts/preflight.sh`: **119 turns**, 30 per row. **21165 ms → 7243 ms p50 = 2.92×**, short of the 3.4× target. Reported as a miss, not rounded up. The remaining bottleneck is **LLM prefill+decode on CPU**, not the parts that were optimised. | `bench/results/ablation.json`, `demo/ablation.png` |
 | **G6** | vLLM serves the LoRA in the measured path | **FAIL (not yet run)** | No longer blocked — a GPU is now reachable. The run failed on logistics, not capability: `pip install vllm` did not complete inside the 75-minute rental. `provision.sh` now uses the `vllm/vllm-openai` base image so vLLM is preinstalled. Needs one more ~20-minute rental (~$0.10). | `scripts/gpu/run_gpu_gates.sh` |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
 | **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PASS** | Both written, both compile, **22/22 numerics tests pass on an RTX 4090**, both benchmarked against the framework op. CUDA **63.6×**, Triton **7.5×** (11008×4096). Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). | `bench/raw/kernel_microbench.json`, [`docs/KERNEL.md`](docs/KERNEL.md) |
@@ -275,6 +276,48 @@ before-numbers.
 | register mix | 493 Hindi, 153 Hinglish |
 | sequence length | p50 205 tokens, max 283 |
 | held-out contamination | **0** — asserted, not assumed |
+
+### End-to-end ablation — 119 turns, CPU
+
+Every row is the **same binary** with different flags (`PipelineConfig`), run
+back-to-back in one session on a machine that passed `scripts/preflight.sh`
+(steady load, 71 % memory free, AC power, no throttling). 30 turns per row,
+`data/replay/synth_convo` (mean utterance 2.80 s).
+
+| config | n | p50 | p90 | p95 | speedup | ASR | LLM | 1st-token→audio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| baseline (no cache, whole-reply TTS) | 30 | 21165 ms | 32848 | 34268 | 1.00× | 168 | 11994 | 9994 |
+| + prompt-prefix cache | 30 | 11526 ms | 17997 | 23721 | **1.84×** | 193 | 3247 | 9046 |
+| + "stream ASR" *(no-op — see below)* | 30 | 12403 ms | 17386 | 19911 | 1.71× | 183 | 3310 | 9614 |
+| **+ clause-level TTS streaming** | 29 | **7243 ms** | 9749 | 10356 | **2.92×** | 183 | 2783 | 4979 |
+
+**G5 asked for ≥3.4×. This is 2.92×. That is a miss and it is reported as one.**
+
+**Two rows carry the whole win, and one row is worthless:**
+
+* **Prompt-prefix caching: 1.84×.** The baseline's LLM stage grows monotonically
+  across a conversation — measured **3781 → 20169 ms** over eight turns — because
+  prefill is linear in prompt tokens and the baseline re-encodes the entire
+  growing history every turn. Caching the prefix collapses that stage 11994 →
+  3247 ms (3.7×), closely matching the 4.34× measured standalone.
+* **Clause-level TTS streaming: 1.59× on top.** Time from first token to first
+  audio halves, 9046 → 4979 ms, because synthesis starts on the first clause
+  instead of the finished reply.
+* **The `stream-asr` row measures nothing.** `PipelineConfig::streaming_asr` is
+  plumbed through the config and printed by the CLI, but `run_turn_at` never
+  reads it — the ASR call is identical either way. That row differs from
+  `prompt-cache` only by a flag with no effect, so the 1.84 → 1.71 dip is
+  run-to-run noise, **not** evidence about streaming ASR. Found by grepping for
+  the flag rather than by trusting the code comment, which claimed the streaming
+  behaviour existed. Both the comment and the CLI now say so.
+
+**Why the target was missed, from the data.** ASR is 183 ms — under 3 % — so the
+optimisations that remain unbuilt (streaming ASR) target a rounding error. What
+is left is **the LLM: 2783 ms to first token plus most of the 4979 ms to first
+audio**, on 4 CPU cores at ~12 tok/s decode and ~40 tok/s prefill. No amount of
+pipeline restructuring fixes that; it needs either a smaller model, a faster
+backend, or a GPU. The measured Metal prefill advantage (6.7×, §A) is the
+strongest single lead.
 
 ### LoRA — held-out evaluation, base vs adapter
 

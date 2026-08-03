@@ -2,3 +2,115 @@
   both services healthy after 40s
 
 ── ablation row: baseline (baseline) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 30 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 21054.2 ms
+  p90            : 32848.2 ms
+  p95            : 37866.0 ms
+  p99            : 40773.4 ms
+  mean           : 22155.2 ms
+  min / max      : 8228.3 / 40773.4 ms
+
+  stage means (ms):
+    ASR          : 167.6
+    LLM to 1st tok: 11994.0
+    TTS 1st chunk: 9993.7
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 21374.2 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_baseline.jsonl
+
+── ablation row: promptcache (prompt-cache) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 30 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 11190.1 ms
+  p90            : 17996.9 ms
+  p95            : 26529.9 ms
+  p99            : 32232.5 ms
+  mean           : 12486.5 ms
+  min / max      : 4551.4 / 32232.5 ms
+
+  stage means (ms):
+    ASR          : 193.0
+    LLM to 1st tok: 3247.5
+    TTS 1st chunk: 9046.1
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 11510.1 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_promptcache.jsonl
+
+── ablation row: streamasr (stream-asr) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 30 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 11962.7 ms
+  p90            : 17385.9 ms
+  p95            : 23748.0 ms
+  p99            : 27649.4 ms
+  mean           : 13107.3 ms
+  min / max      : 6537.6 / 27649.4 ms
+
+  stage means (ms):
+    ASR          : 183.3
+    LLM to 1st tok: 3309.7
+    TTS 1st chunk: 9614.4
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 12282.7 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_streamasr.jsonl
+
+── ablation row: clausetts (clause-tts) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 29 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 7243.1 ms
+  p90            : 10355.9 ms
+  p95            : 15975.0 ms
+  p99            : 22600.1 ms
+  mean           : 7946.0 ms
+  min / max      : 4451.7 / 22600.1 ms
+
+  stage means (ms):
+    ASR          : 183.2
+    LLM to 1st tok: 2783.4
+    TTS 1st chunk: 4979.4
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 7563.1 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_clausetts.jsonl
+
+── demo artifact: optimised conversation ───────────────────
+
+  end_of_speech_inclusive p50: 6563.0 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_demo.jsonl
+
+
+========================================================================================================
+ABLATION — voice_to_voice_ms, Apple M3 (8 cores, 16 GiB), CPU only, Qwen3.5-2B Q4_K_M
+========================================================================================================
+configuration                                           n    p50 ms    Δ prev  cumulative    p95 ms
+--------------------------------------------------------------------------------------------------------
+Baseline (whole-utterance ASR, no clause TTS, no cache)   30   21054.2         —       1.00×   37866.0
++ prompt-prefix KV cache                               30   11190.1      +47%       1.88×   26529.9
++ streaming ASR partials                               30   11962.7       -7%       1.76×   23748.0
++ clause-level TTS streaming                           29    7243.1      +39%       2.91×   15975.0
+--------------------------------------------------------------------------------------------------------
+
+  SPEEDUP (baseline p50 / optimised p50): 21054.2 / 7243.1 = **2.91×**
+
+  Stage breakdown of the optimised configuration (means, ms):
+    ASR            183.2
+    LLM→1st token  2783.4
+    TTS 1st chunk  4979.4
+    playout        0.0
+
+  voice_to_voice_ms p50           : 7243.1 ms
+  end_of_speech_inclusive_ms p50  : 7563.1 ms  (+320 ms VAD hangover the user sat through)
+  excluded: 0 incomplete, 0 barge-in
+
+  wrote bench/results/ablation.json
+  wrote demo/latency_histogram.png
+  wrote demo/ablation.png

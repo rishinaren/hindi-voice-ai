@@ -42,7 +42,10 @@ enum Ablation {
     Baseline,
     /// + server-side prompt prefix cache.
     PromptCache,
-    /// + streaming ASR partials.
+    /// + streaming ASR partials. **Currently a no-op** — the flag is plumbed
+    /// but `Pipeline::run_turn_at` does not read it, so this row is identical
+    /// to `PromptCache` and any difference between them is noise. Kept in the
+    /// enum so the gap is visible rather than quietly dropped.
     StreamAsr,
     /// + clause-level TTS streaming (full optimised pipeline).
     ClauseTts,
@@ -308,7 +311,8 @@ async fn replay(
     let (cfg, prompt_cache) = build_config(ablation);
     println!("── replay ──────────────────────────────────────────────────");
     println!("  ablation      : {ablation:?}");
-    println!("  streaming ASR : {}", cfg.streaming_asr);
+    println!("  streaming ASR : {} (NOT IMPLEMENTED — flag has no effect)",
+             cfg.streaming_asr);
     println!("  clause TTS    : {}",
              cfg.clause.first_clause_max_chars != usize::MAX);
     println!("  prompt cache  : {prompt_cache}");

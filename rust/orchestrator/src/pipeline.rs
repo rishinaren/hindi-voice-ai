@@ -169,9 +169,24 @@ impl Pipeline {
         self.turn_index += 1;
 
         // ---- ASR ---------------------------------------------------------
-        // With streaming ASR the bulk of the audio was already encoded during
-        // speech, so only the tail remains at the endpoint. Without it, the
-        // whole utterance is encoded here — the §7 baseline behaviour.
+        //
+        // NOT YET STREAMING. `cfg.streaming_asr` is plumbed through the config
+        // and printed by the CLI, but it is **not read here** — this call
+        // encodes the whole utterance either way.
+        //
+        // Recorded bluntly because an earlier version of this comment described
+        // the streaming behaviour as though it existed, and the ablation
+        // harness has a `stream-asr` row that therefore measures *nothing*:
+        // that row differs from `prompt-cache` only by a flag with no effect,
+        // so any gap between them is run-to-run noise. RESULTS.md says so
+        // rather than presenting it as "streaming ASR did not help".
+        //
+        // The honest reason it is not implemented: measurement says the win is
+        // small. ASR averages 168–213 ms of a ~7–21 s turn (1–3 %), because
+        // IndicConformer runs at RTF 0.058. Streaming would hide most of that
+        // one-off cost, not remove a bottleneck. The CTC head makes it cheap to
+        // build when it is worth building — partial transcripts are just a
+        // re-decode of frames already computed.
         let transcript = self.asr.transcribe(audio)?;
         timer.mark_asr_final(&transcript);
 
