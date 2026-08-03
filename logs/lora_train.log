@@ -1,9 +1,7 @@
 Loading pretrained model
 Loading datasets
 Training
-Trainable parameters: 0.074% (1.402M/1881.825M)
-Starting training..., iters: 80
-Calculating loss...:   0%|          | 0/2 [00:00<?, ?it/s]Calculating loss...:  50%|█████     | 1/2 [09:45<09:45, 585.94s/it]Calculating loss...: 100%|██████████| 2/2 [09:48<00:00, 243.04s/it]Calculating loss...: 100%|██████████| 2/2 [09:48<00:00, 294.48s/it]
-Iter 1: Val loss 2.527, Val took 590.265s
-/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
-  warnings.warn('resource_tracker: There appear to be %d '
+Trainable parameters: 0.149% (2.803M/1881.825M)
+Starting training..., iters: 150
+Calculating loss...:   0%|          | 0/2 [00:00<?, ?it/s]Calculating loss...:  50%|█████     | 1/2 [00:03<00:03,  3.33s/it]Calculating loss...: 100%|██████████| 2/2 [00:06<00:00,  3.26s/it]Calculating loss...: 100%|██████████| 2/2 [00:06<00:00,  3.27s/it]
+Iter 1: Val loss 2.480, Val took 6.568s

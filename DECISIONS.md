@@ -408,3 +408,88 @@ number. The temptation is to quote the fastest of three runs; that is exactly
 the thing that falls apart in an interview.
 **Would change if:** the machine were quiet. The harness is unchanged and
 `scripts/run_bench.sh` reproduces every row in one session.
+
+---
+
+## D-020 — Renting a GPU found bugs that were unreachable locally
+**Phase:** P6 (executed once a credential appeared)
+**What happened:** One 62-minute RTX 4090 rental at **$0.17** moved G8 from
+PARTIAL to PASS. It immediately surfaced two defects that **no amount of
+host-side testing could have caught**, because both are compile-time and neither
+compiler exists on macOS:
+
+1. **CUDA.** `torch/extension.h` does not pull in the CUDA stream API, so
+   `at::cuda::getCurrentCUDAStream()` was undefined. Needed explicit
+   `<c10/cuda/CUDAStream.h>` and `<ATen/cuda/CUDAContext.h>`.
+2. **Triton.** The JIT cannot close over plain Python globals —
+   `NameError: Cannot access global variable PACK_FACTOR from within @jit'ed
+   function`. It had to become a `tl.constexpr` kernel parameter. This is valid
+   Python that imports and type-checks fine; it fails only when Triton lowers
+   the kernel.
+
+**What this says about the Tier-1 strategy (D-earlier, `docs/KERNEL.md`).** The
+NumPy model of the kernel's index arithmetic was genuinely valuable — every one
+of those 13 tests passed unchanged on the GPU, so the *semantics* were right
+first time. But it verified the algorithm, not the *binding*. Those are separate
+risks and only one of them can be tested without hardware. Worth saying plainly:
+"13 tests pass without a GPU" was true and useful, and was never evidence the
+code would compile.
+
+---
+
+## D-021 — The traffic-ceiling guard fired, and the guard was wrong
+**Phase:** P6
+**What happened:** `kernels/bench.py` flagged the CUDA kernel's measured 46×
+speedup as impossible against an 8.39× "traffic ceiling", printing *"the
+benchmark is wrong, not the kernel."*
+
+**It was neither.** The **model** was wrong. `memory_traffic_bytes()` costed an
+*idealised* unfused path — dequantize once to fp16, then GEMV, 76.2 MB for a
+4096×4096 layer. But the actual baseline, `dequant_gemv_unfused()`, is a chain
+of PyTorch elementwise ops, each materialising a full `[N, K]` fp32 intermediate:
+shift → mask → cast → gather zeros → gather scales → subtract → multiply →
+matmul. That is **880.8 MB**, about 12× more.
+
+**The evidence was already in the output.** The unfused row achieved
+**826–977 GB/s**, i.e. **82–97 % of the RTX 4090's ~1008 GB/s peak.** It was
+bandwidth-bound the whole time; it was just moving far more bytes than modelled.
+A second bug hid this: the benchmark computed every row's GB/s from
+`fused_bytes`, so the unfused row read ~9 GB/s against a 1000 GB/s part — a
+number that should itself have looked impossible.
+
+**Fixed:** three traffic models (`fused`, `ideal_unfused`, `torch_unfused`),
+per-implementation byte accounting, and a corrected ceiling of **97.0×** which
+the measured 46–64× sits comfortably under.
+
+**The lesson worth keeping:** a sanity check firing is *not* proof that the thing
+being checked is broken. It means the check and the measurement disagree, and
+either can be at fault. Here the guard did exactly its job — it caught a bad
+model before that model reached `RESULTS.md`.
+
+---
+
+## D-022 — Four rentals to not achieve G6, and what each cost
+**Phase:** P6
+**Outcome:** vLLM never served. **$0.09** across three short attempts
+(**$0.36 cumulative**, against a $7.00 cap). Every attempt found a real,
+distinct bug; all are fixed:
+
+| # | Blocker | Fix |
+|---|---|---|
+| 1 | `rsync` had nowhere to write — the PyTorch image ships `/workspace`, the vLLM image does not, and rsync will not create a multi-level destination. The error was then **swallowed by `\| tail -2`** and resurfaced two stages later as a confusing ssh failure. | `mkdir -p` first; no output suppression; verify the gate script landed *before* spending rental time |
+| 2 | macOS ships openrsync ("rsync 2.6.9 compatible", 2006) which predates `--info` and replies with a usage dump | use only flags that existed in 2.6.9 |
+| 3 | A single `Permission denied` was treated as fatal — but vast.ai's own banner says to retry, because account keys lag instance boot. It killed a run whose key was registered and had already worked twice. | retry 8 times before concluding the key is absent |
+| 4 | `--disable-log-requests` was removed in vLLM 0.26 | drop the flag |
+
+**The final blocker is host-side and not fixable in the container.** A host
+advertising *"CUDA 13.2"* turned out to have driver **12020 (12.2)**, while
+`vllm/vllm-openai` ships CUDA 13.0. The container's forward-compatibility
+libraries then fail with `CUDA error 804: forward compatibility was attempted on
+non supported HW`. The offer filter asked for `cuda_vers >= 12.1`, which is far
+too permissive; it now requires `>= 12.8`.
+
+**The process lesson, which is the transferable one:** attempt 4 only became
+diagnosable because the wait loop was changed to print *the server's own last log
+line* every 30 s instead of dots. The previous silent dot-loop expired after six
+minutes having told me nothing at all. **When a wait loop times out, the thing
+you most need is what it was waiting on.**
