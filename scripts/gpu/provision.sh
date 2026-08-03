@@ -12,12 +12,16 @@
 #     Appended to BUDGET.md before the instance is created, and the actual cost
 #     is appended after it is destroyed.
 #
-# Belt and braces beyond that: Vast.ai bills per second and auto-stops instances
-# when the account balance hits zero, so a $5 deposit is itself a hard ceiling
-# even if this script is killed with SIGKILL and the trap never fires.
+# A deposit is NOT a spending ceiling, contrary to the obvious assumption.
+# Vast.ai's own billing page states: at $0 balance "your instances stop but
+# aren't destroyed—and storage charges keep accruing", and the balance can go
+# negative. On top of that, Auto Top-Up is enabled by default and will recharge
+# the card. So the only real protection is destroying the instance, which is
+# what the trap and the watchdog below exist to guarantee. Disabling Auto
+# Top-Up at https://cloud.vast.ai/billing/ is strongly recommended alongside.
 #
-# Usage:
-#   export VAST_API_KEY=...
+# Usage — preferred (the key never enters this repo or an env var):
+#   vastai set api-key <your-key>     # once, in your own shell
 #   scripts/gpu/provision.sh [--max-minutes 90] [--max-price 0.40] [--dry-run]
 
 set -uo pipefail
@@ -38,31 +42,82 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "${VAST_API_KEY:-}" ]]; then
-  cat >&2 <<'EOF'
-VAST_API_KEY is not set.
+command -v vastai >/dev/null 2>&1 || {
+  if [[ ! -x "$REPO_ROOT/.venv/bin/vastai" ]]; then
+    echo "installing the vastai CLI into the repo venv ..."
+    "$REPO_ROOT/.venv/bin/pip" install -q vastai
+  fi
+  export PATH="$REPO_ROOT/.venv/bin:$PATH"
+}
 
-  1. https://cloud.vast.ai/billing/      -> add credit (minimum $5)
-  2. https://cloud.vast.ai/manage-keys/  -> +New -> copy the key (shown once)
-  3. export VAST_API_KEY='...'
+# Credential resolution, in order of preference:
+#
+#   1. A key already stored in the vastai CLI's own config. This is the
+#      preferred path: the operator runs `vastai set api-key <key>` once in
+#      their own shell and the secret never enters this script, this repo, an
+#      environment variable, or any log. §3 forbids printing or committing a
+#      credential, and the surest way to honour that is never to hold one.
+#   2. VAST_API_KEY from the environment, for CI.
+#
+# Either way the value is never echoed.
+#
+# IMPORTANT: `vastai` exits 0 even when unauthenticated — `vastai show user`
+# prints "Failed with error 403: This action requires login." and still returns
+# status 0. So an exit-code probe is a FALSE POSITIVE and this script would sail
+# past it and try to create an instance. The payload has to be inspected.
+# (`search offers` is public and works unauthenticated, so a successful search
+# proves nothing about auth either.)
+auth_ok() {
+  local out
+  out="$(vastai show user --raw 2>&1)" || return 1
+  case "$out" in
+    *"requires login"*|*"403"*|*"401"*|*"Failed with error"*) return 1 ;;
+  esac
+  printf '%s' "$out" | "$REPO_ROOT/.venv/bin/python" -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+sys.exit(0 if isinstance(d, dict) and "id" in d else 1)' 2>/dev/null
+}
+
+report_balance() {
+  vastai show user --raw 2>/dev/null | "$REPO_ROOT/.venv/bin/python" -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    print(f"  balance    : ${d.get(\"credit\", 0):.2f}")
+except Exception:
+    pass' 2>/dev/null
+}
+
+if auth_ok; then
+  echo "  auth       : key already stored in the vastai CLI"
+elif [[ -n "${VAST_API_KEY:-}" ]]; then
+  vastai set api-key "$VAST_API_KEY" >/dev/null 2>&1
+  auth_ok || { echo "VAST_API_KEY was set but rejected by the API." >&2; exit 1; }
+  echo "  auth       : VAST_API_KEY from the environment"
+else
+  cat >&2 <<'EOF'
+No Vast.ai credential found.
+
+Run this ONCE in your own terminal (the key stays on your machine):
+
+    vastai set api-key <your-key>
+
+Get a key at https://cloud.vast.ai/manage-keys/ -> +New (shown once).
+Add credit at https://cloud.vast.ai/billing/ (minimum $5).
 
 See BLOCKED.md BLOCK-1.
 EOF
   exit 1
 fi
-
-command -v vastai >/dev/null 2>&1 || {
-  echo "installing the vastai CLI into the repo venv ..."
-  "$REPO_ROOT/.venv/bin/pip" install -q vastai
-  export PATH="$REPO_ROOT/.venv/bin:$PATH"
-}
+report_balance
 
 LEDGER="$REPO_ROOT/BUDGET.md"
 LOGDIR="$REPO_ROOT/logs/gpu"; mkdir -p "$LOGDIR"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-
-# The API key is written to the CLI's own config, never echoed and never logged.
-vastai set api-key "$VAST_API_KEY" >/dev/null 2>&1
 
 echo "── searching for an interruptible $GPU_NAME under \$$MAX_PRICE/hr ──"
 OFFERS="$(vastai search offers \
@@ -70,17 +125,21 @@ OFFERS="$(vastai search offers \
    cuda_vers >= 12.1 inet_down > 200 disk_space > 40" \
   --order 'dph_total' --raw 2>/dev/null)"
 
-OFFER_ID="$("$REPO_ROOT/.venv/bin/python" - <<'PY' <<<"$OFFERS"
+# NB: `python - <<'PY' <<<"$DATA"` does NOT work — the here-string overrides the
+# heredoc, so Python reads the JSON *as its own source*. The symptom is a
+# baffling `NameError: name 'null' is not defined`, because JSON `null` is not
+# Python. Pass the script with -c and the data on stdin instead.
+OFFER_ID="$(printf '%s' "$OFFERS" | "$REPO_ROOT/.venv/bin/python" -c '
 import json, sys
 try:
     offers = json.load(sys.stdin)
-except Exception:
+except Exception as e:
+    print(f"PARSE_ERROR {type(e).__name__}", file=sys.stderr)
     sys.exit(0)
 if offers:
     o = offers[0]
-    print(f"{o['id']} {o['dph_total']:.4f} {o.get('gpu_name','?')} {o.get('cuda_max_good','?')}")
-PY
-)"
+    print(f"{o[\"id\"]} {o[\"dph_total\"]:.4f} {o.get(\"gpu_name\",\"?\")} {o.get(\"cuda_max_good\",\"?\")}")
+')"
 
 if [[ -z "$OFFER_ID" ]]; then
   echo "no offers matched. Try --max-price 0.60 or --gpu RTX_3090" >&2
