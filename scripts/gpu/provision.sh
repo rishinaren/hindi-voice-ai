@@ -241,12 +241,18 @@ for i in $(seq 1 60); do
   if [[ "$SSH_URL" == ssh://* ]]; then
     HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
     PORT="$(echo "$SSH_URL" | sed -E 's|.*:([0-9]+)$|\1|')"
+    # Check the EXIT CODE, not the output. vast.ai's sshd prints a welcome
+    # banner ("Welcome to vast.ai ... Have fun!") to stderr on every successful
+    # login, so a `[[ -z "$PROBE" ]]` test never fires and the loop spins until
+    # it times out on a host that has been reachable the whole time.
+    if ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
+           -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+           "root@$HOST" true >/dev/null 2>&1; then
+      SSH_READY=1; echo "  ready after $((i*10))s: $HOST:$PORT"; break
+    fi
     PROBE="$(ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
                  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
                  "root@$HOST" true 2>&1)"
-    if [[ -z "$PROBE" ]]; then
-      SSH_READY=1; echo "  ready after $((i*10))s: $HOST:$PORT"; break
-    fi
     case "$PROBE" in
       *"Permission denied"*|*"publickey"*)
         echo >&2
