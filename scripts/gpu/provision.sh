@@ -155,14 +155,14 @@ destroy() {
   if [[ -n "$INSTANCE_ID" ]]; then
     echo
     echo "── destroying instance $INSTANCE_ID ──────────────────────────"
-    vastai destroy instance "$INSTANCE_ID" 2>&1 | tail -2
+    vastai destroy instance -y "$INSTANCE_ID" 2>&1 | tail -2
     for i in 1 2 3; do
       sleep 4
       if ! vastai show instances --raw 2>/dev/null | grep -q "\"id\": $INSTANCE_ID,"; then
         echo "  confirmed destroyed."; break
       fi
       echo "  still listed, retrying destroy ($i/3) ..."
-      vastai destroy instance "$INSTANCE_ID" >/dev/null 2>&1
+      vastai destroy instance -y "$INSTANCE_ID" >/dev/null 2>&1
     done
     local ended; ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local mins=$(( ( $(date +%s) - START_EPOCH ) / 60 ))
@@ -191,7 +191,7 @@ echo "  instance   : $INSTANCE_ID"
 # ---- watchdog: hard-kill after the wall-clock budget ----------------------
 ( sleep $((MAX_MINUTES * 60))
   echo; echo "!! WATCHDOG FIRED after ${MAX_MINUTES} min — destroying $INSTANCE_ID"
-  vastai destroy instance "$INSTANCE_ID" >/dev/null 2>&1
+  vastai destroy instance -y "$INSTANCE_ID" >/dev/null 2>&1
   kill -TERM $$ 2>/dev/null ) &
 WATCHDOG=$!
 trap 'kill $WATCHDOG 2>/dev/null; destroy' EXIT INT TERM
@@ -199,15 +199,38 @@ trap 'kill $WATCHDOG 2>/dev/null; destroy' EXIT INT TERM
 echo "  watchdog   : armed (pid $WATCHDOG, ${MAX_MINUTES} min)"
 echo
 echo "── waiting for SSH ─────────────────────────────────────────"
+# `ssh-url` returns a URL as soon as the contract exists, which is well before
+# sshd is listening — the old loop trusted the URL and got "Connection refused".
+# Poll the actual connection instead, and distinguish the two failure modes:
+# refused/timeout means still booting; "Permission denied" means no SSH key is
+# registered on the account, which no amount of waiting will fix.
+SSH_READY=0
 for i in $(seq 1 60); do
   SSH_URL="$(vastai ssh-url "$INSTANCE_ID" 2>/dev/null)"
-  [[ "$SSH_URL" == ssh://* ]] && { echo "  $SSH_URL"; break; }
+  if [[ "$SSH_URL" == ssh://* ]]; then
+    HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
+    PORT="$(echo "$SSH_URL" | sed -E 's|.*:([0-9]+)$|\1|')"
+    PROBE="$(ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
+                 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+                 "root@$HOST" true 2>&1)"
+    if [[ -z "$PROBE" ]]; then
+      SSH_READY=1; echo "  ready after $((i*10))s: $HOST:$PORT"; break
+    fi
+    case "$PROBE" in
+      *"Permission denied"*|*"publickey"*)
+        echo >&2
+        echo "SSH refused the key. Register a public key on the account:" >&2
+        echo >&2
+        echo "    vastai create ssh-key \"\$(cat ~/.ssh/id_ed25519.pub)\"" >&2
+        echo >&2
+        echo "or paste it at https://cloud.vast.ai/manage-keys/ (SSH Keys)." >&2
+        exit 1 ;;
+    esac
+  fi
   sleep 10
 done
-[[ "$SSH_URL" == ssh://* ]] || { echo "instance never became reachable" >&2; exit 1; }
+[[ "$SSH_READY" == "1" ]] || { echo "instance never accepted SSH" >&2; exit 1; }
 
-HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
-PORT="$(echo "$SSH_URL" | sed -E 's|.*:([0-9]+)$|\1|')"
 SSH="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$HOST"
 
 echo

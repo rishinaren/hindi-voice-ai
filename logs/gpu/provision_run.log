@@ -1,0 +1,36 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $5.00
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 40197463
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2594/hr
+  watchdog   : 75 min
+  PROJECTED  : $0.32  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46660828
+  watchdog   : armed (pid 88223, 75 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ssh://root@ssh9.vast.ai:20828
+
+── running the GPU gates ───────────────────────────────────
+ssh: connect to host ssh9.vast.ai port 20828: Connection refused
+  uploading repo ...
+ssh: connect to host ssh9.vast.ai port 20828: Connection refused
+rsync(88236): error: unexpected end of file
+ssh: connect to host ssh9.vast.ai port 20828: Connection refused
+  fetching results ...
+ssh: connect to host ssh9.vast.ai port 20828: Connection refused
+rsync(88241): error: unexpected end of file
+
+── done. the EXIT trap will now destroy the instance. ──────
+
+── destroying instance 46660828 ──────────────────────────
+Are you sure you want to destroy instance 46660828? This is irreversible and will delete all data. [y/N] 
+Aborted.
+  still listed, retrying destroy (1/3) ...
+  still listed, retrying destroy (2/3) ...
+  still listed, retrying destroy (3/3) ...
+  ledger: actual $0.00 for 0 min appended to BUDGET.md

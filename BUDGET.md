@@ -8,7 +8,7 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Running total: **$0.00 / $7.00**
+## Running total: **~$0.01 / $7.00**
 
 *(Convenience summary — the ledger table at the bottom is the source of truth.)*
 
@@ -54,3 +54,5 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | 2 | 2026-08-02T21:47Z | — | — | — | No cloud credential in env (see `BLOCKED.md`). GPU phases deferred. | $0.00 | **$0.00** |
 | 3 | 2026-08-02T21:50Z | — | local M3 | $0.00 | LoRA training moved to local MLX on a 4-bit base rather than a rented 4090. Removes the largest projected line item. | $0.00 | **$0.00** |
 | 4 | 2026-08-03T01:54Z | vast.ai | — | — | Credential added by operator; $5.00 credit on account. **Dry-run only** — cheapest qualifying RTX 4090 was $0.2947/hr, CUDA 12.8. No instance created. | $0.00 | **$0.00** |
+| — | 2026-08-03T01:56:23Z | vast.ai | RTX_4090 (offer 40197463) | $0.2594 | **PROJECTED** for a 75-min job, watchdog-capped | $0.32 | (pending) |
+| 5 | 2026-08-03T01:56:41Z | vast.ai | RTX_4090 (instance 46660828) | $0.2594 | **Aborted run.** SSH failed (no SSH key registered on the account). The script's automatic destroy ALSO failed — `vastai destroy instance` prompts `[y/N]` and aborted on EOF — so the instance was destroyed manually ~2 min later. Both bugs fixed: `-y` flag, and a real SSH-readiness probe. | ~$0.01 | **~$0.01** |

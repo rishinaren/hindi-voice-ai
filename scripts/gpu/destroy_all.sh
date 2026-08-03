@@ -60,7 +60,7 @@ fi
 
 printf '%s\n' "$IDS" | while read -r id _ _; do
   echo "destroying $id ..."
-  vastai destroy instance "$id" 2>&1 | tail -1
+  vastai destroy instance -y "$id" 2>&1 | tail -1
 done
 
 sleep 5
