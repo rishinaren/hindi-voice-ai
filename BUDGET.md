@@ -64,3 +64,5 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | 8 | 2026-08-03T16:15–16:40Z | vast.ai | RTX 4090 (46714290) | $0.2819/hr | **G6 attempt 5 — still not achieved.** CUDA filter worked (driver 580.126.20, no error 804). Two new blockers: `rsync --exclude models` silently dropped the LoRA adapter, so vLLM would have served the base model; and the cheapest qualifying host had a **~6 KB/s uplink** (1.8 MB of a 5.6 MB adapter in 5 min), so the rental expired during upload. Filter now requires `inet_up > 100`; adapter is explicitly included and verified. | $0.12 | **$0.48** |
 | — | 2026-08-03T16:36:19Z | vast.ai | RTX_4090 (offer 41890594) | $0.2860 | **PROJECTED** for a 40-min job, watchdog-capped | $0.19 | (pending) |
 | — | 2026-08-03T16:38:59Z | vast.ai | RTX_4090 (instance 46716736) | $0.2860 | destroyed after 2 min | $0.01 | (update running total) |
+| — | 2026-08-03T16:40:04Z | vast.ai | RTX_4090 (offer 46191974) | $0.2860 | **PROJECTED** for a 40-min job, watchdog-capped | $0.19 | (pending) |
+| — | 2026-08-03T16:44:00Z | vast.ai | RTX_4090 (instance 46717027) | $0.2860 | destroyed after 3 min | $0.01 | (update running total) |

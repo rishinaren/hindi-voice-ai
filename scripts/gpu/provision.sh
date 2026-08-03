@@ -323,10 +323,21 @@ KBPS=$(( 2048 / ELAPSED ))
 # rejected a host doing 157 KB/s — which would have moved the whole 7 MB in 45
 # seconds, i.e. entirely fine. The question is never "is this fast?", it is
 # "will this finish in time I am willing to pay for?".
-PAYLOAD_KB=$(du -sk "$REPO_ROOT" 2>/dev/null | cut -f1)
-# Exclusions (.venv, models, target, .git) are the bulk of the tree; rsync sends
-# far less. Estimate conservatively at a fifth, floored at 8 MB.
-PAYLOAD_KB=$(( PAYLOAD_KB / 5 )); (( PAYLOAD_KB < 8192 )) && PAYLOAD_KB=8192
+# Sum only the files rsync will actually send, applying the SAME exclusions.
+# A first version took `du -sk` of the whole repo and divided by five, which
+# reported 1660 MB against a real payload of ~32 MB and produced a 25000-second
+# estimate — a false abort on a perfectly usable host. Guessing at a payload is
+# how a guard starts rejecting good hosts; count the bytes instead.
+PAYLOAD_KB=$(find "$REPO_ROOT" -type f \
+  -not -path '*/.venv/*' -not -path '*/models/*' -not -path '*/target/*' \
+  -not -path '*/.git/*' -not -path '*/data/fleurs_hi/audio/*' \
+  -print0 2>/dev/null | xargs -0 du -k 2>/dev/null | awk '{s+=$1} END{print s+0}')
+# The adapter is excluded by the pattern above but re-included by the rsync
+# --include rules, so add it back.
+if [[ -d "$REPO_ROOT/models/adapters" ]]; then
+  PAYLOAD_KB=$(( PAYLOAD_KB + $(du -sk "$REPO_ROOT/models/adapters" 2>/dev/null | cut -f1) ))
+fi
+(( PAYLOAD_KB < 1024 )) && PAYLOAD_KB=1024
 EST=$(( PAYLOAD_KB / KBPS ))
 echo "  measured   : ~${KBPS} KB/s (2 MB in ${ELAPSED}s)"
 echo "  estimate   : ~${EST}s to push ~$(( PAYLOAD_KB / 1024 )) MB"

@@ -1,0 +1,32 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.48
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 46191974
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2860/hr
+  watchdog   : 40 min
+  PROJECTED  : $0.19  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46717027
+  watchdog   : armed (pid 16891, 40 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 170s: 137.175.76.24:41206
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+── measuring real upload throughput ────────────────────────
+  measured   : ~68 KB/s (2 MB in 30s)
+  estimate   : ~25002s to push ~1660 MB
+  ABORT: ~25002s of upload would eat the rental. Destroying; re-run to
+         draw a different host.
+
+── destroying instance 46717027 ──────────────────────────
+destroying instance 46717027.
+  confirmed destroyed.
+  ledger: actual $0.01 for 3 min appended to BUDGET.md
