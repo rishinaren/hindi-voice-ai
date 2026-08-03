@@ -28,6 +28,7 @@
 
 pub mod asr;
 pub mod audio;
+pub mod bargein;
 pub mod clause;
 pub mod live;
 pub mod llm;

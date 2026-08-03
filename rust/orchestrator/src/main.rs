@@ -59,6 +59,10 @@ enum Command {
     Check {
         #[arg(long, default_value = "http://127.0.0.1:8080/v1/chat/completions")]
         llm_url: String,
+        /// Served model name. llama.cpp ignores it; vLLM 404s unless it names a
+        /// served model or LoRA module (Mode A passes "hindi").
+        #[arg(long, default_value = "local")]
+        llm_model: String,
         #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
         tts_url: String,
     },
@@ -86,6 +90,9 @@ enum Command {
         asr_vocab: PathBuf,
         #[arg(long, default_value = "http://127.0.0.1:8080/v1/chat/completions")]
         llm_url: String,
+        /// Served model name ("hindi" for the vLLM LoRA module in Mode A).
+        #[arg(long, default_value = "local")]
+        llm_model: String,
         #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
         tts_url: String,
         #[arg(long, default_value = "4")]
@@ -94,6 +101,27 @@ enum Command {
         /// `end_of_speech_inclusive_ms`.
         #[arg(long, default_value = "320")]
         hangover_ms: u32,
+    },
+    /// G4 client-side: measure speech-onset → output-audio-ceases on the real
+    /// output device, through the real VAD/endpointer/flush path.
+    BargeinCessation {
+        #[arg(long, default_value = "30")]
+        trials: usize,
+        /// Reply audio the device plays while being interrupted.
+        #[arg(long, default_value = "demo/conversation_cpu_optimised.wav")]
+        assistant_wav: PathBuf,
+        /// Directory of recorded 16 kHz Hindi utterances used as interruptions.
+        #[arg(long, default_value = "data/replay/real_short")]
+        speech_dir: PathBuf,
+        #[arg(long, default_value = "bench/results/bargein/cessation.json")]
+        out: PathBuf,
+        #[arg(long, default_value = "models/onnx/silero/silero_vad.onnx")]
+        vad_model: PathBuf,
+        #[arg(long)]
+        output_device: Option<String>,
+        /// Playback runs this long before the interruption begins.
+        #[arg(long, default_value = "300")]
+        settle_ms: u64,
     },
     /// Run turns from recorded WAVs and write the metrics JSONL.
     Replay {
@@ -115,6 +143,9 @@ enum Command {
         asr_vocab: PathBuf,
         #[arg(long, default_value = "http://127.0.0.1:8080/v1/chat/completions")]
         llm_url: String,
+        /// Served model name ("hindi" for the vLLM LoRA module in Mode A).
+        #[arg(long, default_value = "local")]
+        llm_model: String,
         #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
         tts_url: String,
         #[arg(long, default_value = "4")]
@@ -194,21 +225,30 @@ async fn main() -> Result<()> {
 
     match Cli::parse().cmd {
         Command::Devices => devices(),
-        Command::Check { llm_url, tts_url } => check(llm_url, tts_url).await,
+        Command::Check { llm_url, llm_model, tts_url } => {
+            check(llm_url, llm_model, tts_url).await
+        }
         Command::Converse {
             turns, input_device, output_device, out, vad_model, asr_model,
-            asr_vocab, llm_url, tts_url, asr_threads, hangover_ms,
+            asr_vocab, llm_url, llm_model, tts_url, asr_threads, hangover_ms,
         } => {
             converse_cmd(turns, input_device, output_device, out, vad_model,
-                         asr_model, asr_vocab, llm_url, tts_url, asr_threads,
-                         hangover_ms).await
+                         asr_model, asr_vocab, llm_url, llm_model, tts_url,
+                         asr_threads, hangover_ms).await
+        }
+        Command::BargeinCessation {
+            trials, assistant_wav, speech_dir, out, vad_model, output_device,
+            settle_ms,
+        } => {
+            bargein_cessation(trials, assistant_wav, speech_dir, out, vad_model,
+                              output_device, settle_ms)
         }
         Command::Replay {
             audio_dir, out, wav_out, turns, ablation, asr_model, asr_vocab,
-            llm_url, tts_url, asr_threads, reset_every,
+            llm_url, llm_model, tts_url, asr_threads, reset_every,
         } => {
             replay(audio_dir, out, wav_out, turns, ablation, asr_model, asr_vocab,
-                   llm_url, tts_url, asr_threads, reset_every).await
+                   llm_url, llm_model, tts_url, asr_threads, reset_every).await
         }
     }
 }
@@ -217,7 +257,8 @@ async fn main() -> Result<()> {
 async fn converse_cmd(
     turns: usize, input_device: Option<String>, output_device: Option<String>,
     out: PathBuf, vad_model: PathBuf, asr_model: PathBuf, asr_vocab: PathBuf,
-    llm_url: String, tts_url: String, asr_threads: usize, hangover_ms: u32,
+    llm_url: String, llm_model: String, tts_url: String, asr_threads: usize,
+    hangover_ms: u32,
 ) -> Result<()> {
     use hindi_voice_orchestrator::{
         live::{converse, ensure_models, start_audio},
@@ -231,7 +272,8 @@ async fn converse_cmd(
     let t0 = Instant::now();
     let asr = IndicConformer::new(&asr_model, &asr_vocab, asr_threads)
         .context("loading ASR")?;
-    let llm = LlmClient::new(LlmConfig { url: llm_url, cache_prompt: true,
+    let llm = LlmClient::new(LlmConfig { url: llm_url, model: llm_model,
+                                         cache_prompt: true,
                                          ..Default::default() })?;
     let tts = TtsClient::new(TtsConfig { url: tts_url, ..Default::default() })?;
     println!("  models loaded  : {:.2}s", t0.elapsed().as_secs_f64());
@@ -280,7 +322,7 @@ fn devices() -> Result<()> {
     Ok(())
 }
 
-async fn check(llm_url: String, tts_url: String) -> Result<()> {
+async fn check(llm_url: String, llm_model: String, tts_url: String) -> Result<()> {
     let http = reqwest::Client::builder().timeout(Duration::from_secs(10)).build()?;
 
     let tts_health = tts_url.replace("/synth", "/health");
@@ -290,7 +332,7 @@ async fn check(llm_url: String, tts_url: String) -> Result<()> {
     }
 
     let body = serde_json::json!({
-        "model": "local",
+        "model": llm_model,
         "messages": [{"role": "user", "content": "नमस्ते"}],
         "max_tokens": 4, "stream": false,
         "chat_template_kwargs": {"enable_thinking": false},
@@ -302,11 +344,97 @@ async fn check(llm_url: String, tts_url: String) -> Result<()> {
     Ok(())
 }
 
+fn bargein_cessation(
+    trials: usize, assistant_wav: PathBuf, speech_dir: PathBuf, out: PathBuf,
+    vad_model: PathBuf, output_device: Option<String>, settle_ms: u64,
+) -> Result<()> {
+    use hindi_voice_orchestrator::{
+        audio::SpeakerOutput,
+        bargein::{run_cessation, CessationConfig},
+        TTS_SAMPLE_RATE,
+    };
+
+    println!("── barge-in cessation (G4 client side) ─────────────────────");
+    println!("  NOTE: this plays audio out loud on the selected output device.");
+
+    // Assistant audio at the sink rate; tile to ≥15 s so it is always still
+    // playing when the interruption lands.
+    let mut assistant = read_wav_mono(&assistant_wav, TTS_SAMPLE_RATE)?;
+    anyhow::ensure!(!assistant.is_empty(), "empty assistant wav");
+    while assistant.len() < TTS_SAMPLE_RATE as usize * 15 {
+        let again = assistant.clone();
+        assistant.extend_from_slice(&again);
+    }
+    assistant.truncate(TTS_SAMPLE_RATE as usize * 20);
+
+    let wavs = collect_wavs(&speech_dir, trials)?;
+    let mut utterances = Vec::with_capacity(wavs.len());
+    for w in &wavs {
+        let pcm = read_wav_mono(w, MODEL_SAMPLE_RATE)?;
+        let name = w.file_name().and_then(|n| n.to_str()).unwrap_or("?").to_string();
+        utterances.push((name, pcm));
+    }
+
+    let speaker = SpeakerOutput::open(output_device.as_deref(), TTS_SAMPLE_RATE)?;
+    println!("  speaker        : {}", speaker.device_name());
+    println!("  trials         : {trials}\n");
+
+    let cfg = CessationConfig {
+        trials,
+        settle: Duration::from_millis(settle_ms),
+        ..Default::default()
+    };
+    let (summary, results) = run_cessation(
+        &vad_model, &assistant, &utterances, speaker.sink(), &cfg)?;
+
+    for t in &results {
+        if t.ok {
+            println!("  [{:>3}] cease={:7.1}ms  (vad {:6.1} + flush {:5.2})  {}",
+                     t.trial, t.cessation_ms.unwrap(), t.vad_detect_ms.unwrap(),
+                     t.flush_propagate_ms.unwrap(), t.utterance);
+        } else {
+            println!("  [{:>3}] FAILED: {} ({})", t.trial, t.note, t.utterance);
+        }
+    }
+
+    println!("\n── cessation ───────────────────────────────────────────────");
+    println!("  success                      : {}/{} ({:.1} %)",
+             summary.successful, summary.trials, summary.success_rate_pct);
+    println!("  acoustic onset→silence (all) : p50 {:.1} ms   p95 {:.1} ms   max {:.1} ms",
+             summary.cessation_p50_ms.unwrap_or(f64::NAN),
+             summary.cessation_p95_ms.unwrap_or(f64::NAN),
+             summary.cessation_max_ms.unwrap_or(f64::NAN));
+    println!("  abrupt-onset subset (n={:>2})   : p50 {:.1} ms   p95 {:.1} ms   max {:.1} ms",
+             summary.abrupt_n,
+             summary.abrupt_cessation_p50_ms.unwrap_or(f64::NAN),
+             summary.abrupt_cessation_p95_ms.unwrap_or(f64::NAN),
+             summary.abrupt_cessation_max_ms.unwrap_or(f64::NAN));
+    println!("    of which VAD detection     : p50 {:.1} ms   p95 {:.1} ms",
+             summary.vad_detect_p50_ms.unwrap_or(f64::NAN),
+             summary.vad_detect_p95_ms.unwrap_or(f64::NAN));
+    println!("  detected onset→silence       : p50 {:.2} ms   p95 {:.2} ms   max {:.2} ms",
+             summary.flush_propagate_p50_ms.unwrap_or(f64::NAN),
+             summary.flush_propagate_p95_ms.unwrap_or(f64::NAN),
+             summary.flush_propagate_max_ms.unwrap_or(f64::NAN));
+    println!("  pacing jitter                : max {:.2} ms", summary.max_pacing_jitter_ms);
+
+    if let Some(dir) = out.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    std::fs::write(&out, serde_json::to_string_pretty(&serde_json::json!({
+        "summary": summary,
+        "trials": results,
+    }))?)?;
+    println!("\n  wrote {}", out.display());
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn replay(
     audio_dir: PathBuf, out: PathBuf, wav_out: Option<PathBuf>, turns: usize,
     ablation: Ablation, asr_model: PathBuf, asr_vocab: PathBuf,
-    llm_url: String, tts_url: String, asr_threads: usize, reset_every: usize,
+    llm_url: String, llm_model: String, tts_url: String, asr_threads: usize,
+    reset_every: usize,
 ) -> Result<()> {
     let (cfg, prompt_cache) = build_config(ablation);
     println!("── replay ──────────────────────────────────────────────────");
@@ -321,7 +449,8 @@ async fn replay(
     let t_load = Instant::now();
     let asr = IndicConformer::new(&asr_model, &asr_vocab, asr_threads)
         .context("loading ASR — did you run scripts/fetch_models.py?")?;
-    let llm = LlmClient::new(LlmConfig { url: llm_url, cache_prompt: prompt_cache,
+    let llm = LlmClient::new(LlmConfig { url: llm_url, model: llm_model,
+                                         cache_prompt: prompt_cache,
                                          ..Default::default() })?;
     let tts = TtsClient::new(TtsConfig { url: tts_url, ..Default::default() })?;
     println!("  models loaded : {:.2}s\n", t_load.elapsed().as_secs_f64());

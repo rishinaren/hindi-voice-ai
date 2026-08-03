@@ -267,17 +267,32 @@ fn ort_err(ctx: &'static str) -> impl FnOnce(ort::Error) -> anyhow::Error {
     move |e| anyhow::anyhow!("{ctx}: {e}")
 }
 
+/// Samples of trailing context Silero v5 requires *prepended* to each frame.
+/// The ONNX graph's real input is `[batch, 64 + 512]`: the official Python
+/// wrapper carries the last 64 samples of the previous frame and concatenates
+/// them in front of the current one.
+const VAD_CONTEXT_SAMPLES: usize = 64;
+
 /// Silero VAD v5 over ONNX Runtime.
 ///
-/// The graph is stateful: it takes and returns a `[2, batch, 128]` LSTM state
-/// that must be threaded through consecutive frames. Dropping the state between
-/// frames is an easy mistake — the model still runs and still returns plausible
-/// probabilities — but it degrades to a context-free energy detector, and the
-/// endpointing quality collapses in exactly the noisy conditions the recurrence
-/// exists to handle.
+/// The graph is stateful in **two** ways, and both bit this project:
+///
+/// * It takes and returns a `[2, batch, 128]` LSTM state that must be threaded
+///   through consecutive frames. Dropping it is an easy mistake — the model
+///   still runs and still returns plausible probabilities — but it degrades to
+///   a context-free energy detector.
+/// * Each frame must be fed as `[64 context samples | 512 new samples]`. This
+///   wrapper originally fed bare 512-sample frames; the model ran without
+///   error and returned probabilities of **~0.001 on clear human speech**, so
+///   the VAD was silently deaf. Nothing caught it for most of the project
+///   because the replay harness bypasses the VAD entirely and no live session
+///   had been run — it surfaced only when the barge-in cessation harness fed
+///   real recorded speech through the real model and 30/30 trials failed to
+///   fire. The regression test below now pins real-speech behaviour.
 pub struct SileroVad {
     session: ort::session::Session,
     state: Vec<f32>,
+    context: Vec<f32>,
     sample_rate: i64,
 }
 
@@ -302,14 +317,16 @@ impl SileroVad {
         Ok(Self {
             session,
             state: vec![0.0; VAD_STATE_LEN],
+            context: vec![0.0; VAD_CONTEXT_SAMPLES],
             sample_rate: MODEL_SAMPLE_RATE as i64,
         })
     }
 
-    /// Reset the recurrent state. Call between turns/sessions, not between
-    /// frames.
+    /// Reset the recurrent state and the inter-frame context. Call between
+    /// turns/sessions, not between frames.
     pub fn reset(&mut self) {
         self.state.iter_mut().for_each(|v| *v = 0.0);
+        self.context.iter_mut().for_each(|v| *v = 0.0);
     }
 
     /// Speech probability for exactly [`VAD_FRAME_SAMPLES`] samples at 16 kHz.
@@ -322,11 +339,18 @@ impl SileroVad {
             VAD_FRAME_SAMPLES, frame.len()
         );
 
-        let input = Tensor::from_array((vec![1_i64, frame.len() as i64], frame.to_vec()))
+        // [context | frame], exactly as the official wrapper feeds the graph.
+        let mut samples = Vec::with_capacity(VAD_CONTEXT_SAMPLES + frame.len());
+        samples.extend_from_slice(&self.context);
+        samples.extend_from_slice(frame);
+        let input_len = samples.len() as i64;
+
+        let input = Tensor::from_array((vec![1_i64, input_len], samples))
             .map_err(ort_err("building input tensor"))?;
         let state = Tensor::from_array((vec![2_i64, 1, 128], self.state.clone()))
             .map_err(ort_err("building state tensor"))?;
-        let sr = Tensor::from_array((vec![1_i64], vec![self.sample_rate]))
+        // The graph declares `sr` as a 0-dimensional scalar.
+        let sr = Tensor::from_array((Vec::<i64>::new(), vec![self.sample_rate]))
             .map_err(ort_err("building sr tensor"))?;
 
         let outputs = self
@@ -347,6 +371,9 @@ impl SileroVad {
             "unexpected VAD state length {} (want {VAD_STATE_LEN})", new_state.len()
         );
         self.state.copy_from_slice(new_state);
+        // Carry the tail of this frame as the next frame's context.
+        self.context
+            .copy_from_slice(&frame[frame.len() - VAD_CONTEXT_SAMPLES..]);
 
         Ok(prob)
     }
@@ -509,6 +536,45 @@ mod tests {
         // Now, with the assistant stopped, that speech must endpoint normally.
         let end = feed(&mut ep, 0.0, 1000, false);
         assert_eq!(end.len(), 1, "barged-in speech must still produce an endpoint");
+    }
+
+    /// Regression net for the bug that made the VAD deaf for most of the
+    /// project: feeding bare 512-sample frames (no 64-sample context) makes
+    /// Silero v5 return ~0.001 on clear human speech, silently. This test
+    /// runs the REAL model on REAL recorded Hindi speech and requires it to
+    /// (a) produce confident speech probabilities and (b) actually fire
+    /// barge-in through the endpointer.
+    ///
+    /// It needs the model file and the recorded corpus, so it skips (loudly)
+    /// on a clean clone before `make models` — but `make check` on the build
+    /// machine runs it for real.
+    #[test]
+    fn real_speech_produces_confident_probabilities_and_fires_bargein() {
+        let model = std::path::Path::new("../../models/onnx/silero/silero_vad.onnx");
+        let wav = std::path::Path::new("../../data/replay/real_short/000_1622.wav");
+        if !model.exists() || !wav.exists() {
+            eprintln!("SKIPPED real_speech VAD test: run `make models` first \
+                       (model or corpus missing)");
+            return;
+        }
+        let pcm = crate::tts::read_wav_mono(wav, MODEL_SAMPLE_RATE).unwrap();
+        let mut vad = SileroVad::new(model).unwrap();
+        let mut ep = Endpointer::new(VadConfig::default());
+
+        let mut max_prob = 0.0f32;
+        let mut fired = false;
+        for frame in pcm.chunks_exact(VAD_FRAME_SAMPLES) {
+            let p = vad.frame_probability(frame).unwrap();
+            max_prob = max_prob.max(p);
+            if matches!(ep.push(p, true), Some(VadEvent::BargeIn)) {
+                fired = true;
+                break;
+            }
+        }
+        assert!(max_prob > 0.9,
+                "real speech must reach a confident probability, got {max_prob} \
+                 — if this is ~0.0 the 64-sample context is being dropped again");
+        assert!(fired, "barge-in must fire on real speech during playback");
     }
 
     #[test]

@@ -204,6 +204,17 @@ pub struct SpeakerSink {
     /// Set inside the output callback the first time a reply sample is handed
     /// to the device. This is the §7 stop mark.
     first_sample_at: Arc<Mutex<Option<Instant>>>,
+    /// Set inside the output callback at the instant it observed a flush and
+    /// silenced the device — the moment output audio actually **ceased**. This
+    /// is the stop mark for G4's "output audio ceases ≤150 ms after onset":
+    /// measuring at `flush()` would time our own request, not the device going
+    /// quiet.
+    flushed_at: Arc<Mutex<Option<Instant>>>,
+    /// The callback must silence audio even when it cannot take the mark
+    /// (a `try_lock` miss). This flag re-arms the mark for the next callback,
+    /// so a contended cycle reports a *later* cessation, never an earlier one —
+    /// the honest direction to fail.
+    flush_mark_pending: Arc<AtomicBool>,
     /// True while the device is draining reply audio — the signal the VAD needs
     /// to switch into barge-in mode.
     playing: Arc<AtomicBool>,
@@ -231,10 +242,14 @@ impl SpeakerOutput {
 
         let flush_flag = Arc::new(AtomicBool::new(false));
         let first_sample_at: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
+        let flushed_at: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
+        let flush_mark_pending = Arc::new(AtomicBool::new(false));
         let playing = Arc::new(AtomicBool::new(false));
 
         let ff = flush_flag.clone();
         let fs = first_sample_at.clone();
+        let fa = flushed_at.clone();
+        let fp = flush_mark_pending.clone();
         let pl = playing.clone();
 
         // Upsample TTS rate -> device rate, again with state hoisted out.
@@ -249,11 +264,28 @@ impl SpeakerOutput {
                 // Barge-in: drain everything queued and go silent. Done first so
                 // an interrupt is never delayed by a frame of already-queued
                 // audio.
-                if ff.swap(false, Ordering::AcqRel) {
-                    consumer.clear();
-                    pl.store(false, Ordering::Release);
-                    out.fill(0.0);
-                    return;
+                let flush_now = ff.swap(false, Ordering::AcqRel);
+                if flush_now || fp.load(Ordering::Acquire) {
+                    if flush_now {
+                        consumer.clear();
+                        pl.store(false, Ordering::Release);
+                    }
+                    // G4 cessation mark. `try_lock` because a callback must
+                    // never block; on a miss, `fp` re-arms it for the next
+                    // cycle, which makes the reported cessation *later* —
+                    // errors here can only overstate the latency.
+                    if let Some(mut slot) = fa.try_lock() {
+                        if slot.is_none() {
+                            *slot = Some(Instant::now());
+                        }
+                        fp.store(false, Ordering::Release);
+                    } else {
+                        fp.store(true, Ordering::Release);
+                    }
+                    if flush_now {
+                        out.fill(0.0);
+                        return;
+                    }
                 }
 
                 let frames = out.len() / out_channels as usize;
@@ -302,6 +334,8 @@ impl SpeakerOutput {
                 producer: Arc::new(Mutex::new(producer)),
                 flush_flag,
                 first_sample_at,
+                flushed_at,
+                flush_mark_pending,
                 playing,
                 sample_rate,
             },
@@ -334,13 +368,22 @@ impl SpeakerSink {
         self.playing.store(false, Ordering::Release);
     }
 
-    /// Clear the first-sample mark between turns.
+    /// Clear the first-sample and cessation marks between turns.
     pub fn reset_mark(&self) {
         *self.first_sample_at.lock() = None;
+        *self.flushed_at.lock() = None;
+        self.flush_mark_pending.store(false, Ordering::Release);
     }
 
     pub fn first_sample_at(&self) -> Option<Instant> {
         *self.first_sample_at.lock()
+    }
+
+    /// The instant the output callback observed a flush and silenced the
+    /// device — when reply audio actually ceased. `None` until a flush has
+    /// been observed since the last [`SpeakerSink::reset_mark`].
+    pub fn flushed_at(&self) -> Option<Instant> {
+        *self.flushed_at.lock()
     }
 }
 

@@ -50,6 +50,12 @@ impl ChatMessage {
 #[derive(Debug, Clone)]
 pub struct LlmConfig {
     pub url: String,
+    /// The served model name sent in every request. llama.cpp ignores this
+    /// field entirely; vLLM **validates** it and returns a bare 404 when it
+    /// does not name a served model or LoRA module. A hardcoded "local" here
+    /// cost a GPU rental: vLLM came up healthy with the adapter loaded and
+    /// every request 404'd. Mode A passes the LoRA module name (e.g. "hindi").
+    pub model: String,
     pub max_tokens: u32,
     pub temperature: f32,
     /// Reuse the server's KV cache for the shared prompt prefix.
@@ -70,6 +76,7 @@ impl Default for LlmConfig {
     fn default() -> Self {
         Self {
             url: "http://127.0.0.1:8080/v1/chat/completions".into(),
+            model: "local".into(),
             max_tokens: 96,
             temperature: 0.7,
             cache_prompt: true,
@@ -159,7 +166,7 @@ impl LlmClient {
         cancel: CancellationToken,
     ) -> Result<Option<Duration>> {
         let body = ChatRequest {
-            model: "local",
+            model: &self.cfg.model,
             messages,
             max_tokens: self.cfg.max_tokens,
             temperature: self.cfg.temperature,
@@ -348,6 +355,23 @@ mod tests {
         assert_eq!(j["chat_template_kwargs"]["enable_thinking"], false);
         assert_eq!(j["cache_prompt"], true);
         assert_eq!(j["stream"], true);
+    }
+
+    #[test]
+    fn model_name_reaches_the_wire_because_vllm_validates_it() {
+        // Regression guard for the bug that killed rental #9: llama.cpp
+        // ignores `model`, vLLM 404s on it. The configured name — not a
+        // hardcoded literal — must be what serialises.
+        let msgs = vec![ChatMessage::user("नमस्ते")];
+        let cfg = LlmConfig { model: "hindi".into(), ..Default::default() };
+        let body = ChatRequest {
+            model: &cfg.model, messages: &msgs, max_tokens: 96, temperature: 0.7,
+            stream: true, cache_prompt: true, chat_template_kwargs: None,
+        };
+        let j = serde_json::to_value(&body).unwrap();
+        assert_eq!(j["model"], "hindi");
+        assert_eq!(LlmConfig::default().model, "local",
+                   "default must stay 'local' for llama.cpp compatibility");
     }
 
     #[test]
