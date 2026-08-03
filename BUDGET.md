@@ -65,3 +65,5 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | 9 | 2026-08-03T16:45–17:40Z | vast.ai | RTX 4090 ×4 | $0.23–0.29/hr | **G6: vLLM LOADED the LoRA but no request completed.** Attempt 8 reached a healthy vLLM 0.26.0 in 275 s with `--enable-lora --max-lora-rank 8`; every request then 404'd on a hardcoded `model:"local"` (fixed). Attempt 9 never got SSH — `vllm/vllm-openai` is ~10 GB and the host was still pulling it after 20 min. Stopped here. | $0.12 | **$0.60** |
 | — | 2026-08-03T18:35:54Z | vast.ai | RTX_4090 (offer 44217729) | $0.2819 | **PROJECTED** for a 75-min job, watchdog-capped | $0.35 | (pending) |
 | — | 2026-08-03T18:40:15Z | vast.ai | RTX_4090 (instance 46724698) | $0.2819 | destroyed after 4 min | $0.02 | (update running total) |
+| — | 2026-08-03T18:41:09Z | vast.ai | RTX_4090 (offer 40197463) | $0.2860 | **PROJECTED** for a 75-min job, watchdog-capped | $0.36 | (pending) |
+| — | 2026-08-03T19:18:40Z | vast.ai | RTX_4090 (instance 46725069) | $0.2860 | destroyed after 37 min | $0.18 | (update running total) |

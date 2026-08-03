@@ -1,0 +1,18 @@
+Warning: Permanently added '[137.175.76.24]:41327' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD EPYC 7452 32-Core Processor
+128
+               total        used        free      shared  buff/cache   available
+Mem:             251          29          95           0         126         219
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~5 MB/s (25 MB in 5s)
+  [download_probe: 5s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+Connection to 137.175.76.24 closed by remote host.

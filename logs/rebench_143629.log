@@ -2,3 +2,63 @@
   both services healthy after 40s
 
 ── ablation row: baseline (baseline) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 50 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 16139.2 ms
+  p90            : 25893.7 ms
+  p95            : 28127.7 ms
+  p99            : 32744.2 ms
+  mean           : 16857.6 ms
+  min / max      : 6052.4 / 32744.2 ms
+
+  stage means (ms):
+    ASR          : 135.6
+    LLM to 1st tok: 9254.5
+    TTS 1st chunk: 7467.5
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 16459.2 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_baseline.jsonl
+
+── ablation row: promptcache (prompt-cache) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 50 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 11882.8 ms
+  p90            : 24919.2 ms
+  p95            : 32792.1 ms
+  p99            : 39384.2 ms
+  mean           : 14324.3 ms
+  min / max      : 4528.1 / 39384.2 ms
+
+  stage means (ms):
+    ASR          : 190.3
+    LLM to 1st tok: 3642.3
+    TTS 1st chunk: 10491.7
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 12202.8 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_promptcache.jsonl
+
+── ablation row: streamasr (stream-asr) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 50 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 14608.1 ms
+  p90            : 26958.0 ms
+  p95            : 34819.1 ms
+  p99            : 52229.5 ms
+  mean           : 16795.9 ms
+  min / max      : 6225.6 / 52229.5 ms
+
+  stage means (ms):
+    ASR          : 21.0
+    LLM to 1st tok: 4131.9
+    TTS 1st chunk: 12643.0
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 14928.1 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_streamasr.jsonl
+
+── ablation row: clausetts (clause-tts) ──────────────────────────

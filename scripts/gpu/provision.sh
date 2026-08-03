@@ -316,7 +316,8 @@ for i in $(seq 1 120); do
 done
 [[ "$SSH_READY" == "1" ]] || { echo "instance never accepted SSH in 20 min (image pull too slow)" >&2; exit 1; }
 
-SSH="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$HOST"
+SSH="ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+     -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ConnectTimeout=10 root@$HOST"
 
 echo
 echo "── running the GPU gates ───────────────────────────────────"
@@ -408,8 +409,44 @@ fi
 echo "  upload verified"
 
 REMOTE_LOG="$LOGDIR/$(basename "$REMOTE_SCRIPT" .sh).log"
-$SSH "bash /workspace/voice/$REMOTE_SCRIPT" 2>&1 | tee "$REMOTE_LOG"
-REMOTE_RC=${PIPESTATUS[0]}
+# Detached execution + polling, NOT a synchronous `ssh bash script`. Attempt 2
+# of the Mode A campaign died at minute ~15 because the SSH connection dropped
+# mid-pip and took the remote script down with it (exit 255) — the host and
+# the job were both fine, the *pipe* wasn't. nohup decouples the job from the
+# connection; each poll is a fresh SSH, so a transient drop costs one poll
+# cycle instead of the rental. The watchdog still bounds the whole thing.
+$SSH "cd /workspace/voice && rm -f remote.rc && \
+      nohup bash -c 'bash $REMOTE_SCRIPT; echo \$? > remote.rc' \
+        > remote_run.log 2>&1 & echo launched" \
+  || { echo "could not launch remote script" >&2; exit 1; }
+
+OFFSET=0
+REMOTE_RC=""
+MISSED=0
+while :; do
+  sleep 20
+  SZ="$($SSH 'wc -c < /workspace/voice/remote_run.log' 2>/dev/null | tr -dc 0-9)"
+  if [[ -n "$SZ" ]]; then
+    MISSED=0
+    if (( SZ > OFFSET )); then
+      $SSH "tail -c +$((OFFSET+1)) /workspace/voice/remote_run.log" 2>/dev/null \
+        | tee -a "$REMOTE_LOG"
+      OFFSET=$SZ
+    fi
+    RC="$($SSH 'cat /workspace/voice/remote.rc 2>/dev/null' 2>/dev/null | tr -dc 0-9)"
+    if [[ -n "$RC" ]]; then REMOTE_RC="$RC"; break; fi
+  else
+    MISSED=$((MISSED+1))
+    echo "  (ssh poll failed, $MISSED consecutive — job continues remotely)"
+    # Only give up when the host has been unreachable for ~5 minutes straight;
+    # the watchdog remains the hard stop.
+    if (( MISSED >= 15 )); then
+      echo "  host unreachable for ~5 min — abandoning this instance" >&2
+      REMOTE_RC=255
+      break
+    fi
+  fi
+done
 echo "  remote script exit code: $REMOTE_RC"
 
 echo "  fetching results ..."
