@@ -1,0 +1,44 @@
+{
+  "note": "Evidence that the build machine could not sustain a valid end-to-end latency measurement. Both rows show per-turn latency INCREASING monotonically within a single run on a fanless M3 under sustained load, which is thermal throttling plus memory pressure -- not a property of the pipeline. Kokoro's TTS stage alone reached 22.6 s here against a cold-measured RTF of 0.341 (about 1.7 s for the same clause). No ablation table is derived from these numbers.",
+  "runs": {
+    "latency_baseline": [
+      {
+        "turn": 0,
+        "v2v_ms": 16642.0,
+        "asr": 205,
+        "llm": 4061,
+        "tts": 12376
+      },
+      {
+        "turn": 2,
+        "v2v_ms": 34867.0,
+        "asr": 2327,
+        "llm": 19132,
+        "tts": 13408
+      },
+      {
+        "turn": 9,
+        "v2v_ms": 77874.0,
+        "asr": 1863,
+        "llm": 48938,
+        "tts": 27070
+      }
+    ],
+    "latency_clausetts": [
+      {
+        "turn": 0,
+        "v2v_ms": 30927.0,
+        "asr": 627,
+        "llm": 10605,
+        "tts": 19695
+      },
+      {
+        "turn": 3,
+        "v2v_ms": 42752.0,
+        "asr": 2629,
+        "llm": 14597,
+        "tts": 25526
+      }
+    ]
+  }
+}

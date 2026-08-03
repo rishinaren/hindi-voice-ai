@@ -1,0 +1,255 @@
+{
+  "summary": {
+    "trials": 30,
+    "successful": 30,
+    "success_rate_pct": 100.0,
+    "slot_release_p50_ms": 814.7,
+    "slot_release_p95_ms": 1783.13,
+    "slot_release_max_ms": 1950.99,
+    "tokens_decoded_after_bargein_mean": 0.0,
+    "tokens_decoded_after_bargein_max": 0.0,
+    "max_tokens_requested": 400
+  },
+  "trials": [
+    {
+      "ok": true,
+      "first_token_ms": 12511.47,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 896.24,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 625.54,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1511.93,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 831.18,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 605.8,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1355.18,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 926.69,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 2141.6,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1146.02,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1219.95,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 395.25,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1102.07,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1071.59,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1213.92,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1573.34,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1101.7,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1797.0,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 788.38,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 434.26,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 945.02,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1078.98,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 597.41,
+      "tokens_before_bargein": 2,
+      "slot_released_ms": 1074.48,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 687.4,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1950.99,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1014.46,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1739.75,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 922.97,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1612.96,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1791.9,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 733.16,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1076.7,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1368.24,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1507.19,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1283.03,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 1101.47,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 1783.13,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 2090.1,
+      "tokens_before_bargein": 1,
+      "slot_released_ms": 699.53,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 91.5,
+      "tokens_before_bargein": 9,
+      "slot_released_ms": 186.23,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 103.85,
+      "tokens_before_bargein": 9,
+      "slot_released_ms": 152.76,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 106.31,
+      "tokens_before_bargein": 10,
+      "slot_released_ms": 134.6,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 114.32,
+      "tokens_before_bargein": 5,
+      "slot_released_ms": 493.67,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 359.0,
+      "tokens_before_bargein": 4,
+      "slot_released_ms": 353.8,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 173.91,
+      "tokens_before_bargein": 4,
+      "slot_released_ms": 131.5,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 287.23,
+      "tokens_before_bargein": 3,
+      "slot_released_ms": 578.02,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 407.16,
+      "tokens_before_bargein": 3,
+      "slot_released_ms": 217.84,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 267.46,
+      "tokens_before_bargein": 5,
+      "slot_released_ms": 192.35,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    },
+    {
+      "ok": true,
+      "first_token_ms": 346.58,
+      "tokens_before_bargein": 3,
+      "slot_released_ms": 260.16,
+      "tokens_decoded_after_bargein": 0.0,
+      "max_tokens": 400
+    }
+  ]
+}

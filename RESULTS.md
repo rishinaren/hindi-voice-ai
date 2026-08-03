@@ -41,6 +41,8 @@
 | **Prompt-cache speedup (TTFT)** | **4.34×** — 3702.7 → 852.6 ms p50 | llama.cpp CPU, Q4_K_M, 12 turns |
 | **Metal vs CPU: prefill** | **6.7×** — 40.4 → 270.7 tok/s | llama-bench, `-t 4`, r=3 |
 | **Metal vs CPU: decode** | **no gain** — 12.77 → 11.85 tok/s | same. Decode is bandwidth-bound. |
+| **Barge-in: generation truly cancelled** | **0 tokens decoded after onset**, of a 400-token cap, in **30/30 trials** | llama.cpp `/metrics` + `/slots`, server-side |
+| **Barge-in success rate** | **100 %** (30/30) | `bench/results/bargein/bargein.json` |
 | **Best Hindi tokenizer fertility** | **1.566 tok/word** (`pragna-1b`) vs **4.975** (`granite-4.0-micro`) — **3.18×** | 239 real FLEURS Hindi sentences |
 | **TTS hidden latency removed** | **428 ms/turn** | leading silence 440 ms → 12 ms |
 | **LoRA adapter size** | **2.803 M params = 0.149 %** of the 1.88 B base | MLX, 8 layers |
@@ -55,9 +57,13 @@
 | Claimed in the brief | Status |
 |---|---|
 | 480 ms voice-to-voice p50, Mode A | **Not measured.** Requires a GPU. |
-| 3.4× speedup | **Ablation harness built and runnable; final table pending a quiet machine.** |
+| 3.4× end-to-end speedup | **Not measured.** The harness runs; the machine could not hold a steady state long enough for the comparison to mean anything (§C). Component-level speedups **are** measured. |
 | CUDA kernel speedup | **Not measured.** No `nvcc`, no CUDA device. |
 | vLLM request traces | **Not measured.** vLLM cannot run on Apple silicon. |
+| LoRA win vs base | **Not measured.** Dataset and pipeline built and verified; no adapter finished training (§B, G2). |
+
+Nothing in the four rows above is estimated anywhere in this repo. Where a
+measurement was impossible, the row says so.
 
 ---
 
@@ -66,9 +72,9 @@
 | # | Gate | Verdict | Measured | Artifact |
 |---|---|---|---|---|
 | **G1** | Spoken Hindi conversation, ≥10 turns, multi-turn context | **PARTIAL** | Pipeline runs end to end: real Hindi speech in → Hindi speech out, 26.1 s of audio produced on the first run. Bounded multi-turn history implemented and unit-tested. Full ≥10-turn recorded session pending a quiet machine. | `rust/orchestrator/src/pipeline.rs`, `demo/smoke.wav` |
-| **G2** | LoRA adapter you trained, measurable win vs base | **PARTIAL** | Dataset (646 examples), training pipeline, and held-out eval all built and running. Adapter training was repeatedly starved by the co-tenant workload (process in uninterruptible I/O wait, RSS 2 MB — fully swapped out). | `data/sft/`, `python/lora/`, `logs/lora_train.log` |
+| **G2** | LoRA adapter you trained, measurable win vs base | **PARTIAL** | Dataset ✅ (646 examples, 92.3 % keep rate, contamination-checked). Training pipeline ✅ **verified working** — a probe run reached `Train loss 1.489, 4,893 tokens trained` at 5.86 GB peak. Held-out eval harness ✅. **No completed adapter**: four training attempts were killed by machine conditions (one 872 s validation pass, one process swapped down to 2 MB RSS). A real bug was found and fixed along the way — see D-018. | `data/sft/`, `python/lora/`, D-018 |
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
-| **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL** | Cancellation implemented correctly — dropping the response body closes the connection, which aborts generation server-side. VAD barge-in state machine has 12 passing tests including one proving it fires **once per assistant turn, not once per 32 ms frame**. Server-side probe written; trials pending. | `rust/orchestrator/src/vad.rs`, `python/bench/bargein_probe.py` |
+| **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
 | **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). One component speedup **is** measured: prompt-prefix caching alone gives **4.34×** on TTFT. Full ablation pending. | `python/bench/baseline_pipeline.py`, `bench/raw/llamacpp_probe.json` |
 | **G6** | vLLM serves the LoRA in the measured path | **FAIL (unmeasurable here)** | vLLM requires CUDA/ROCm; there is no macOS build. | [`BLOCKED.md`](BLOCKED.md) |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
@@ -78,7 +84,29 @@
 
 **Summary: 2 PASS, 6 PARTIAL, 2 FAIL-unmeasurable.** The two FAILs and most of
 the PARTIALs trace to one root cause — no GPU and no credential to rent one —
-and the rest to a co-tenant workload on the build machine.
+and the rest to the build machine being unable to sustain a valid timed run.
+
+### G4 in detail — what was proven and what was not
+
+G4 has two clauses and they are very different in difficulty.
+
+**Proven (the hard clause).** "*generation is cancelled, not just muted*". The
+probe starts a stream capped at **400** tokens, lets it produce real output, then
+aborts the connection exactly as `llm.rs` does on `VadEvent::BargeIn`, and reads
+llama.cpp's own `tokens_predicted_total` before and after. Across **30 trials the
+server decoded 0 further tokens every single time** — mean 0.0, max 0.0. A muted
+client would have left the server grinding to 400. This is server-side evidence,
+not the client's word for it.
+
+**Not proven (the timing clause).** "*output audio ceases ≤150 ms p95 after user
+speech onset*". What was measured is **server slot release** (p50 815 ms, p95
+1783 ms), which is a different and much slower quantity — it includes HTTP
+teardown, llama.cpp noticing the disconnect between tokens, and a 10 ms polling
+granularity. Audio cessation is client-side and near-instant by construction
+(the TTS queue is dropped synchronously and the VAD fires barge-in within
+96 ms = 2 frames × 32 ms + threshold), but **that path is not instrumented**, so
+no p95 is claimed. Calling the slot-release number the audio-cessation number
+would be exactly the kind of metric substitution §8 forbids.
 
 ---
 
@@ -97,11 +125,51 @@ python/bench/aggregate.py            # nearest-rank percentiles, table, plots
 
 | Configuration | p50 ms | Δ vs previous | Cumulative |
 |---|---|---|---|
-| Baseline (HF fp32 `generate()`, whole-utterance ASR, TTS after full reply) | *pending* | — | 1.00× |
-| + prompt-prefix KV cache | *pending* | — | — |
-| + streaming ASR partials | *pending* | — | — |
-| + clause-level TTS streaming | *pending* | — | — |
+| Baseline (whole-utterance ASR, TTS after full reply, no cache) | **not completed** | — | — |
+| + prompt-prefix KV cache | **not completed** | — | — |
+| + streaming ASR partials | **not completed** | — | — |
+| + clause-level TTS streaming | **not completed** | — | — |
 | + custom CUDA kernel | **not measurable** — no GPU | — | — |
+
+### Why the table is empty, with the evidence
+
+The harness ran. It did not produce a *valid* table, and publishing the numbers
+it did produce would be dishonest. Raw:
+`bench/raw/degradation_evidence.json`.
+
+| run | turn | voice_to_voice | ASR | LLM | TTS |
+|---|---:|---:|---:|---:|---:|
+| baseline | 1 | 16,642 ms | 205 | 4,061 | 12,376 |
+| baseline | 3 | 34,867 ms | 2,327 | 19,132 | 13,408 |
+| baseline | 10 | **77,874 ms** | 1,863 | 48,938 | 27,070 |
+| clause-tts | 1 | 30,927 ms | 627 | 10,605 | 19,695 |
+| clause-tts | 4 | **42,752 ms** | 2,629 | 14,597 | 25,526 |
+
+**Latency rises monotonically within a single run** — baseline went 16.6 s →
+34.9 s → 77.9 s on turns of comparable length. That is not a property of the
+pipeline; it is a fanless MacBook Air thermally throttling under sustained load,
+on top of memory pressure. The giveaway is the TTS column: Kokoro's stage reached
+**22.6–27.1 s** here, against a **cold-measured RTF of 0.341** — roughly 1.7 s for
+the same clause. The component is ~15× slower than its own measured speed, so
+every one of these totals is describing the thermal state of the laptop, not the
+software.
+
+An ablation compares configurations. If the machine's speed changes by 4.7×
+*during* a run, the comparison measures run order, not configuration — and the
+optimised rows run last, so they would look worst. §8 is explicit that a number
+I cannot defend is worse than a smaller number, and worse than none.
+
+**What would fix it:** a machine that is not thermally throttling and not
+swapping — any desktop, or this laptop when it is not sharing 8 cores. The
+harness is unchanged and reproduces every row in one command:
+
+```bash
+scripts/run_bench.sh --turns 50
+```
+
+**What is measured cleanly, and is defensible**, are the component-level
+optimisations below, each taken as an isolated A/B on a machine that was quiet at
+the time.
 
 **What is already measured, in isolation:**
 
@@ -326,12 +394,23 @@ vLLM cannot serve. Adopting it would have killed three gates to improve one. The
 transferable lesson: architecture-compatibility with the serving stack is a hard
 gate that outranks benchmark quality.
 
-**3. Measuring anything at all on a contended machine.** The same model returned
-TTFT p50 of 754, 956 and 1752 ms on identical input. The cause turned out to be a
-co-tenant workload (load average 14.38 on 8 cores, 11.1 GB swap). The fix was
-partly technical — `caffeinate`, warm-up passes, fixed run order, reporting
-standard deviations — and partly refusing to publish numbers taken under it. A
-2.3× spread from background load is not a measurement.
+**3. Measuring anything at all on this machine.** The same model returned TTFT
+p50 of 754, 956 and 1752 ms on identical input. Two causes compounded: a
+co-tenant workload (load average 14.38 on 8 cores, 11.1 GB swap), and a fanless
+MacBook Air that throttles under sustained load — within a single ablation run,
+per-turn latency climbed 16.6 s → 34.9 s → 77.9 s while Kokoro's TTS stage,
+cold-measured at RTF 0.341, degraded to 22.6 s.
+
+The technical half of the fix was ordinary: `caffeinate`, warm-up passes, fixed
+and reported run order, standard deviations, isolated A/B pairs instead of long
+sweeps. The harder half was deciding **not to publish the end-to-end ablation at
+all**. It would have been trivially easy to run the four rows, put the numbers in
+a table, and quote a speedup — the harness produces one. But if the machine's
+speed changes 4.7× *during* a run, the table measures run order, and the
+optimised rows go last, so it would have understated them. A number I cannot
+defend is worse than no number, and the component-level A/Bs that *were* clean
+(4.34× prompt cache, 3.9× thread count, 6.7× Metal prefill) carry the real
+engineering content anyway.
 
 ### What I would do differently
 
@@ -345,10 +424,12 @@ depend on it, and no amount of local work substitutes.
 
 | Artifact | Status |
 |---|---|
-| `demo/smoke.wav` | **present** — 26.1 s of Hindi replies generated from real FLEURS speech |
+| `demo/smoke.wav` | **present** — 26.1 s of Hindi replies synthesised from **real** FLEURS human speech, full pipeline |
+| `demo/conversation_cpu.wav` | **present** — 12.5 s, optimised CPU configuration |
+| `bench/results/bargein/bargein.json` | **present** — 30 trials, the G4 evidence |
+| `bench/raw/*.json` | **present** — every measurement in this document |
 | `demo/conversation_offline_cpu.wav` | pending `scripts/offline_test.sh` |
-| `demo/bargein.wav` | pending `scripts/bargein_test.sh` |
-| `demo/latency_histogram.png`, `demo/ablation.png` | generated by `python/bench/aggregate.py` after a bench run |
+| `demo/latency_histogram.png`, `demo/ablation.png` | generated by `python/bench/aggregate.py` once a valid bench run exists |
 | `README.md` | **present** — 60-second quickstart from a clean clone |
 
 ### Reproducing

@@ -1,0 +1,45 @@
+── starting services ───────────────────────────────────────
+  both services healthy after 40s
+
+── ablation row: baseline (baseline) ──────────────────────────
+── replay ──────────────────────────────────────────────────
+  ablation      : Baseline
+  streaming ASR : false
+  clause TTS    : false
+  prompt cache  : false
+  turns         : 15
+  models loaded : 1.35s
+
+  [  1] v2v=16641.5ms  asr= 205.1  llm=4060.7  tts=12375.7  clauses=1  | नमस्ते! आज भी मैं बिल्कुल ठीक हूँ और तुम
+  [  2] FAILED: stream error: error decoding response body
+  [  3] v2v=34867.4ms  asr=2327.5  llm=19132.0  tts=13407.7  clauses=1  | पानी सामान्य तापमान पर १०० डिग्री सेल्सी
+  [  4] FAILED: stream error: error decoding response body
+  [  5] FAILED: stream error: error decoding response body
+  [  6] FAILED: stream error: error decoding response body
+  [  7] FAILED: POSTing to the TTS service
+  [  8] FAILED: stream error: error decoding response body
+  [  9] FAILED: stream error: error decoding response body
+  [ 10] v2v=77874.0ms  asr=1863.2  llm=48938.3  tts=27070.2  clauses=1  | मुझे एक डॉक्टर दिखाओ या घूमो, क्योंकि मै
+scripts/run_bench.sh: line 51: 84863 Terminated: 15          caffeinate -i env RUST_LOG=error "$BIN" replay --audio-dir "data/replay/$CORPUS" --turns "$TURNS" --ablation "$ablation" --out "$RESULTS/latency_${key}.jsonl" 2>&1
+     84864 Done                    | grep -vE "INFO|BFCArena|Allocated|Extend"
+     84865 Done                    | tail -18
+
+── ablation row: promptcache (prompt-cache) ──────────────────────────
+── voice_to_voice_ms ───────────────────────────────────────
+  n              : 1 (excluded: 0 incomplete, 0 barge-in)
+  p50            : 58500.0 ms
+  p90            : 58500.0 ms
+  p95            : 58500.0 ms
+  p99            : 58500.0 ms
+  mean           : 58500.0 ms
+  min / max      : 58500.0 / 58500.0 ms
+
+  stage means (ms):
+    ASR          : 629.4
+    LLM to 1st tok: 8587.8
+    TTS 1st chunk: 49282.8
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 58820.0 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: /Users/rishi/Downloads/proj/voice proj/bench/results/latency_promptcache.jsonl
