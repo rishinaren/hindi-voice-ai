@@ -45,16 +45,23 @@ MIN_CUDA="${MIN_CUDA:-12.8}"
 # usable if you cannot get your files there.
 MIN_UP="${MIN_UP:-100}"
 GPU_NAME="${GPU_NAME:-RTX_4090}"
+# What to run on the instance and what to bring home. Defaults preserve the
+# original G8 kernel-gates behaviour; the Mode A campaign overrides both.
+REMOTE_SCRIPT="${REMOTE_SCRIPT:-scripts/gpu/run_gpu_gates.sh}"
+FETCH_PAIRS=()
 DRY_RUN=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --max-minutes) MAX_MINUTES="$2"; shift 2 ;;
     --max-price)   MAX_PRICE="$2"; shift 2 ;;
     --gpu)         GPU_NAME="$2"; shift 2 ;;
+    --script)      REMOTE_SCRIPT="$2"; shift 2 ;;
+    --fetch)       FETCH_PAIRS+=("$2"); shift 2 ;;   # remote_rel:local_rel, repeatable
     --dry-run)     DRY_RUN=1; shift ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
+[[ ${#FETCH_PAIRS[@]} -eq 0 ]] && FETCH_PAIRS=("bench/raw:bench/raw")
 
 command -v vastai >/dev/null 2>&1 || {
   if [[ ! -x "$REPO_ROOT/.venv/bin/vastai" ]]; then
@@ -91,8 +98,13 @@ helper() {
 auth_ok() {
   local out
   out="$(vastai show user --raw 2>&1)" || return 1
+  # Match the CLI's actual error shapes, never bare numbers: a `*"401"*`
+  # pattern here rejected a perfectly authenticated account because some
+  # numeric id in the user payload happened to contain the digits 401. Same
+  # failure class as D-024 — a guard firing on a pattern instead of the thing
+  # the pattern was meant to detect.
   case "$out" in
-    *"requires login"*|*"403"*|*"401"*|*"Failed with error"*) return 1 ;;
+    *"requires login"*|*"Failed with error 40"*|*"Unauthorized"*) return 1 ;;
   esac
   printf '%s' "$out" | helper auth-check
 }
@@ -371,8 +383,8 @@ if ! rsync -az \
   echo "UPLOAD FAILED — aborting before wasting rental time" >&2
   exit 1
 fi
-$SSH 'test -f /workspace/voice/scripts/gpu/run_gpu_gates.sh' \
-  || { echo "upload looked fine but the gate script is missing" >&2; exit 1; }
+$SSH "test -f /workspace/voice/$REMOTE_SCRIPT" \
+  || { echo "upload looked fine but $REMOTE_SCRIPT is missing remotely" >&2; exit 1; }
 # The adapter is the entire point of G6 — without it vLLM serves the base model
 # and the gate is "vLLM works", not "vLLM serves MY LoRA". `--exclude models`
 # silently dropped it on an earlier run, so verify it landed rather than
@@ -384,11 +396,20 @@ if [[ -d "$REPO_ROOT/models/adapters/hindi-voice-lora-peft" ]]; then
 fi
 echo "  upload verified"
 
-$SSH 'bash /workspace/voice/scripts/gpu/run_gpu_gates.sh' 2>&1 | tee "$LOGDIR/gpu_gates.log"
+REMOTE_LOG="$LOGDIR/$(basename "$REMOTE_SCRIPT" .sh).log"
+$SSH "bash /workspace/voice/$REMOTE_SCRIPT" 2>&1 | tee "$REMOTE_LOG"
+REMOTE_RC=${PIPESTATUS[0]}
+echo "  remote script exit code: $REMOTE_RC"
 
 echo "  fetching results ..."
-rsync -az -e "ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-  "root@$HOST:/workspace/voice/bench/raw/" "$REPO_ROOT/bench/raw/" 2>&1 | tail -2
+for pair in "${FETCH_PAIRS[@]}"; do
+  RSRC="${pair%%:*}"; LDST="${pair##*:}"
+  mkdir -p "$REPO_ROOT/$LDST"
+  rsync -az -e "ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+    "root@$HOST:/workspace/voice/$RSRC/" "$REPO_ROOT/$LDST/" 2>&1 | tail -1
+  echo "  fetched $RSRC -> $LDST"
+done
 
 echo
 echo "── done. the EXIT trap will now destroy the instance. ──────"
+exit "${REMOTE_RC:-0}"

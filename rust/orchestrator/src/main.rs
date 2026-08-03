@@ -35,6 +35,24 @@ struct Cli {
     cmd: Command,
 }
 
+/// CLI face of [`Mode`], for the `--mode-label` override.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
+enum ModeLabel {
+    GpuVllm,
+    CpuLlamacpp,
+    BaselineHfFp16,
+}
+
+impl From<ModeLabel> for Mode {
+    fn from(m: ModeLabel) -> Self {
+        match m {
+            ModeLabel::GpuVllm => Mode::GpuVllm,
+            ModeLabel::CpuLlamacpp => Mode::CpuLlamaCpp,
+            ModeLabel::BaselineHfFp16 => Mode::BaselineHfFp16,
+        }
+    }
+}
+
 /// Ablation rows from §7. Each is a configuration, never a separate code path.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
 enum Ablation {
@@ -147,6 +165,15 @@ enum Command {
         /// Served model name ("hindi" for the vLLM LoRA module in Mode A).
         #[arg(long, default_value = "local")]
         llm_model: String,
+        /// Speak vLLM's dialect: omit the llama.cpp-only `cache_prompt` field.
+        /// Prefix caching on vLLM is a server launch flag, not a request knob.
+        #[arg(long)]
+        vllm: bool,
+        /// Override the mode label written into every record. The ablation
+        /// presets label rows for the CPU story; Mode A rows against vLLM must
+        /// say so or the JSONL lies about what was measured.
+        #[arg(long, value_enum)]
+        mode_label: Option<ModeLabel>,
         #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
         tts_url: String,
         #[arg(long, default_value = "4")]
@@ -246,10 +273,12 @@ async fn main() -> Result<()> {
         }
         Command::Replay {
             audio_dir, out, wav_out, turns, ablation, asr_model, asr_vocab,
-            llm_url, llm_model, tts_url, asr_threads, reset_every,
+            llm_url, llm_model, vllm, mode_label, tts_url, asr_threads,
+            reset_every,
         } => {
             replay(audio_dir, out, wav_out, turns, ablation, asr_model, asr_vocab,
-                   llm_url, llm_model, tts_url, asr_threads, reset_every).await
+                   llm_url, llm_model, vllm, mode_label, tts_url, asr_threads,
+                   reset_every).await
         }
     }
 }
@@ -435,10 +464,14 @@ fn bargein_cessation(
 async fn replay(
     audio_dir: PathBuf, out: PathBuf, wav_out: Option<PathBuf>, turns: usize,
     ablation: Ablation, asr_model: PathBuf, asr_vocab: PathBuf,
-    llm_url: String, llm_model: String, tts_url: String, asr_threads: usize,
+    llm_url: String, llm_model: String, vllm: bool,
+    mode_label: Option<ModeLabel>, tts_url: String, asr_threads: usize,
     reset_every: usize,
 ) -> Result<()> {
-    let (cfg, prompt_cache) = build_config(ablation);
+    let (mut cfg, prompt_cache) = build_config(ablation);
+    if let Some(m) = mode_label {
+        cfg.mode = m.into();
+    }
     println!("── replay ──────────────────────────────────────────────────");
     println!("  ablation      : {ablation:?}");
     println!("  streaming ASR : {} (speculative encode during the VAD hangover)",
@@ -453,6 +486,7 @@ async fn replay(
         .context("loading ASR — did you run scripts/fetch_models.py?")?;
     let llm = LlmClient::new(LlmConfig { url: llm_url, model: llm_model,
                                          cache_prompt: prompt_cache,
+                                         omit_cache_prompt_field: vllm,
                                          ..Default::default() })?;
     let tts = TtsClient::new(TtsConfig { url: tts_url, ..Default::default() })?;
     println!("  models loaded : {:.2}s\n", t_load.elapsed().as_secs_f64());

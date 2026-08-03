@@ -65,6 +65,11 @@ pub struct LlmConfig {
     /// byte-identical every turn, so without this the server re-encodes ~120
     /// tokens of Hindi on each one.
     pub cache_prompt: bool,
+    /// `cache_prompt` is a llama.cpp-ism. vLLM does prefix caching server-side
+    /// (a launch flag, on by default in v1) and per-request fields it does not
+    /// know are a liability, so Mode A omits the field from the wire entirely
+    /// rather than sending a foreign knob and hoping it is ignored.
+    pub omit_cache_prompt_field: bool,
     /// Qwen3.5 defaults to a reasoning mode that emits a `reasoning_content`
     /// block *before* any speakable token. In a voice loop that is fatal: the
     /// user hears silence for hundreds of tokens. Always false here.
@@ -80,6 +85,7 @@ impl Default for LlmConfig {
             max_tokens: 96,
             temperature: 0.7,
             cache_prompt: true,
+            omit_cache_prompt_field: false,
             enable_thinking: false,
             request_timeout: Duration::from_secs(60),
         }
@@ -107,7 +113,8 @@ struct ChatRequest<'a> {
     max_tokens: u32,
     temperature: f32,
     stream: bool,
-    cache_prompt: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cache_prompt: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     chat_template_kwargs: Option<TemplateKwargs>,
 }
@@ -171,7 +178,8 @@ impl LlmClient {
             max_tokens: self.cfg.max_tokens,
             temperature: self.cfg.temperature,
             stream: true,
-            cache_prompt: self.cfg.cache_prompt,
+            cache_prompt: (!self.cfg.omit_cache_prompt_field)
+                .then_some(self.cfg.cache_prompt),
             chat_template_kwargs: (!self.cfg.enable_thinking)
                 .then_some(TemplateKwargs { enable_thinking: false }),
         };
@@ -348,13 +356,28 @@ mod tests {
         let msgs = vec![ChatMessage::user("नमस्ते")];
         let body = ChatRequest {
             model: "local", messages: &msgs, max_tokens: 96, temperature: 0.7,
-            stream: true, cache_prompt: true,
+            stream: true, cache_prompt: Some(true),
             chat_template_kwargs: Some(TemplateKwargs { enable_thinking: false }),
         };
         let j = serde_json::to_value(&body).unwrap();
         assert_eq!(j["chat_template_kwargs"]["enable_thinking"], false);
         assert_eq!(j["cache_prompt"], true);
         assert_eq!(j["stream"], true);
+    }
+
+    #[test]
+    fn vllm_dialect_omits_the_llamacpp_only_field_entirely() {
+        // vLLM must not receive `cache_prompt` at all — prefix caching is a
+        // server launch flag there, and sending a foreign field relies on the
+        // server ignoring it.
+        let msgs = vec![ChatMessage::user("नमस्ते")];
+        let body = ChatRequest {
+            model: "hindi", messages: &msgs, max_tokens: 96, temperature: 0.7,
+            stream: true, cache_prompt: None, chat_template_kwargs: None,
+        };
+        let j = serde_json::to_value(&body).unwrap();
+        assert!(j.get("cache_prompt").is_none(),
+                "the field must be absent from the wire, not null");
     }
 
     #[test]
@@ -366,7 +389,7 @@ mod tests {
         let cfg = LlmConfig { model: "hindi".into(), ..Default::default() };
         let body = ChatRequest {
             model: &cfg.model, messages: &msgs, max_tokens: 96, temperature: 0.7,
-            stream: true, cache_prompt: true, chat_template_kwargs: None,
+            stream: true, cache_prompt: Some(true), chat_template_kwargs: None,
         };
         let j = serde_json::to_value(&body).unwrap();
         assert_eq!(j["model"], "hindi");

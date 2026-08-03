@@ -77,6 +77,12 @@ def main() -> int:
     ap.add_argument("--turns", type=int, default=25)
     ap.add_argument("--max-new-tokens", type=int, default=96)
     ap.add_argument("--out", default=str(REPO / "bench" / "results" / "latency_baseline.jsonl"))
+    # Mode A runs the SAME baseline on the GPU box: §7's baseline is "HF
+    # transformers fp16 generate(), non-streaming" on the same hardware as the
+    # optimised path. On CPU the dtype stays float32 (no fp16 kernels there).
+    ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
+    ap.add_argument("--dtype", default=None, choices=[None, "float32", "float16",
+                                                      "bfloat16"])
     args = ap.parse_args()
 
     import soundfile as sf
@@ -85,13 +91,17 @@ def main() -> int:
 
     from asr.indicconformer import IndicConformerASR
 
+    dtype = {None: torch.float16 if args.device == "cuda" else torch.float32,
+             "float32": torch.float32, "float16": torch.float16,
+             "bfloat16": torch.bfloat16}[args.dtype]
+
     wavs = sorted(Path(args.audio_dir).glob("*.wav"))
     if not wavs:
         print(f"no wavs in {args.audio_dir}"); return 1
 
     print("── §7 BASELINE (naive, non-streaming) ──────────────────────")
     print(f"  LLM   : {args.model}  HF transformers generate(), non-streaming")
-    print(f"  dtype : float32 (CPU has no fp16 kernels — see the module docstring)")
+    print(f"  device: {args.device}  dtype: {dtype}")
     print(f"  ASR   : whole-utterance, no partials")
     print(f"  TTS   : synthesised only after the FULL reply exists")
     print(f"  turns : {args.turns}\n")
@@ -100,7 +110,7 @@ def main() -> int:
     asr = IndicConformerASR(quant="fp32", intra_threads=4)
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.float32, low_cpu_mem_usage=True).eval()
+        args.model, dtype=dtype, low_cpu_mem_usage=True).to(args.device).eval()
     torch.set_num_threads(4)
     load_s = time.perf_counter() - t0
     print(f"  model load: {load_s:.1f}s\n")
@@ -133,7 +143,7 @@ def main() -> int:
                                            tokenize=False, enable_thinking=False)
         except TypeError:
             text = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
-        ids = tok(text, return_tensors="pt")
+        ids = tok(text, return_tensors="pt").to(args.device)
         with torch.inference_mode():
             gen = model.generate(**ids, max_new_tokens=args.max_new_tokens,
                                  do_sample=False,

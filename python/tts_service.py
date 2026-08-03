@@ -49,7 +49,8 @@ HINDI_VOICES = ("hf_alpha", "hf_beta", "hm_omega", "hm_psi")
 
 
 class KokoroTTS:
-    def __init__(self, variant: str = DEFAULT_VARIANT, threads: int = 2):
+    def __init__(self, variant: str = DEFAULT_VARIANT, threads: int = 2,
+                 providers: str = "cpu"):
         import onnxruntime as ort
         from huggingface_hub import hf_hub_download
         from misaki import espeak
@@ -63,7 +64,17 @@ class KokoroTTS:
         so = ort.SessionOptions()
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         so.intra_op_num_threads = threads
-        self.sess = ort.InferenceSession(mp, so, providers=["CPUExecutionProvider"])
+        # Mode A runs this sidecar on the GPU box, where CUDA cuts synth time
+        # by an order of magnitude. CPU stays the default: Mode B's whole point
+        # is no GPU, and the quantised variant is tuned for CPU inference.
+        # CUDA falls back to CPU per-op if a quantised op is unsupported; use
+        # the fp32 variant ("model") with --providers cuda to avoid that.
+        want = (["CUDAExecutionProvider", "CPUExecutionProvider"]
+                if providers == "cuda" else ["CPUExecutionProvider"])
+        avail = ort.get_available_providers()
+        use = [p for p in want if p in avail]
+        self.sess = ort.InferenceSession(mp, so, providers=use)
+        self.providers = self.sess.get_providers()
         self.variant = variant
         self.model_path = mp
 
@@ -238,14 +249,18 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8090)
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--providers", default="cpu", choices=["cpu", "cuda"],
+                    help="cuda = Mode A on the GPU box (falls back to CPU if "
+                         "onnxruntime-gpu is absent)")
     args = ap.parse_args()
 
-    print(f"loading Kokoro ({args.variant}) ...", flush=True)
+    print(f"loading Kokoro ({args.variant}, providers={args.providers}) ...", flush=True)
     t0 = time.perf_counter()
-    Handler.tts = KokoroTTS(args.variant, args.threads)
+    Handler.tts = KokoroTTS(args.variant, args.threads, args.providers)
     print(f"  ready in {time.perf_counter()-t0:.2f}s  "
           f"({Path(Handler.tts.model_path).stat().st_size/1e6:.1f} MB, "
-          f"{len(HINDI_VOICES)} Hindi voices)", flush=True)
+          f"{len(HINDI_VOICES)} Hindi voices, "
+          f"providers={Handler.tts.providers})", flush=True)
 
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"TTS service on http://127.0.0.1:{args.port}  "
