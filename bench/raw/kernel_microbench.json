@@ -18,22 +18,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 0.243712,
-          "p95_ms": 0.262144,
-          "min_ms": 0.227328,
+          "median_ms": 0.217088,
+          "p95_ms": 0.224256,
+          "min_ms": 0.212896,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 220217344,
-          "achieved_gbs": 903.6
+          "achieved_gbs": 1014.4
         },
         "triton_fused": {
-          "median_ms": 0.103392,
-          "p95_ms": 0.15872,
-          "min_ms": 0.068608,
+          "median_ms": 0.078848,
+          "p95_ms": 0.081888,
+          "min_ms": 0.077824,
           "iters": 200,
-          "speedup_vs_unfused": 2.357,
+          "speedup_vs_unfused": 2.753,
           "bytes_moved": 2277376,
-          "achieved_gbs": 22.0
+          "achieved_gbs": 28.9
         }
       },
       "ceiling_from_traffic_model": 8.367,
@@ -55,22 +55,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 1.071104,
-          "p95_ms": 1.082368,
-          "min_ms": 1.048576,
+          "median_ms": 1.06216,
+          "p95_ms": 1.066656,
+          "min_ms": 1.05168,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 880836608,
-          "achieved_gbs": 822.4
+          "achieved_gbs": 829.3
         },
         "triton_fused": {
-          "median_ms": 0.164864,
-          "p95_ms": 0.224256,
-          "min_ms": 0.149664,
+          "median_ms": 0.147392,
+          "p95_ms": 0.149504,
+          "min_ms": 0.145408,
           "iters": 200,
-          "speedup_vs_unfused": 6.497,
+          "speedup_vs_unfused": 7.206,
           "bytes_moved": 9076736,
-          "achieved_gbs": 55.1
+          "achieved_gbs": 61.6
         }
       },
       "ceiling_from_traffic_model": 8.394,
@@ -92,22 +92,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 2.942976,
-          "p95_ms": 2.971648,
-          "min_ms": 2.929664,
+          "median_ms": 2.930496,
+          "p95_ms": 2.935808,
+          "min_ms": 2.925568,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 2367220736,
-          "achieved_gbs": 804.4
+          "achieved_gbs": 807.8
         },
         "triton_fused": {
-          "median_ms": 0.37376,
-          "p95_ms": 0.377856,
-          "min_ms": 0.36352,
+          "median_ms": 0.368032,
+          "p95_ms": 0.369696,
+          "min_ms": 0.36656,
           "iters": 200,
-          "speedup_vs_unfused": 7.874,
+          "speedup_vs_unfused": 7.963,
           "bytes_moved": 24366080,
-          "achieved_gbs": 65.2
+          "achieved_gbs": 66.2
         }
       },
       "ceiling_from_traffic_model": 8.402,

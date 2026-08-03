@@ -104,8 +104,14 @@ if [[ "${VLLM_UP:-0}" != "1" ]]; then
 else
 # The same probe used for the CPU path, pointed at vLLM. Identical prompts and
 # identical metric definitions, so the two modes are directly comparable.
+# Name the LoRA module when one is loaded — that is what makes this G6 ("vLLM
+# serves the LoRA in the measured path") rather than just "vLLM works".
+PROBE_MODEL="$MODEL"
+[[ -d "$ADAPTER" ]] && PROBE_MODEL="hindi"
+echo "  probing model: $PROBE_MODEL"
 python3 python/bench/llamacpp_probe.py \
-  --url http://127.0.0.1:8080/v1/chat/completions --n 30 2>&1 | tail -20
+  --url http://127.0.0.1:8080/v1/chat/completions --model "$PROBE_MODEL" \
+  --n 30 2>&1 | tail -20
 fi
 
 echo

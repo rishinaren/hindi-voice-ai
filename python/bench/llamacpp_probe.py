@@ -41,10 +41,15 @@ def load_prompts(n: int) -> list[str]:
     return [r["turn"] for r in rows][:n]
 
 
-def stream_turn(url: str, user: str, cache_prompt: bool, max_tokens: int) -> dict:
+def stream_turn(url: str, user: str, cache_prompt: bool, max_tokens: int,
+                model: str = "local") -> dict:
     """One streaming request. Returns TTFT and throughput measured client-side."""
     body = json.dumps({
-        "model": "local",
+        # llama.cpp ignores this field; vLLM validates it and returns a bare
+        # 404 if it does not name a served model. Hardcoding "local" cost a
+        # rental: vLLM came up healthy with the LoRA loaded and every request
+        # 404'd. Passed in by the caller now.
+        "model": model,
         "messages": [{"role": "system", "content": SYSTEM_HI},
                      {"role": "user", "content": user}],
         "max_tokens": max_tokens,
@@ -115,6 +120,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8080/v1/chat/completions")
     ap.add_argument("--n", type=int, default=12)
+    ap.add_argument("--model", default="local",
+                    help="served model name. llama.cpp ignores it; vLLM 404s "
+                         "unless it matches (e.g. 'hindi' for the LoRA module)")
     ap.add_argument("--max-tokens", type=int, default=64)
     args = ap.parse_args()
 
@@ -126,10 +134,10 @@ def main() -> int:
         # One throwaway turn so the prefix is resident before the cached run is
         # timed. Charging the cache-fill to turn #1 would understate the win in
         # the steady state that a conversation actually spends its life in.
-        stream_turn(args.url, prompts[0], cache, 8)
+        stream_turn(args.url, prompts[0], cache, 8, args.model)
         recs = []
         for p in prompts:
-            r = stream_turn(args.url, p, cache, args.max_tokens)
+            r = stream_turn(args.url, p, cache, args.max_tokens, args.model)
             recs.append(r)
             print(f"  ttft={r['ttft_ms']:8.1f}ms  tps={r['gen_tps']:6.1f}  "
                   f"tok={r['n_tokens']:>3}  cached={r['cached_tokens']}  "

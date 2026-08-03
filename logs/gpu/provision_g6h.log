@@ -1,0 +1,167 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.44
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 45991175
+  gpu        : RTX_4090 (CUDA 13.0)
+  price      : $0.2819/hr
+  watchdog   : 50 min
+  PROJECTED  : $0.23  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46718158
+  watchdog   : armed (pid 18899, 50 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 180s: 147.102.5.218:40072
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.126.09
+── measuring real upload throughput ────────────────────────
+  measured   : ~409 KB/s (2 MB in 5s)
+  estimate   : ~149s to push ~59 MB
+  uploading repo ...
+Warning: Permanently added '[147.102.5.218]:40072' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[147.102.5.218]:40072' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[147.102.5.218]:40072' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[147.102.5.218]:40072' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  adapter    : uploaded
+  upload verified
+Warning: Permanently added '[147.102.5.218]:40072' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+==============================================================
+ GPU GATES — 2026-08-03T17:03:05Z
+==============================================================
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.126.09, 8.9
+
+── 0. environment ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  torch 2.11.0+cu130  cuda=True  NVIDIA GeForce RTX 4090
+
+── 1. kernel numerics (G8 correctness) ─────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2791, in _run_ninja_build
+    raise RuntimeError(message) from e
+RuntimeError: Error building extension 'dequant_gemv_cuda'
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[64-128-64]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[128-256-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[256-512-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[333-1024-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_and_triton_agree_with_each_other
+5 failed, 17 passed, 1 skipped in 5.54s
+
+── 2. kernel microbenchmark (G8 speed) ─────────────────────
+   10 | #include <cusparse.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+ninja: build stopped: subcommand failed.
+
+
+==============================================================================
+2048x2048  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          0.21709    0.22426      1.00x    1014.4
+triton_fused             0.07885    0.08189      2.75x      28.9
+
+  traffic-model ceiling: 8.367x  (unfused 19.1 MB -> fused 2.3 MB)
+  ceiling vs the PyTorch baseline as written: 96.698x  (220.2 MB -> 2.3 MB)
+
+==============================================================================
+4096x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          1.06216    1.06666      1.00x     829.3
+triton_fused             0.14739    0.14950      7.21x      61.6
+
+  traffic-model ceiling: 8.394x  (unfused 76.2 MB -> fused 9.1 MB)
+  ceiling vs the PyTorch baseline as written: 97.043x  (880.8 MB -> 9.1 MB)
+
+==============================================================================
+11008x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          2.93050    2.93581      1.00x     807.8
+triton_fused             0.36803    0.36970      7.96x      66.2
+
+  traffic-model ceiling: 8.402x  (unfused 204.7 MB -> fused 24.4 MB)
+  ceiling vs the PyTorch baseline as written: 97.152x  (2367.2 MB -> 24.4 MB)
+
+wrote bench/raw/kernel_microbench.json
+
+── 3. vLLM + LoRA (G6) ─────────────────────────────────────
+  vllm 0.26.0 (from the image)
+  serving WITH the LoRA adapter (rank 8)
+  target modules: down_proj,gate_proj,in_proj_a,in_proj_b,in_proj_qkv,in_proj_z,k_proj,o_proj,out_proj,q_proj,up_proj,v_proj
+  waiting for vLLM (up to 15 min; cold start is download + load + graph capture)
+    [30s] (APIServer pid=710) INFO 08-03 17:03:56 [kernel.py:295] Final IR op priority after setting platform defaults: 
+    [60s] (EngineCore pid=942) Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to
+    [90s] (EngineCore pid=942) INFO 08-03 17:04:43 [flash_attn.py:776] Using FlashAttention version 2
+    [120s] (EngineCore pid=942) INFO 08-03 17:05:26 [gpu_model_runner.py:6396] Encoder cache will be initialized with a b
+    [150s] (EngineCore pid=942) INFO 08-03 17:05:39 [backends.py:378] Cache the graph of compile range (1, 2048) for late
+    [180s] (EngineCore pid=942) INFO 08-03 17:06:04 [monitor.py:53] torch.compile took 33.85 s in total
+    [210s] (EngineCore pid=942) INFO 08-03 17:06:58 [monitor.py:81] Initial profiling/warmup run took 53.62 s
+    [240s] (EngineCore pid=942) Capturing CUDA graphs (decode, FULL):   0%|          | 0/70 [00:00<?, ?it/s]Capturing C
+    [270s] (APIServer pid=710) INFO 08-03 17:07:58 [base.py:236] Multi-modal warmup completed in 19.333s
+  vLLM ready after 275s
+{"object":"list","data":[{"id":"Qwen/Qwen3.5-2B","object":"model","created":1785776883,"owned_by":"vllm","root":"Qwen/Qwen3.5-2B","parent":null,"max_model_len":4096,"permission":[{"id":"modelperm-a20b1de45477947a","object":"model_permission","created":1785776883,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning
+
+── 4. Mode-A latency (G3 / G5) ─────────────────────────────
+    with urllib.request.urlopen(req, timeout=300) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 404: Not Found
+
+── results written to bench/raw/ ───────────────────────────
+-rw-r--r-- 1 501 staff  11113 Aug  2 22:40 bench/raw/llamacpp_probe.json
+-rw-r--r-- 1 501 staff   2231 Aug  2 22:44 bench/raw/llamacpp_serving_sweep.json
+-rw-r--r-- 1 501 staff  30178 Aug  2 22:31 bench/raw/llm_bakeoff.json
+-rw-r--r-- 1 501 staff  46376 Aug  3 04:04 bench/raw/lora_eval.json
+-rw-r--r-- 1 501 staff   5836 Aug  2 21:56 bench/raw/tokenizer_fertility.json
+-rw-r--r-- 1 501 staff   5121 Aug  2 22:15 bench/raw/tts_bakeoff.json
+
+Fetch them with the rsync in provision.sh, then rerun:
+  python python/bench/aggregate.py
+  fetching results ...
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+
+── done. the EXIT trap will now destroy the instance. ──────
+
+── destroying instance 46718158 ──────────────────────────
+destroying instance 46718158.
+  confirmed destroyed.
+  ledger: actual $0.04 for 8 min appended to BUDGET.md
