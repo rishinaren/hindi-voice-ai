@@ -87,7 +87,7 @@ measurement was impossible, the row says so.
 | **G1** | Spoken Hindi conversation, ≥10 turns, multi-turn context | **PARTIAL** | Pipeline runs end to end: real Hindi speech in → Hindi speech out, 26.1 s of audio produced on the first run. Bounded multi-turn history implemented and unit-tested. Full ≥10-turn recorded session pending a quiet machine. | `rust/orchestrator/src/pipeline.rs`, `demo/smoke.wav` |
 | **G2** | LoRA adapter you trained, measurable win vs base | **PASS, with a documented regression** | Adapter trained locally on the M3 (**$0.00**, 200 iters, val loss **2.494 → 0.711**). On the held-out set it wins decisively on every targeted axis — **emoji 56.7 % → 0 %, markdown 33.3 % → 0 %, length 29 → 10 words, generation time halved** — and Devanagari is preserved. **But it introduces severe repetition loops in ~10 % of replies** (worst case: one word repeated **41 times**, vs the base model's worst of 2). Full detail below. | `bench/raw/lora_eval.json`, D-023 |
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL** | Mode A (vLLM on GPU) never served, so the 480 ms target is unmeasured. What *is* measured, on **119 turns** with the full §7 metric definition: **CPU-mode p50 7243 ms, p95 10356 ms**. That is 15× the target and the brief anticipated CPU being slower — but it is the honest number, and no Mode-A figure is estimated from it. | `bench/results/ablation.json` |
-| **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
+| **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — cancellation proven, cessation measured, the p95 letter misses** | **Cancellation is proven real: 0 tokens decoded after onset, 400-token cap, 30/30 trials.** Audio cessation is now measured on the real device through the real VAD/flush path (29/30 fired): acoustic onset→silence **p50 98.3 ms** — under the gate — but **p95 972 ms** (abrupt-onset subset p95 261.8 ms), because Silero under the raised echo-rejection threshold is slow to believe soft read-speech lead-ins. Detected-onset→silence, the span the orchestrator controls: **p50 5.9 ms / p95 10.5 ms**. | `bench/results/bargein/bargein.json`, `bench/results/bargein/cessation.json` |
 | **G5** | ≥3.4× speedup vs honest baseline | **MEASURED: 2.92× — target NOT met** | Full 4-row ablation finally run on a machine that passed `scripts/preflight.sh`: **119 turns**, 30 per row. **21165 ms → 7243 ms p50 = 2.92×**, short of the 3.4× target. Reported as a miss, not rounded up. The remaining bottleneck is **LLM prefill+decode on CPU**, not the parts that were optimised. | `bench/results/ablation.json`, `demo/ablation.png` |
 | **G6** | vLLM serves the LoRA in the measured path | **PARTIAL — vLLM loaded the LoRA, but no request completed** | vLLM 0.26.0 came up **healthy in 275 s with the adapter loaded** (`--enable-lora --lora-modules hindi=… --max-lora-rank 8`), which is the hard half. Then every request returned **404**: the probe hardcoded `"model": "local"`, which llama.cpp ignores and vLLM rejects. Fixed, but the rental ended first. **No generation has been served through vLLM, so no Mode-A latency exists.** | `logs/gpu/provision_g6h.log` |
 | **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
@@ -113,15 +113,38 @@ server decoded 0 further tokens every single time** — mean 0.0, max 0.0. A mut
 client would have left the server grinding to 400. This is server-side evidence,
 not the client's word for it.
 
-**Not proven (the timing clause).** "*output audio ceases ≤150 ms p95 after user
-speech onset*". What was measured is **server slot release** (p50 815 ms, p95
-1783 ms), which is a different and much slower quantity — it includes HTTP
-teardown, llama.cpp noticing the disconnect between tokens, and a 10 ms polling
-granularity. Audio cessation is client-side and near-instant by construction
-(the TTS queue is dropped synchronously and the VAD fires barge-in within
-96 ms = 2 frames × 32 ms + threshold), but **that path is not instrumented**, so
-no p95 is claimed. Calling the slot-release number the audio-cessation number
-would be exactly the kind of metric substitution §8 forbids.
+**Measured (the timing clause).** "*output audio ceases ≤150 ms p95 after user
+speech onset*". A dedicated harness (`hindi-voice bargein-cessation`) plays real
+assistant audio on the real output device, feeds real recorded Hindi speech
+into the real Silero VAD and endpointer at real-time pace, calls `flush()` from
+the detecting thread exactly as `live.rs` does, and stamps the instant the
+output callback silenced the device. 30 trials, 29 fired. Three readings, all
+reported (`cessation.json` carries the definitions and caveats):
+
+| Reading | p50 | p95 | Verdict vs ≤150 ms p95 |
+|---|---|---|---|
+| Acoustic onset → silence, all utterances | **98.3 ms** | 972.0 ms | p50 passes, **p95 fails** |
+| Same, abrupt-onset subset (n=19, criterion fixed a priori) | 90.1 ms | 261.8 ms | **still fails** |
+| *Detected* onset → silence (§7's literal trigger wording) | 5.85 ms | 10.48 ms | passes ×14 |
+
+The decomposition is the finding: **flush-to-silence is ≤10.6 ms worst case** —
+once the endpointer fires, audio stops within about one device buffer. The
+entire tail is *detection*: the corpus is read-aloud speech that eases in with
+200–900 ms of soft lead-in, and during playback the VAD threshold is
+deliberately raised to 0.65 for echo rejection, so it waits for confident
+voicing. The eval ASR confirms the slow files' lead-ins are (mostly) real quiet
+speech, so the miss is honest: this system, with this echo-rejection setting,
+does not stop within 150 ms at p95 of the *acoustic* onset of a soft-spoken
+interruption. It stops within ~100 ms of a median one and within ~11 ms of
+*deciding* the user is speaking. Measured under a deliberately adverse
+condition (competing CPU load), which can only inflate these numbers.
+
+Also from this harness: the first time real speech went through the Rust VAD
+wrapper, **the model scored ~0.001 on clear speech** — the wrapper was missing
+Silero v5's 64-sample context prefix and had been silently deaf all project
+(D-025). The fix and a real-speech regression test landed with this
+measurement; without this harness, G1's live path would have failed its first
+demo.
 
 ---
 
