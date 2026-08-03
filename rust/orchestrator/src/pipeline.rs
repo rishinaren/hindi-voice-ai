@@ -145,8 +145,27 @@ impl Pipeline {
         sink: &mut dyn AudioSink,
         cancel: CancellationToken,
     ) -> Result<TurnOutcome> {
-        let mut timer = TurnTimer::start(
-            self.turn_index, self.cfg.mode, input_source, self.cfg.vad_hangover);
+        let hangover = self.cfg.vad_hangover;
+        self.run_turn_at(audio, input_source, sink, cancel, Instant::now(), hangover)
+            .await
+    }
+
+    /// Same, but with the endpoint instant supplied by the caller.
+    ///
+    /// The live path needs this: the VAD reports the endpoint from another
+    /// thread, so `Instant::now()` here would already be late by the channel
+    /// delivery time and would understate every latency.
+    pub async fn run_turn_at(
+        &mut self,
+        audio: &[f32],
+        input_source: InputSource,
+        sink: &mut dyn AudioSink,
+        cancel: CancellationToken,
+        endpoint_at: Instant,
+        hangover: std::time::Duration,
+    ) -> Result<TurnOutcome> {
+        let mut timer = TurnTimer::start_at(
+            self.turn_index, self.cfg.mode, input_source, hangover, endpoint_at);
         self.turn_index += 1;
 
         // ---- ASR ---------------------------------------------------------

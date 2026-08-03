@@ -100,7 +100,25 @@ impl TurnTimer {
         input_source: InputSource,
         hangover: Duration,
     ) -> Self {
-        let now = Instant::now();
+        Self::start_at(turn_index, mode, input_source, hangover, Instant::now())
+    }
+
+    /// Start a turn whose endpoint happened at a known earlier instant.
+    ///
+    /// The live path needs this. The VAD runs on its own thread and reports the
+    /// endpoint over a channel, so by the time the pipeline sees it, some
+    /// milliseconds of channel delivery and scheduling have already elapsed.
+    /// Calling `Instant::now()` here would silently subtract that delay from
+    /// every measurement — reporting a latency the system never achieved. So t0
+    /// is captured where the event actually occurred and carried across.
+    pub fn start_at(
+        turn_index: u32,
+        mode: Mode,
+        input_source: InputSource,
+        hangover: Duration,
+        endpoint_at: Instant,
+    ) -> Self {
+        let now = endpoint_at;
         Self {
             turn_index,
             mode,

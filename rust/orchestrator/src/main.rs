@@ -59,6 +59,39 @@ enum Command {
         #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
         tts_url: String,
     },
+    /// Live spoken conversation: microphone in, speaker out, nothing typed.
+    ///
+    /// This is the G1 path. Barge-in is live: talk over the assistant and it
+    /// stops and cancels generation.
+    Converse {
+        #[arg(long, default_value = "0", help = "stop after N turns; 0 = until Ctrl-C")]
+        turns: usize,
+        /// Substring of the input device name. On the build machine the default
+        /// input is a Bluetooth headset whose radio adds 120–180 ms that our
+        /// measurement point cannot see, so demos pass the built-in mic.
+        #[arg(long)]
+        input_device: Option<String>,
+        #[arg(long)]
+        output_device: Option<String>,
+        #[arg(long, default_value = "bench/results/latency_live.jsonl")]
+        out: PathBuf,
+        #[arg(long, default_value = "models/onnx/silero/silero_vad.onnx")]
+        vad_model: PathBuf,
+        #[arg(long, default_value = "models/onnx/indicconformer_hi/model.onnx")]
+        asr_model: PathBuf,
+        #[arg(long, default_value = "models/onnx/indicconformer_hi/vocab.txt")]
+        asr_vocab: PathBuf,
+        #[arg(long, default_value = "http://127.0.0.1:8080/v1/chat/completions")]
+        llm_url: String,
+        #[arg(long, default_value = "http://127.0.0.1:8090/synth")]
+        tts_url: String,
+        #[arg(long, default_value = "4")]
+        asr_threads: usize,
+        /// VAD silence before end-of-speech. Charged honestly to
+        /// `end_of_speech_inclusive_ms`.
+        #[arg(long, default_value = "320")]
+        hangover_ms: u32,
+    },
     /// Run turns from recorded WAVs and write the metrics JSONL.
     Replay {
         /// Directory of 16 kHz mono WAVs, or a manifest TSV with a `path` column.
@@ -159,6 +192,14 @@ async fn main() -> Result<()> {
     match Cli::parse().cmd {
         Command::Devices => devices(),
         Command::Check { llm_url, tts_url } => check(llm_url, tts_url).await,
+        Command::Converse {
+            turns, input_device, output_device, out, vad_model, asr_model,
+            asr_vocab, llm_url, tts_url, asr_threads, hangover_ms,
+        } => {
+            converse_cmd(turns, input_device, output_device, out, vad_model,
+                         asr_model, asr_vocab, llm_url, tts_url, asr_threads,
+                         hangover_ms).await
+        }
         Command::Replay {
             audio_dir, out, wav_out, turns, ablation, asr_model, asr_vocab,
             llm_url, tts_url, asr_threads, reset_every,
@@ -167,6 +208,44 @@ async fn main() -> Result<()> {
                    llm_url, tts_url, asr_threads, reset_every).await
         }
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn converse_cmd(
+    turns: usize, input_device: Option<String>, output_device: Option<String>,
+    out: PathBuf, vad_model: PathBuf, asr_model: PathBuf, asr_vocab: PathBuf,
+    llm_url: String, tts_url: String, asr_threads: usize, hangover_ms: u32,
+) -> Result<()> {
+    use hindi_voice_orchestrator::{
+        live::{converse, ensure_models, start_audio},
+        vad::VadConfig,
+        TTS_SAMPLE_RATE,
+    };
+
+    ensure_models(&vad_model, &asr_model)?;
+    println!("── live Hindi conversation ─────────────────────────────────");
+
+    let t0 = Instant::now();
+    let asr = IndicConformer::new(&asr_model, &asr_vocab, asr_threads)
+        .context("loading ASR")?;
+    let llm = LlmClient::new(LlmConfig { url: llm_url, cache_prompt: true,
+                                         ..Default::default() })?;
+    let tts = TtsClient::new(TtsConfig { url: tts_url, ..Default::default() })?;
+    println!("  models loaded  : {:.2}s", t0.elapsed().as_secs_f64());
+
+    let vad_cfg = VadConfig { hangover_ms, ..Default::default() };
+    let cfg = PipelineConfig {
+        vad_hangover: Duration::from_millis(hangover_ms as u64),
+        ..Default::default()
+    };
+    let pipe = Pipeline::new(asr, llm, tts, SYSTEM_HI, cfg);
+
+    // The speaker must be created here and stay on this thread: a cpal Stream
+    // is not Send on CoreAudio. The VAD thread receives only the Send handle.
+    let h = start_audio(vad_model, input_device, output_device, vad_cfg,
+                        TTS_SAMPLE_RATE)?;
+    let writer = MetricsWriter::create(&out)?;
+    converse(pipe, h.speaker, h.events, writer, turns).await
 }
 
 fn devices() -> Result<()> {
