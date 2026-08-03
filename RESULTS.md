@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| Date | 2026-08-02 |
+| Date | 2026-08-03 |
 | Machine | **L1** — Apple M3, 8 cores (4 performance + 4 efficiency), 16 GiB unified memory, macOS 26.5.2 |
 | GPU | **None.** No NVIDIA, no CUDA. Apple integrated (Metal) only. |
-| Spend | **$0.18** of the $7.00 cap (one 62-min RTX 4090 rental) |
+| Spend | **$0.36** of the $7.00 cap (four RTX 4090 rentals; one productive, three diagnostic) |
 | Repo | see `git log`; every table names the script that regenerates it |
 
 > ### Read this first — two things shape every number below
@@ -21,15 +21,16 @@
 > run. Every GPU number here comes from that rental. Nothing is estimated,
 > extrapolated, or taken from a datasheet.
 >
-> **2. The build machine was shared with another active workload.** Partway
-> through, the host was found to be running a separate project's
-> `uvicorn` server and a `parc.ingest.pull --concurrency 14` ingestion job, with
-> a 15-minute load average of **14.38 on 8 cores** and **11.1 GB of swap in
-> use**. The effect is not subtle: the same model measured **TTFT p50 of 754 ms,
-> 956 ms, and 1752 ms** on identical input in three runs. Latency figures taken
-> under that contention are labelled, and the ones that matter were re-taken on
-> a quiet machine. Where a clean re-measurement has not yet happened, the row
-> says **CONTENDED** rather than quoting a number I cannot defend.
+> **2. The build machine was shared, and the headline numbers waited for it.**
+> For most of this build the host was also running a separate project — at one
+> point a `parc.ingest.pull --concurrency 14` job with a 15-minute load average
+> of **14.38 on 8 cores** and **11.1 GB of swap in use**. The effect was not
+> subtle: the same model measured **TTFT p50 of 754 ms, 956 ms, and 1752 ms** on
+> identical input across three runs. Rather than publish a table that would
+> really be measuring run order, `scripts/preflight.sh` was written to gate on
+> load *stability*, memory, competing processes, thermal throttling and AC
+> power. **The 119-turn ablation in §D was run only once that check passed**, and
+> it reports what it measured — including a target that was missed.
 
 ---
 
@@ -62,7 +63,7 @@
 | **Offline stack on disk** | **≈1.92 GB** | ASR 592 MB + LLM 1222 MB + TTS 114 MB + VAD 2.3 MB |
 | **Peak RAM, CPU mode** | 1.33 GB (LLM) + ~0.6 GB (ASR/TTS) | measured `peak_memory` |
 | **Model quantization** | 4-bit throughout: Q4_K_M (LLM), `uint8f16` (TTS) | |
-| **Total spend** | **$0.18 / $7.00** | one RTX 4090 rental, 62 min, destroyed |
+| **Total spend** | **$0.36 / $7.00** | 4 rentals, all destroyed; 0 instances left running |
 
 ### Numbers that are *not* here, and why
 
@@ -85,7 +86,7 @@ measurement was impossible, the row says so.
 |---|---|---|---|---|
 | **G1** | Spoken Hindi conversation, ≥10 turns, multi-turn context | **PARTIAL** | Pipeline runs end to end: real Hindi speech in → Hindi speech out, 26.1 s of audio produced on the first run. Bounded multi-turn history implemented and unit-tested. Full ≥10-turn recorded session pending a quiet machine. | `rust/orchestrator/src/pipeline.rs`, `demo/smoke.wav` |
 | **G2** | LoRA adapter you trained, measurable win vs base | **PASS, with a documented regression** | Adapter trained locally on the M3 (**$0.00**, 200 iters, val loss **2.494 → 0.711**). On the held-out set it wins decisively on every targeted axis — **emoji 56.7 % → 0 %, markdown 33.3 % → 0 %, length 29 → 10 words, generation time halved** — and Devanagari is preserved. **But it introduces severe repetition loops in ~10 % of replies** (worst case: one word repeated **41 times**, vs the base model's worst of 2). Full detail below. | `bench/raw/lora_eval.json`, D-023 |
-| **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
+| **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL** | Mode A (vLLM on GPU) never served, so the 480 ms target is unmeasured. What *is* measured, on **119 turns** with the full §7 metric definition: **CPU-mode p50 7243 ms, p95 10356 ms**. That is 15× the target and the brief anticipated CPU being slower — but it is the honest number, and no Mode-A figure is estimated from it. | `bench/results/ablation.json` |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
 | **G5** | ≥3.4× speedup vs honest baseline | **MEASURED: 2.92× — target NOT met** | Full 4-row ablation finally run on a machine that passed `scripts/preflight.sh`: **119 turns**, 30 per row. **21165 ms → 7243 ms p50 = 2.92×**, short of the 3.4× target. Reported as a miss, not rounded up. The remaining bottleneck is **LLM prefill+decode on CPU**, not the parts that were optimised. | `bench/results/ablation.json`, `demo/ablation.png` |
 | **G6** | vLLM serves the LoRA in the measured path | **FAIL (not yet run)** | No longer blocked — a GPU is now reachable. The run failed on logistics, not capability: `pip install vllm` did not complete inside the 75-minute rental. `provision.sh` now uses the `vllm/vllm-openai` base image so vLLM is preinstalled. Needs one more ~20-minute rental (~$0.10). | `scripts/gpu/run_gpu_gates.sh` |
