@@ -129,3 +129,44 @@ base model download failed:
   hf jobs run python:3.12 python -c 'print("Hello!")'
   hf --help
 [0m
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD Ryzen 7 5700G with Radeon Graphics
+16
+               total        used        free      shared  buff/cache   available
+Mem:              61           8          45           0           7          52
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~25 MB/s (25 MB in 1s)
+  [download_probe: 1s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: misaki 0.9.4 does not provide the extra 'hi'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 140s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+  built rust/orchestrator/target/release/hindi-voice-orchestrator  (ORT_DYLIB_PATH=/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0)
+  [downloads_and_build: 98s]
+  AWQ repo unavailable (Qwen/Qwen3.5-2B-AWQ) — 4-bit row will try bitsandbytes
+
+── LoRA merge ──────────────────────────────────────────
+  +lora  : 'नमस्ते! धन्यवाद, मैं ठीक हूँ।\n\nआप कैसे हैं? क्या मैं आपकी कि'
+merging ...
+  merged : 'नमस्ते! धन्यवाद, मैं ठीक हूँ।\n\nआप कैसे हैं? क्या मैं आपकी कि'
+WARNING: merged output equals base output on the probe prompt — verify the adapter actually loaded
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.21s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.21s/it]
+saved merged model to /workspace/merged
+  [merge: 12s]
+
+── TTS service (Kokoro, CUDA, fp32 variant) ──────────────────────────────────────────
+TTS never came up — last log:
+  File "/workspace/voice/python/tts_service.py", line 56, in __init__
+    from misaki import espeak
+  File "/opt/conda/lib/python3.11/site-packages/misaki/espeak.py", line 1, in <module>
+    from phonemizer.backend.espeak.wrapper import EspeakWrapper
+ModuleNotFoundError: No module named 'phonemizer'

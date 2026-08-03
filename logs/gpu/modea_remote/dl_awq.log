@@ -1,15 +1,4 @@
-/opt/conda/lib/python3.11/site-packages/huggingface_hub/constants.py:298: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
-  warnings.warn(
-[33mWarning: `huggingface-cli` is deprecated and no longer works. Use `hf` instead.
-[0m
-[90mHint: `hf` is already installed! Use it directly.
-[0m
-[90mHint: Examples:
-  hf auth login
-  hf download unsloth/gemma-4-31B-it-GGUF
-  hf upload my-cool-model . .
-  hf models ls --search "gemma"
-  hf repos ls --format json
-  hf jobs run python:3.12 python -c 'print("Hello!")'
-  hf --help
-[0m
+[1m[31mError: Model 'Qwen/Qwen3.5-2B-AWQ' not found.
+If the repo is private, make sure you are authenticated and your token has the required permissions.
+If the repo does not exist, create it with: hf repos create Qwen/Qwen3.5-2B-AWQ[0m
+[90mHint: set HF_DEBUG=1 as environment variable for full traceback.[0m

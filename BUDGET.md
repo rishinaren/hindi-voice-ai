@@ -84,3 +84,4 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | — | 2026-08-03T21:58:33Z | vast.ai | RTX_4090 (offer 40197460) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
 | — | 2026-08-03T22:14:55Z | vast.ai | RTX_4090 (instance 46739910) | $0.2860 | destroyed after 16 min | $0.08 | (update running total) |
 | — | 2026-08-03T22:17:10Z | vast.ai | RTX_4090 (offer 40361337) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
+| — | 2026-08-03T22:24:51Z | vast.ai | RTX_4090 (instance 46740788) | $0.2860 | destroyed after 7 min | $0.03 | (update running total) |

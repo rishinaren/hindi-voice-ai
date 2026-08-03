@@ -76,8 +76,13 @@ apt-get install -y -qq espeak-ng rsync build-essential pkg-config libssl-dev \
 $PY -m pip install -q --upgrade pip 2>&1 | tail -1
 # One resolved set, pinned where it matters. vllm==0.26.0 is the version that
 # already demonstrated loading this adapter on rental 9.
+# misaki's [hi] extra does not exist in 0.9.4 (pip warned on every attempt;
+# attempt 11 finally paid for it when tts_service.py hit "No module named
+# 'phonemizer'"). The local venv satisfies the import via phonemizer-fork, so
+# install exactly what works locally, pinned.
 $PY -m pip install -q "vllm==0.26.0" peft accelerate "huggingface_hub[hf_transfer]" \
-    onnxruntime-gpu soundfile "misaki[hi]" num2words 2>&1 | tail -2 || \
+    onnxruntime-gpu soundfile "misaki==0.9.4" "phonemizer-fork==3.3.2" \
+    "espeakng-loader==0.2.4" num2words 2>&1 | tail -2 || \
   { echo "pip install failed"; exit 1; }
 step_end pip
 # huggingface_hub 1.x REMOVED `huggingface-cli` (it prints a deprecation

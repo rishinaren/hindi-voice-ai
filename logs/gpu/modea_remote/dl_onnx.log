@@ -1,9 +1,7 @@
-/opt/conda/lib/python3.11/site-packages/huggingface_hub/constants.py:298: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
-  warnings.warn(
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 → Silero VAD v5 (MIT)  (~2 MB)
 → IndicConformer Hindi ASR (MIT)  (~620 MB)
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:03,  1.60it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:02,  2.13it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:01<00:01,  2.65it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:14<00:08,  4.32s/it]Fetching 7 files:  86%|████████▌ | 6/7 [00:16<00:03,  3.38s/it]Fetching 7 files: 100%|██████████| 7/7 [00:18<00:00,  3.22s/it]Fetching 7 files: 100%|██████████| 7/7 [00:18<00:00,  2.70s/it]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  4.20it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:01,  3.53it/s]Fetching 7 files:  57%|█████▋    | 4/7 [00:00<00:00,  5.20it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:02<00:01,  1.77it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:29<00:08,  8.72s/it]Fetching 7 files: 100%|██████████| 7/7 [00:39<00:00,  9.02s/it]Fetching 7 files: 100%|██████████| 7/7 [00:39<00:00,  5.59s/it]
 → Qwen3.5-2B Q4_K_M (Apache-2.0)  (~1280 MB)
 → Kokoro TTS uint8f16 (Apache-2.0)  (~114 MB)
 → Kokoro tokenizer  (~1 MB)

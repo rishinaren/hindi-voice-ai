@@ -1,0 +1,13 @@
+loading Kokoro (model, providers=cuda) ...
+Traceback (most recent call last):
+  File "/workspace/voice/python/tts_service.py", line 276, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/voice/python/tts_service.py", line 259, in main
+    Handler.tts = KokoroTTS(args.variant, args.threads, args.providers)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/voice/python/tts_service.py", line 56, in __init__
+    from misaki import espeak
+  File "/opt/conda/lib/python3.11/site-packages/misaki/espeak.py", line 1, in <module>
+    from phonemizer.backend.espeak.wrapper import EspeakWrapper
+ModuleNotFoundError: No module named 'phonemizer'
