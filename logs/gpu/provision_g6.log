@@ -1,0 +1,149 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.79
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 44386438
+  gpu        : RTX_4090 (CUDA 13.2)
+  price      : $0.2956/hr
+  watchdog   : 35 min
+  PROJECTED  : $0.17  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46663559
+  watchdog   : armed (pid 92138, 35 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 100s: 154.64.230.67:20418
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 49140 MiB, 595.71.05
+  uploading repo ...
+Warning: Permanently added '[154.64.230.67]:20418' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[154.64.230.67]:20418' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[154.64.230.67]:20418' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  upload verified
+Warning: Permanently added '[154.64.230.67]:20418' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+==============================================================
+ GPU GATES — 2026-08-03T02:44:06Z
+==============================================================
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4090, 49140 MiB, 595.71.05, 8.9
+
+── 0. environment ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  torch 2.11.0+cu130  cuda=True  NVIDIA GeForce RTX 4090
+
+── 1. kernel numerics (G8 correctness) ─────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/cpp_extension.py", line 2791, in _run_ninja_build
+    raise RuntimeError(message) from e
+RuntimeError: Error building extension 'dequant_gemv_cuda'
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[64-128-64]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[128-256-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[256-512-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_matches_reference[333-1024-128]
+FAILED kernels/tests/test_dequant_gemv.py::test_cuda_and_triton_agree_with_each_other
+5 failed, 17 passed, 1 skipped in 8.47s
+
+── 2. kernel microbenchmark (G8 speed) ─────────────────────
+   10 | #include <cusparse.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+ninja: build stopped: subcommand failed.
+
+
+==============================================================================
+2048x2048  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          0.24371    0.26214      1.00x     903.6
+triton_fused             0.10339    0.15872      2.36x      22.0
+
+  traffic-model ceiling: 8.367x  (unfused 19.1 MB -> fused 2.3 MB)
+  ceiling vs the PyTorch baseline as written: 96.698x  (220.2 MB -> 2.3 MB)
+
+==============================================================================
+4096x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          1.07110    1.08237      1.00x     822.4
+triton_fused             0.16486    0.22426      6.50x      55.1
+
+  traffic-model ceiling: 8.394x  (unfused 76.2 MB -> fused 9.1 MB)
+  ceiling vs the PyTorch baseline as written: 97.043x  (880.8 MB -> 9.1 MB)
+
+==============================================================================
+11008x4096  (group_size=128)
+==============================================================================
+impl                   median ms     p95 ms   speedup      GB/s
+------------------------------------------------------------------------------
+pytorch_unfused          2.94298    2.97165      1.00x     804.4
+triton_fused             0.37376    0.37786      7.87x      65.2
+
+  traffic-model ceiling: 8.402x  (unfused 204.7 MB -> fused 24.4 MB)
+  ceiling vs the PyTorch baseline as written: 97.152x  (2367.2 MB -> 24.4 MB)
+
+wrote bench/raw/kernel_microbench.json
+
+── 3. vLLM + LoRA (G6) ─────────────────────────────────────
+  vllm 0.26.0 (from the image)
+  no PEFT adapter at models/adapters/hindi-voice-lora-peft — serving the base model.
+  (convert the MLX adapter first: python python/lora/convert_adapter.py)
+  waiting for vLLM..........................................................................................
+
+── 4. Mode-A latency (G3 / G5) ─────────────────────────────
+    with urllib.request.urlopen(req, timeout=300) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+
+── results written to bench/raw/ ───────────────────────────
+-rw-r--r-- 1 501 staff   3175 Aug  3 02:45 bench/raw/kernel_microbench.json
+-rw-r--r-- 1 501 staff  11113 Aug  2 22:40 bench/raw/llamacpp_probe.json
+-rw-r--r-- 1 501 staff   2231 Aug  2 22:44 bench/raw/llamacpp_serving_sweep.json
+-rw-r--r-- 1 501 staff  30178 Aug  2 22:31 bench/raw/llm_bakeoff.json
+-rw-r--r-- 1 501 staff   5836 Aug  2 21:56 bench/raw/tokenizer_fertility.json
+-rw-r--r-- 1 501 staff   5121 Aug  2 22:15 bench/raw/tts_bakeoff.json
+
+Fetch them with the rsync in provision.sh, then rerun:
+  python python/bench/aggregate.py
+  fetching results ...
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+
+── done. the EXIT trap will now destroy the instance. ──────
+
+── destroying instance 46663559 ──────────────────────────
+destroying instance 46663559.
+  confirmed destroyed.
+  ledger: actual $0.04 for 9 min appended to BUDGET.md

@@ -1,0 +1,27 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.73
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 45717745
+  gpu        : RTX_4090 (CUDA 13.2)
+  price      : $0.2851/hr
+  watchdog   : 45 min
+  PROJECTED  : $0.21  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46664465
+  watchdog   : armed (pid 93414, 45 min)
+
+── waiting for SSH ─────────────────────────────────────────
+
+SSH refused the key. Register a public key on the account:
+
+    vastai create ssh-key "$(cat ~/.ssh/id_ed25519.pub)"
+
+or paste it at https://cloud.vast.ai/manage-keys/ (SSH Keys).
+
+── destroying instance 46664465 ──────────────────────────
+destroying instance 46664465.
+  confirmed destroyed.
+  ledger: actual $0.00 for 0 min appended to BUDGET.md

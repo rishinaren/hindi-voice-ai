@@ -8,7 +8,7 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Running total: **$0.18 / $7.00**
+## Running total: **$0.36 / $7.00**
 
 *(Convenience summary — the ledger table at the bottom is the source of truth.)*
 
@@ -56,3 +56,8 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | 4 | 2026-08-03T01:54Z | vast.ai | — | — | Credential added by operator; $5.00 credit on account. **Dry-run only** — cheapest qualifying RTX 4090 was $0.2947/hr, CUDA 12.8. No instance created. | $0.00 | **$0.00** |
 | 5 | 2026-08-03T01:56:41Z | vast.ai | RTX_4090 (instance 46660828) | $0.2594 | **Aborted run.** SSH failed (no SSH key registered on the account). The script's automatic destroy ALSO failed — `vastai destroy instance` prompts `[y/N]` and aborted on EOF — so the instance was destroyed manually ~2 min later. Both bugs fixed: `-y` flag, and a real SSH-readiness probe. | ~$0.01 | **~$0.01** |
 | 6 | 2026-08-03T02:10Z | vast.ai | RTX 4090 (instance 46661518) | $0.2594–0.30/hr | **G8 MEASURED.** ~62 min: kernel numerics 22/22 pass, µbenchmark across 3 shapes. Two hardware-only bugs found and fixed. vLLM (G6) did not finish — `pip install vllm` at runtime is too slow; use a vLLM base image next time. Instance destroyed. | $0.17 | **$0.18** |
+| — | 2026-08-03T02:39:01Z | vast.ai | RTX_4090 (instance 46663268) | $0.2947 | destroyed after 1 min | $0.00 | (update running total) |
+| — | 2026-08-03T02:41:08Z | vast.ai | RTX_4090 (instance 46663390) | $0.2594 | destroyed after 1 min | $0.00 | (update running total) |
+| — | 2026-08-03T02:51:37Z | vast.ai | RTX_4090 (instance 46663559) | $0.2956 | destroyed after 9 min | $0.04 | (update running total) |
+| — | 2026-08-03T02:55:03Z | vast.ai | RTX_4090 (instance 46664465) | $0.2851 | destroyed after 0 min | $0.00 | (update running total) |
+| 7 | 2026-08-03T02:40–03:25Z | vast.ai | RTX 4090 ×3 (46663268, 46663559, 46664837) | $0.26–0.29/hr | **G6 attempts — not achieved.** Four distinct blockers found and fixed: `/workspace` missing on the vLLM image; macOS rsync 2.6.9 rejecting `--info`; a transient SSH key refusal treated as fatal; `--disable-log-requests` removed in vLLM 0.26. Final blocker is host-side: a host advertising CUDA 13.2 has a **12.2 driver**, and the vLLM image ships CUDA 13.0 → `CUDA error 804`. Offer filter now requires CUDA ≥ 12.8. | $0.09 | **$0.36** |

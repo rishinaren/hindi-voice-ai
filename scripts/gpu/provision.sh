@@ -30,6 +30,13 @@ REPO_ROOT="$(pwd)"
 
 MAX_MINUTES="${MAX_MINUTES:-90}"
 MAX_PRICE="${MAX_PRICE:-0.40}"       # $/hr ceiling; §5 targets ~$0.29-0.40
+# Minimum host CUDA/driver version. 12.1 was too permissive and cost a run: a
+# host advertising "CUDA 13.2" turned out to have a 12.2 DRIVER (12020), and the
+# vllm/vllm-openai image ships CUDA 13.0. The container's forward-compat libs
+# then fail with:
+#   CUDA error 804: forward compatibility was attempted on non supported HW
+# The image needs a driver at least as new as its own toolkit, so filter on it.
+MIN_CUDA="${MIN_CUDA:-12.8}"
 GPU_NAME="${GPU_NAME:-RTX_4090}"
 DRY_RUN=0
 while [[ $# -gt 0 ]]; do
@@ -148,7 +155,7 @@ STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "── searching for an interruptible $GPU_NAME under \$$MAX_PRICE/hr ──"
 OFFERS="$(vastai search offers \
   "reliability > 0.98 num_gpus=1 gpu_name=$GPU_NAME dph_total < $MAX_PRICE \
-   cuda_vers >= 12.1 inet_down > 200 disk_space > 40" \
+   cuda_vers >= ${MIN_CUDA:-12.8} inet_down > 200 disk_space > 40" \
   --order 'dph_total' --raw 2>/dev/null)"
 
 OFFER_ID="$(printf '%s' "$OFFERS" | helper pick-offer)"
@@ -236,15 +243,24 @@ echo "── waiting for SSH ─────────────────
 # refused/timeout means still booting; "Permission denied" means no SSH key is
 # registered on the account, which no amount of waiting will fix.
 SSH_READY=0
+DENIED_STREAK=0
+# vast.ai's own login banner says: "If authentication fails, try again after a
+# few seconds, and double check your ssh key." Account keys take a moment to
+# propagate to a freshly booted instance, so a single "Permission denied" is
+# NOT proof the key is missing — treating it as fatal killed a run whose key
+# was registered and had already worked on two earlier instances.
+#
+# So: retry, and only give up after DENIED_LIMIT consecutive refusals, which
+# distinguishes "still propagating" from "genuinely no key on the account".
+DENIED_LIMIT=8
 for i in $(seq 1 60); do
   SSH_URL="$(vastai ssh-url "$INSTANCE_ID" 2>/dev/null)"
   if [[ "$SSH_URL" == ssh://* ]]; then
     HOST="$(echo "$SSH_URL" | sed -E 's|ssh://[^@]+@([^:]+):.*|\1|')"
     PORT="$(echo "$SSH_URL" | sed -E 's|.*:([0-9]+)$|\1|')"
-    # Check the EXIT CODE, not the output. vast.ai's sshd prints a welcome
-    # banner ("Welcome to vast.ai ... Have fun!") to stderr on every successful
-    # login, so a `[[ -z "$PROBE" ]]` test never fires and the loop spins until
-    # it times out on a host that has been reachable the whole time.
+    # Check the EXIT CODE, not the output: vast.ai's sshd prints a welcome
+    # banner to stderr on every successful login, so an empty-output test never
+    # fires and the loop spins against a reachable host.
     if ssh -p "$PORT" -o ConnectTimeout=6 -o BatchMode=yes \
            -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
            "root@$HOST" true >/dev/null 2>&1; then
@@ -255,13 +271,16 @@ for i in $(seq 1 60); do
                  "root@$HOST" true 2>&1)"
     case "$PROBE" in
       *"Permission denied"*|*"publickey"*)
-        echo >&2
-        echo "SSH refused the key. Register a public key on the account:" >&2
-        echo >&2
-        echo "    vastai create ssh-key \"\$(cat ~/.ssh/id_ed25519.pub)\"" >&2
-        echo >&2
-        echo "or paste it at https://cloud.vast.ai/manage-keys/ (SSH Keys)." >&2
-        exit 1 ;;
+        DENIED_STREAK=$((DENIED_STREAK+1))
+        echo "  key refused (${DENIED_STREAK}/${DENIED_LIMIT}) — retrying, keys can lag instance boot"
+        if (( DENIED_STREAK >= DENIED_LIMIT )); then
+          echo >&2
+          echo "SSH refused the key ${DENIED_LIMIT} times running. Register one:" >&2
+          echo "    vastai create ssh-key \"\$(cat ~/.ssh/id_ed25519.pub)\"" >&2
+          echo "or paste it at https://cloud.vast.ai/manage-keys/ (SSH Keys)." >&2
+          exit 1
+        fi ;;
+      *) DENIED_STREAK=0 ;;
     esac
   fi
   sleep 10
@@ -275,10 +294,28 @@ echo "── running the GPU gates ───────────────
 $SSH 'nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv' 2>&1 | tail -3
 
 echo "  uploading repo ..."
-rsync -az -e "ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-  --exclude '.venv' --exclude 'models' --exclude 'target' --exclude '.git' \
-  --exclude 'data/fleurs_hi/audio' \
-  "$REPO_ROOT/" "root@$HOST:/workspace/voice/" 2>&1 | tail -2
+# The remote directory must exist first. Base images differ: the PyTorch image
+# ships a /workspace, the vllm/vllm-openai image does not, and rsync will not
+# create a multi-level destination on its own. The first run against the vLLM
+# image failed here and the error was then SWALLOWED by `| tail -2`, so the
+# script sailed on and reported "No such file or directory" from the ssh step
+# instead — a confusing symptom two stages downstream of the cause.
+$SSH 'mkdir -p /workspace/voice' || { echo "cannot create remote dir" >&2; exit 1; }
+
+# NB: no --info=stats1. macOS ships openrsync / "rsync 2.6.9 compatible" from
+# 2006, which predates --info and answers with a usage dump instead of an error
+# message. Stick to flags that existed in 2.6.9.
+if ! rsync -az \
+    -e "ssh -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+    --exclude '.venv' --exclude 'models' --exclude 'target' --exclude '.git' \
+    --exclude 'data/fleurs_hi/audio' \
+    "$REPO_ROOT/" "root@$HOST:/workspace/voice/"; then
+  echo "UPLOAD FAILED — aborting before wasting rental time" >&2
+  exit 1
+fi
+$SSH 'test -f /workspace/voice/scripts/gpu/run_gpu_gates.sh' \
+  || { echo "upload looked fine but the gate script is missing" >&2; exit 1; }
+echo "  upload verified"
 
 $SSH 'bash /workspace/voice/scripts/gpu/run_gpu_gates.sh' 2>&1 | tee "$LOGDIR/gpu_gates.log"
 

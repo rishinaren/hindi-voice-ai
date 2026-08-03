@@ -50,7 +50,7 @@ MODEL="${VLLM_MODEL:-Qwen/Qwen3.5-2B}"
 ADAPTER="models/adapters/hindi-voice-lora-peft"
 
 VLLM_ARGS=(--model "$MODEL" --max-model-len 4096 --gpu-memory-utilization 0.85
-           --port 8080 --disable-log-requests)
+           --port 8080)
 if [[ -d "$ADAPTER" ]]; then
   VLLM_ARGS+=(--enable-lora --lora-modules "hindi=$ADAPTER" --max-lora-rank 16)
   echo "  serving WITH the LoRA adapter"
@@ -64,19 +64,39 @@ nohup python3 -m vllm.entrypoints.openai.api_server "${VLLM_ARGS[@]}" \
 VLLM_PID=$!
 trap 'kill $VLLM_PID 2>/dev/null' EXIT
 
-echo -n "  waiting for vLLM"
-for i in $(seq 1 90); do
-  curl -s -m 2 http://127.0.0.1:8080/health >/dev/null 2>&1 && { echo " ready"; break; }
-  echo -n "."; sleep 4
+# 6 minutes was not enough and cost a whole rental. vLLM's cold start is
+# model download + weight load + CUDA graph capture, and on a fresh instance
+# that is comfortably 8-12 minutes for a 2B model. Wait 15, and print what it
+# is actually doing every 30 s so a stall is distinguishable from progress —
+# a silent dot-loop tells you nothing when it expires.
+echo "  waiting for vLLM (up to 15 min; cold start is download + load + graph capture)"
+VLLM_UP=0
+for i in $(seq 1 180); do
+  if curl -s -m 2 http://127.0.0.1:8080/health >/dev/null 2>&1; then
+    VLLM_UP=1; echo "  vLLM ready after $((i*5))s"; break
+  fi
+  if (( i % 6 == 0 )); then
+    echo "    [$((i*5))s] $(tail -1 /tmp/vllm.log 2>/dev/null | cut -c1-110)"
+  fi
+  sleep 5
 done
+if [[ "$VLLM_UP" != "1" ]]; then
+  echo "  vLLM did not come up. Last 15 lines:"
+  tail -15 /tmp/vllm.log 2>/dev/null | sed 's/^/    /'
+  echo "  skipping Mode-A latency (G3/G5)."
+fi
 curl -s http://127.0.0.1:8080/v1/models | head -c 400; echo
 
 echo
 echo "── 4. Mode-A latency (G3 / G5) ─────────────────────────────"
+if [[ "${VLLM_UP:-0}" != "1" ]]; then
+  echo "  skipped — vLLM never became healthy."
+else
 # The same probe used for the CPU path, pointed at vLLM. Identical prompts and
 # identical metric definitions, so the two modes are directly comparable.
 python3 python/bench/llamacpp_probe.py \
   --url http://127.0.0.1:8080/v1/chat/completions --n 30 2>&1 | tail -20
+fi
 
 echo
 echo "── results written to bench/raw/ ───────────────────────────"

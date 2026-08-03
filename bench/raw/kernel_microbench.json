@@ -1,6 +1,6 @@
 {
   "device": "NVIDIA GeForce RTX 4090",
-  "peak_bw_gbs": null,
+  "peak_bw_gbs": 1008.096,
   "shapes": {
     "2048x2048": {
       "n": 2048,
@@ -18,31 +18,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 0.22528,
-          "p95_ms": 0.23552,
-          "min_ms": 0.222208,
+          "median_ms": 0.243712,
+          "p95_ms": 0.262144,
+          "min_ms": 0.227328,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 220217344,
-          "achieved_gbs": 977.5
+          "achieved_gbs": 903.6
         },
         "triton_fused": {
-          "median_ms": 0.08704,
-          "p95_ms": 0.093184,
-          "min_ms": 0.084992,
+          "median_ms": 0.103392,
+          "p95_ms": 0.15872,
+          "min_ms": 0.068608,
           "iters": 200,
-          "speedup_vs_unfused": 2.588,
+          "speedup_vs_unfused": 2.357,
           "bytes_moved": 2277376,
-          "achieved_gbs": 26.2
-        },
-        "cuda_fused": {
-          "median_ms": 0.018432,
-          "p95_ms": 0.019296,
-          "min_ms": 0.017408,
-          "iters": 200,
-          "speedup_vs_unfused": 12.222,
-          "bytes_moved": 2277376,
-          "achieved_gbs": 123.6
+          "achieved_gbs": 22.0
         }
       },
       "ceiling_from_traffic_model": 8.367,
@@ -64,31 +55,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 1.035264,
-          "p95_ms": 1.041408,
-          "min_ms": 1.029088,
+          "median_ms": 1.071104,
+          "p95_ms": 1.082368,
+          "min_ms": 1.048576,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 880836608,
-          "achieved_gbs": 850.8
+          "achieved_gbs": 822.4
         },
         "triton_fused": {
-          "median_ms": 0.154624,
-          "p95_ms": 0.155648,
-          "min_ms": 0.1536,
+          "median_ms": 0.164864,
+          "p95_ms": 0.224256,
+          "min_ms": 0.149664,
           "iters": 200,
-          "speedup_vs_unfused": 6.695,
+          "speedup_vs_unfused": 6.497,
           "bytes_moved": 9076736,
-          "achieved_gbs": 58.7
-        },
-        "cuda_fused": {
-          "median_ms": 0.022528,
-          "p95_ms": 0.023552,
-          "min_ms": 0.021504,
-          "iters": 200,
-          "speedup_vs_unfused": 45.955,
-          "bytes_moved": 9076736,
-          "achieved_gbs": 402.9
+          "achieved_gbs": 55.1
         }
       },
       "ceiling_from_traffic_model": 8.394,
@@ -110,31 +92,22 @@
       },
       "impls": {
         "pytorch_unfused": {
-          "median_ms": 2.865152,
-          "p95_ms": 2.869248,
-          "min_ms": 2.861056,
+          "median_ms": 2.942976,
+          "p95_ms": 2.971648,
+          "min_ms": 2.929664,
           "iters": 200,
           "speedup_vs_unfused": 1.0,
           "bytes_moved": 2367220736,
-          "achieved_gbs": 826.2
+          "achieved_gbs": 804.4
         },
         "triton_fused": {
-          "median_ms": 0.380928,
-          "p95_ms": 0.382976,
-          "min_ms": 0.379904,
+          "median_ms": 0.37376,
+          "p95_ms": 0.377856,
+          "min_ms": 0.36352,
           "iters": 200,
-          "speedup_vs_unfused": 7.522,
+          "speedup_vs_unfused": 7.874,
           "bytes_moved": 24366080,
-          "achieved_gbs": 64.0
-        },
-        "cuda_fused": {
-          "median_ms": 0.045056,
-          "p95_ms": 0.045056,
-          "min_ms": 0.044032,
-          "iters": 200,
-          "speedup_vs_unfused": 63.591,
-          "bytes_moved": 24366080,
-          "achieved_gbs": 540.8
+          "achieved_gbs": 65.2
         }
       },
       "ceiling_from_traffic_model": 8.402,

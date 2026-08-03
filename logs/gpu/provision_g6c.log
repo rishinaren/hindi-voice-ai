@@ -1,0 +1,103 @@
+  auth       : key already stored in the vastai CLI
+  balance    : $4.73
+  ssh keys   : 1 registered
+── searching for an interruptible RTX_4090 under $0.40/hr ──
+  offer      : 24844287
+  gpu        : RTX_4090 (CUDA 12.2)
+  price      : $0.3214/hr
+  watchdog   : 45 min
+  PROJECTED  : $0.24  (worst case, full watchdog)
+  ledger     : projection appended to BUDGET.md
+
+── creating instance ───────────────────────────────────────
+  instance   : 46664837
+  watchdog   : armed (pid 93895, 45 min)
+
+── waiting for SSH ─────────────────────────────────────────
+  ready after 330s: 116.127.115.27:31629
+
+── running the GPU gates ───────────────────────────────────
+Have fun!
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4090, 24564 MiB, 535.230.02
+  uploading repo ...
+Warning: Permanently added '[116.127.115.27]:31629' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[116.127.115.27]:31629' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[116.127.115.27]:31629' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+  upload verified
+Warning: Permanently added '[116.127.115.27]:31629' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+==============================================================
+ GPU GATES — 2026-08-03T03:06:14Z
+==============================================================
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4090, 24564 MiB, 535.230.02, 8.9
+
+── 0. environment ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 804: forward compatibility was attempted on non supported HW (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 653, in get_device_name
+    return get_device_properties(device).name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 686, in get_device_properties
+    _lazy_init()  # will define _get_device_properties
+    ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 478, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 804: forward compatibility was attempted on non supported HW
+
+── 1. kernel numerics (G8 correctness) ─────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+CUDA available: False (no CUDA device visible (see BLOCKED.md BLOCK-1))
+source is present and ready to build: kernels/cuda/dequant_gemv.cu
+run this again on a machine with an NVIDIA GPU.
+kernels/tests/test_dequant_gemv.py::test_triton_matches_reference[64-128-64]
+  /usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 804: forward compatibility was attempted on non supported HW (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+    return torch._C._cuda_getDeviceCount() > 0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 10 skipped, 1 warning in 2.27s
+
+── 2. kernel microbenchmark (G8 speed) ─────────────────────
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 804: forward compatibility was attempted on non supported HW (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+========================================================================
+No CUDA device. This benchmark cannot run here.
+See BLOCKED.md BLOCK-1 — the kernels are written and their
+semantics are verified by kernels/tests (Tier 1, 13 tests), but
+no wall-clock number can be produced without an NVIDIA GPU.
+RESULTS.md reports this as a gap, not as an estimate.
+========================================================================
+
+── 3. vLLM + LoRA (G6) ─────────────────────────────────────
+  vllm 0.26.0 (from the image)
+  no PEFT adapter at models/adapters/hindi-voice-lora-peft — serving the base model.
+  (convert the MLX adapter first: python python/lora/convert_adapter.py)
+  waiting for vLLM (up to 15 min; cold start is download + load + graph capture)
+    [30s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [60s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [90s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [120s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [150s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [180s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [210s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [240s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [270s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [300s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [330s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [360s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [390s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [420s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [450s] api_server.py: error: unrecognized arguments: --disable-log-requests
+    [480s] api_server.py: error: unrecognized arguments: --disable-log-requests
