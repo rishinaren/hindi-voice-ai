@@ -1,17 +1,18 @@
 # BLOCKED
 
 Per §4 of the build brief, this file exists only for the three sanctioned halt
-conditions. One of them is live.
-
-**Important: this is a partial block, not a full stop.** It halts the GPU-path
-gates only. Every other phase continues on the local laptop. Do not read this
-file as "the build stopped."
+conditions. **None is currently live.** BLOCK-1 (the GPU credential) was open
+from 2026-08-02 to 2026-08-03 and halted only the GPU-path gates; it is
+resolved below, kept for the record.
 
 ---
 
 ## BLOCK-1 — Missing cloud-GPU credential (§4.1)
 
-**Status:** OPEN, opened 2026-08-02.
+**Status:** RESOLVED 2026-08-03 — a `vastai` credential was configured in the
+CLI's own config (never read, printed, or logged by any script here, per §3).
+Every GPU-path gate has since run real rentals: see the `BUDGET.md` ledger
+(12 instances to date, all verified destroyed) and `logs/gpu/`.
 
 ### What to set
 
@@ -80,4 +81,8 @@ locally. `BUDGET.md` holds the live ledger; `$0.00` has been spent so far.
 
 ## Resolved blocks
 
-*(none yet)*
+* **BLOCK-1** (missing cloud-GPU credential) — resolved 2026-08-03 when the
+  operator stored a vast.ai key in the CLI config. G8 passed the same day on a
+  $0.18 rental; the Mode A (G6/G3) campaign followed. Actual GPU spend has run
+  far under the $1.76 projection above — the ledger in `BUDGET.md` is the
+  source of truth.

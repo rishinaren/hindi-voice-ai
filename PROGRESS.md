@@ -53,8 +53,13 @@ processes, thermal throttling and AC power.
 3. **G1 — live microphone session.** The path is built (`live.rs`, `audio.rs`,
    `hindi-voice-orchestrator converse`) and compiles, but **every measured turn
    is replayed audio.** This needs a human to speak Hindi at the machine.
-4. **G4 — the ≤150 ms audio-cessation figure.** Cancellation is proven; the
-   client-side stop latency is not instrumented end to end.
+4. **G4 — the ≤150 ms audio-cessation figure, on its strictest reading.** Now
+   instrumented end to end (`bench/results/bargein/cessation.json`, 30 trials):
+   speech-onset → silent device is **98 ms p50**, but **972 ms p95** because
+   several corpus utterances ease in with 200–900 ms of soft lead-in the
+   echo-rejecting VAD does not immediately call speech. Detection → silence is
+   10.5 ms p95 — the flush path is not the bottleneck, detection is. Reported
+   as a miss on the strict definition, with all three readings.
 5. **G5 — the 3.4× target.** Measured 2.92×. Missed.
 
 ---
@@ -74,8 +79,12 @@ processes, thermal throttling and AC power.
    (D-021)
 6. **Two of my own guards substituted invented numbers for measured ones** and
    rejected good hosts. (D-024)
-7. **`streaming_asr` was plumbed but never read**, so one ablation row measures
-   nothing. Found by grepping, not by trusting a comment. (§D)
+7. **`streaming_asr` was plumbed but never read**, so one ablation row measured
+   nothing. Found by grepping, not by trusting a comment — then *implemented*:
+   the Conformer encode now runs speculatively during the 320 ms VAD hangover,
+   taking ASR-after-endpoint from ~169 ms to ~2 ms with byte-identical
+   transcripts on a paired check. Honestly small end to end, because ASR was
+   under 2 % of the turn. (D-026, commit `2caec70`)
 
 ---
 
