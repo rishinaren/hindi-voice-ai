@@ -101,3 +101,5 @@ RESULTS.md reports this as a gap, not as an estimate.
     [420s] api_server.py: error: unrecognized arguments: --disable-log-requests
     [450s] api_server.py: error: unrecognized arguments: --disable-log-requests
     [480s] api_server.py: error: unrecognized arguments: --disable-log-requests
+
+!! WATCHDOG FIRED after 45 min — destroying 46664837

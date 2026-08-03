@@ -9,3 +9,26 @@ Iter 10: Train loss 1.340, Learning Rate 3.000e-05, It/sec 0.148, Tokens/sec 60.
 Iter 20: Train loss 0.531, Learning Rate 3.000e-05, It/sec 0.159, Tokens/sec 65.225, Trained Tokens 8163, Peak mem 5.867 GB
 Iter 30: Train loss 0.526, Learning Rate 3.000e-05, It/sec 0.148, Tokens/sec 61.019, Trained Tokens 12298, Peak mem 6.409 GB
 Iter 40: Train loss 0.476, Learning Rate 3.000e-05, It/sec 0.154, Tokens/sec 65.700, Trained Tokens 16571, Peak mem 6.409 GB
+Iter 50: Train loss 0.425, Learning Rate 3.000e-05, It/sec 0.155, Tokens/sec 63.419, Trained Tokens 20655, Peak mem 6.409 GB
+Iter 50: Saved adapter weights to models/adapters/hindi-voice-lora/adapters.safetensors and models/adapters/hindi-voice-lora/0000050_adapters.safetensors.
+Iter 60: Train loss 0.392, Learning Rate 3.000e-05, It/sec 0.157, Tokens/sec 63.966, Trained Tokens 24726, Peak mem 6.409 GB
+Iter 70: Train loss 0.450, Learning Rate 3.000e-05, It/sec 0.159, Tokens/sec 64.038, Trained Tokens 28760, Peak mem 6.409 GB
+Iter 80: Train loss 0.433, Learning Rate 3.000e-05, It/sec 0.157, Tokens/sec 64.571, Trained Tokens 32873, Peak mem 6.409 GB
+Iter 90: Train loss 0.437, Learning Rate 3.000e-05, It/sec 0.156, Tokens/sec 64.585, Trained Tokens 37014, Peak mem 6.409 GB
+Iter 100: Train loss 0.403, Learning Rate 3.000e-05, It/sec 0.159, Tokens/sec 64.782, Trained Tokens 41100, Peak mem 6.415 GB
+Iter 100: Saved adapter weights to models/adapters/hindi-voice-lora/adapters.safetensors and models/adapters/hindi-voice-lora/0000100_adapters.safetensors.
+Iter 110: Train loss 0.446, Learning Rate 3.000e-05, It/sec 0.154, Tokens/sec 63.945, Trained Tokens 45263, Peak mem 6.463 GB
+Iter 120: Train loss 0.376, Learning Rate 3.000e-05, It/sec 0.156, Tokens/sec 63.895, Trained Tokens 49371, Peak mem 6.463 GB
+Iter 130: Train loss 0.429, Learning Rate 3.000e-05, It/sec 0.165, Tokens/sec 67.470, Trained Tokens 53458, Peak mem 6.463 GB
+Iter 140: Train loss 0.395, Learning Rate 3.000e-05, It/sec 0.149, Tokens/sec 61.722, Trained Tokens 57613, Peak mem 6.463 GB
+Iter 150: Train loss 0.484, Learning Rate 3.000e-05, It/sec 0.142, Tokens/sec 61.055, Trained Tokens 61915, Peak mem 6.463 GB
+Iter 150: Saved adapter weights to models/adapters/hindi-voice-lora/adapters.safetensors and models/adapters/hindi-voice-lora/0000150_adapters.safetensors.
+Iter 160: Train loss 0.386, Learning Rate 3.000e-05, It/sec 0.151, Tokens/sec 62.608, Trained Tokens 66053, Peak mem 6.463 GB
+Iter 170: Train loss 0.393, Learning Rate 3.000e-05, It/sec 0.149, Tokens/sec 61.869, Trained Tokens 70203, Peak mem 6.463 GB
+Iter 180: Train loss 0.360, Learning Rate 3.000e-05, It/sec 0.150, Tokens/sec 61.462, Trained Tokens 74307, Peak mem 6.463 GB
+Iter 190: Train loss 0.373, Learning Rate 3.000e-05, It/sec 0.131, Tokens/sec 53.909, Trained Tokens 78416, Peak mem 6.463 GB
+Calculating loss...:   0%|          | 0/1 [00:00<?, ?it/s]Calculating loss...: 100%|██████████| 1/1 [00:02<00:00,  2.06s/it]Calculating loss...: 100%|██████████| 1/1 [00:02<00:00,  2.06s/it]
+Iter 200: Val loss 0.711, Val took 2.076s
+Iter 200: Train loss 0.395, Learning Rate 3.000e-05, It/sec 0.131, Tokens/sec 53.548, Trained Tokens 82508, Peak mem 6.463 GB
+Iter 200: Saved adapter weights to models/adapters/hindi-voice-lora/adapters.safetensors and models/adapters/hindi-voice-lora/0000200_adapters.safetensors.
+Saved final weights to models/adapters/hindi-voice-lora/adapters.safetensors.

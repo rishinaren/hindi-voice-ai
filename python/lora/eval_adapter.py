@@ -58,12 +58,31 @@ def stats(text: str) -> dict:
     script = [c for c in text if unicodedata.category(c)[0] in ("L", "M")]
     n = max(len(script), 1)
     words = text.split()
+
+    # Degeneracy detection. Added AFTER the first adapter shipped a reply that
+    # repeated "बस" forty-one times and the summary scored it as 100 % clean —
+    # it contained no emoji and no markdown, so every metric that existed at the
+    # time was satisfied by text a human would call broken. Same failure shape
+    # as the TTS leading-silence bug (D-016): the metric was fine, it just did
+    # not measure the thing that went wrong.
+    max_run = 1
+    run = 1
+    for i in range(1, len(words)):
+        run = run + 1 if words[i] == words[i - 1] else 1
+        max_run = max(max_run, run)
+    grams = [" ".join(words[i:i + 4]) for i in range(max(len(words) - 3, 0))]
+    rep4 = 1 - len(set(grams)) / len(grams) if grams else 0.0
+    degenerate = max_run >= 3 or rep4 > 0.3
+
     return {
         "n_words": len(words),
         "n_sentences": len([s for s in SENT.split(text) if s.strip()]),
         "deva_ratio": round(sum(1 for c in script if DEVA.match(c)) / n, 4),
         "has_emoji": bool(EMOJI.search(text)),
         "has_markdown": bool(MD.search(text)),
+        "max_word_run": max_run,
+        "repeat_4gram": round(rep4, 4),
+        "degenerate": degenerate,
     }
 
 
@@ -163,8 +182,13 @@ def summarize(recs: list[dict]) -> dict:
         "ttft_ms_p50": round(statistics.median(r["ttft_ms"] for r in recs), 1),
         "total_ms_p50": round(statistics.median(r["total_ms"] for r in recs), 1),
         "gen_tps_p50": round(statistics.median(r["gen_tps"] for r in recs), 2),
+        "pct_degenerate": round(100 * sum(r["degenerate"] for r in recs) / n, 1),
+        "max_word_run_worst": max(r["max_word_run"] for r in recs),
+        # "Clean" now REQUIRES non-degenerate. Without that clause a reply
+        # looping one word 41 times scored as clean.
         "pct_clean": round(100 * sum(
-            not r["has_emoji"] and not r["has_markdown"] and r["n_sentences"] <= 3
+            not r["has_emoji"] and not r["has_markdown"]
+            and r["n_sentences"] <= 3 and not r["degenerate"]
             for r in recs) / n, 1),
     }
 
@@ -211,6 +235,8 @@ def main() -> int:
     row("sentences (p50)", "sentences_p50", "down")
     row("generated tokens (p50)", "gen_tokens_p50", "down")
     row("Devanagari ratio (Hindi)", "deva_ratio_hindi", "hold", "{:.3f}")
+    row("degenerate replies (%)", "pct_degenerate", "down")
+    row("worst word repetition", "max_word_run_worst", "down", "{:.0f}")
     row("TTS-clean replies (%)", "pct_clean", "UP")
     row("TTFT p50 (ms)", "ttft_ms_p50", "down")
     row("total gen p50 (ms)", "total_ms_p50", "down")

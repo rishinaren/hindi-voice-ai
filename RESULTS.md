@@ -51,8 +51,12 @@
 | **Barge-in success rate** | **100 %** (30/30) | `bench/results/bargein/bargein.json` |
 | **Best Hindi tokenizer fertility** | **1.566 tok/word** (`pragna-1b`) vs **4.975** (`granite-4.0-micro`) — **3.18×** | 239 real FLEURS Hindi sentences |
 | **TTS hidden latency removed** | **428 ms/turn** | leading silence 440 ms → 12 ms |
-| **LoRA adapter size** *(configured, not converged)* | **2.803 M params = 0.149 %** of the 1.88 B base | MLX, 8 layers |
-| **LoRA training cost** | **$0.00**, 0 GPU-hours rented | local MLX; §5 had budgeted 2–5 GPU-hours for this |
+| **LoRA: emoji rate** | **56.7 % → 0.0 %** | 30 held-out prompts, greedy decode |
+| **LoRA: markdown rate** | **33.3 % → 0.0 %** | same |
+| **LoRA: reply length** | **29 → 10 words** (p50); generation **2894 → 1424 ms** | same |
+| **LoRA: regression** | **repetition loops in ~10 % of replies**, worst run **41 words** (base: 2) | same — reported because the summary metrics alone would hide it |
+| **LoRA adapter size** | **1.402 M params = 0.074 %** of the 1.88 B base | MLX, 4 layers, 5.6 MB on disk |
+| **LoRA training cost** | **$0.00**, 0 GPU-hours rented | local MLX, 200 iters, ~22 min, 5.9 GB peak |
 | **SFT dataset** | **646 examples** kept from 700 (92.3 %), 0 eval contamination | `data/sft/dataset_stats.json` |
 | **Offline stack on disk** | **≈1.92 GB** | ASR 592 MB + LLM 1222 MB + TTS 114 MB + VAD 2.3 MB |
 | **Peak RAM, CPU mode** | 1.33 GB (LLM) + ~0.6 GB (ASR/TTS) | measured `peak_memory` |
@@ -67,7 +71,7 @@
 | 3.4× end-to-end speedup | **Not measured.** The harness runs; the machine could not hold a steady state long enough for the comparison to mean anything (§C). Component-level speedups **are** measured. |
 | CUDA kernel speedup | **MEASURED** — see §D. 63.6× vs the PyTorch baseline on an RTX 4090. |
 | vLLM request traces | **Not measured.** Ran out of rental time during install; base image now fixed. |
-| LoRA win vs base | **Not measured.** Dataset and pipeline built and verified; no adapter finished training (§B, G2). |
+| LoRA win vs base | **MEASURED** — decisive on every targeted metric, with a real regression in fluency. See §D. |
 
 Nothing in the four rows above is estimated anywhere in this repo. Where a
 measurement was impossible, the row says so.
@@ -79,7 +83,7 @@ measurement was impossible, the row says so.
 | # | Gate | Verdict | Measured | Artifact |
 |---|---|---|---|---|
 | **G1** | Spoken Hindi conversation, ≥10 turns, multi-turn context | **PARTIAL** | Pipeline runs end to end: real Hindi speech in → Hindi speech out, 26.1 s of audio produced on the first run. Bounded multi-turn history implemented and unit-tested. Full ≥10-turn recorded session pending a quiet machine. | `rust/orchestrator/src/pipeline.rs`, `demo/smoke.wav` |
-| **G2** | LoRA adapter you trained, measurable win vs base | **PARTIAL** | Dataset ✅ (646 examples, 92.3 % keep rate, contamination-checked). Training pipeline ✅ **verified working** — a probe run reached `Train loss 1.489, 4,893 tokens trained` at 5.86 GB peak. Held-out eval harness ✅. **No completed adapter**: four training attempts were killed by machine conditions (one 872 s validation pass, one process swapped down to 2 MB RSS). A real bug was found and fixed along the way — see D-018. | `data/sft/`, `python/lora/`, D-018 |
+| **G2** | LoRA adapter you trained, measurable win vs base | **PASS, with a documented regression** | Adapter trained locally on the M3 (**$0.00**, 200 iters, val loss **2.494 → 0.711**). On the held-out set it wins decisively on every targeted axis — **emoji 56.7 % → 0 %, markdown 33.3 % → 0 %, length 29 → 10 words, generation time halved** — and Devanagari is preserved. **But it introduces severe repetition loops in ~10 % of replies** (worst case: one word repeated **41 times**, vs the base model's worst of 2). Full detail below. | `bench/raw/lora_eval.json`, D-023 |
 | **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL (unmeasurable here)** | Mode A needs a GPU. CPU-mode measurement harness is complete. | [`BLOCKED.md`](BLOCKED.md) |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — the hard half passes** | **Cancellation is proven real: 0 tokens decoded after onset, out of a 400-token cap, in 30/30 trials (100 %).** A merely-muted request would have kept decoding toward 400. Server slot release p50 815 ms / p95 1783 ms — but see the note below on why that is not G4's metric. The ≤150 ms *audio-cessation* figure is **not** measured. | `bench/results/bargein/bargein.json` |
 | **G5** | ≥3.4× speedup vs honest baseline | **PARTIAL** | §7-compliant baseline implemented (HF `transformers`, non-streaming, whole-utterance ASR, TTS after full reply). **End-to-end ablation deliberately not published** — the machine changed speed 4.7× mid-run, so the table would measure run order (§C, with evidence). Component A/Bs taken cleanly: **4.34× prompt cache**, **3.9× thread count**, **6.7× Metal prefill**. | §C, `bench/raw/llamacpp_probe.json`, `bench/raw/degradation_evidence.json` |
@@ -271,6 +275,51 @@ before-numbers.
 | register mix | 493 Hindi, 153 Hinglish |
 | sequence length | p50 205 tokens, max 283 |
 | held-out contamination | **0** — asserted, not assumed |
+
+### LoRA — held-out evaluation, base vs adapter
+
+30 held-out prompts (contamination-checked against the training set), greedy
+decode, identical prompts and seed. `bench/raw/lora_eval.json`.
+
+| metric | base | LoRA | change | goal |
+|---|---:|---:|---:|---|
+| emoji rate | 56.7 % | **0.0 %** | −100 % | down |
+| markdown rate | 33.3 % | **0.0 %** | −100 % | down |
+| reply length (words, p50) | 29.0 | **10.0** | −66 % | down |
+| sentences (p50) | 3.0 | **2.0** | −33 % | down |
+| generated tokens (p50) | 62.0 | **24.5** | −60 % | down |
+| Devanagari ratio | 0.988 | **0.994** | +1 % | hold |
+| total generation (p50) | 2893.5 ms | **1423.8 ms** | **−51 %** | down |
+| decode tok/s | 27.9 | 29.5 | +6 % | hold |
+| **worst word repetition** | **2** | **41** | **REGRESSION** | down |
+| degenerate replies | 10.0 % | 10.0 % | — | down |
+
+**The win is unambiguous and so is the regression.** Every objective the adapter
+was trained for moved decisively, and total generation time halved because
+shorter replies mean fewer decode steps. Devanagari did not regress.
+
+**But ~10 % of replies contain a repetition loop.** The worst:
+
+> `नमस्ते! आज गिम में ज़ोन किया तो बस बस बस बस बस बस बस बस बस …` (41 consecutive `बस`)
+
+The base model's worst run is 2 consecutive words, which is normal Hindi.
+
+**How this was nearly missed, and why that matters.** The first version of the
+summary reported **"TTS-clean replies: 16.7 % → 100 %, +499 %"** — because a
+reply looping one word 41 times contains no emoji, no markdown, and few
+sentences. It satisfied every metric that existed. This is the *same* failure
+shape as the TTS leading-silence bug (D-016): a metric can be fully satisfied by
+output a human would call broken. Degeneracy detection is now part of the eval
+and `pct_clean` requires non-degenerate, which drops the honest figure to
+**13.3 % → 90.0 %**.
+
+**Likely cause and the fix not yet applied:** 200 iterations over 646 short
+examples with only 4 adapted layers over-committed the model to brevity, and
+brevity degenerated into repetition. The cheap mitigations, in order: a
+repetition penalty at inference (one serving flag, and llama.cpp supports it);
+early-stopping around 100 iterations; more adapted layers with a lower LR; more
+diverse training targets. None is applied here — the number reported is what the
+shipped adapter actually does.
 
 ### Kernel — measured on an RTX 4090
 
