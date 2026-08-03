@@ -19,7 +19,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use tokio_util::sync::CancellationToken;
 
 use hindi_voice_orchestrator::{
-    asr::IndicConformer,
+    asr::AsrWorker,
     clause::ClauseConfig,
     llm::{LlmClient, LlmConfig, SYSTEM_HI},
     metrics::{summarize, InputSource, Mode, MetricsWriter},
@@ -42,10 +42,11 @@ enum Ablation {
     Baseline,
     /// + server-side prompt prefix cache.
     PromptCache,
-    /// + streaming ASR partials. **Currently a no-op** — the flag is plumbed
-    /// but `Pipeline::run_turn_at` does not read it, so this row is identical
-    /// to `PromptCache` and any difference between them is noise. Kept in the
-    /// enum so the gap is visible rather than quietly dropped.
+    /// + speculative ASR: the encode starts at the first silent frame and runs
+    /// during the VAD hangover (which §7's clock does not count), so the
+    /// transcript is usually ready when the endpoint fires. The replay harness
+    /// reproduces the live timeline exactly — submit at silence onset + one
+    /// frame, endpoint one hangover after silence onset.
     StreamAsr,
     /// + clause-level TTS streaming (full optimised pipeline).
     ClauseTts,
@@ -270,7 +271,7 @@ async fn converse_cmd(
     println!("── live Hindi conversation ─────────────────────────────────");
 
     let t0 = Instant::now();
-    let asr = IndicConformer::new(&asr_model, &asr_vocab, asr_threads)
+    let asr = AsrWorker::spawn(&asr_model, &asr_vocab, asr_threads)
         .context("loading ASR")?;
     let llm = LlmClient::new(LlmConfig { url: llm_url, model: llm_model,
                                          cache_prompt: true,
@@ -283,12 +284,13 @@ async fn converse_cmd(
         vad_hangover: Duration::from_millis(hangover_ms as u64),
         ..Default::default()
     };
-    let pipe = Pipeline::new(asr, llm, tts, SYSTEM_HI, cfg);
+    let speculative = cfg.streaming_asr.then(|| asr.handle());
+    let pipe = Pipeline::new(asr.handle(), llm, tts, SYSTEM_HI, cfg);
 
     // The speaker must be created here and stay on this thread: a cpal Stream
     // is not Send on CoreAudio. The VAD thread receives only the Send handle.
     let h = start_audio(vad_model, input_device, output_device, vad_cfg,
-                        TTS_SAMPLE_RATE)?;
+                        TTS_SAMPLE_RATE, speculative)?;
     let writer = MetricsWriter::create(&out)?;
     converse(pipe, h.speaker, h.events, writer, turns).await
 }
@@ -439,7 +441,7 @@ async fn replay(
     let (cfg, prompt_cache) = build_config(ablation);
     println!("── replay ──────────────────────────────────────────────────");
     println!("  ablation      : {ablation:?}");
-    println!("  streaming ASR : {} (NOT IMPLEMENTED — flag has no effect)",
+    println!("  streaming ASR : {} (speculative encode during the VAD hangover)",
              cfg.streaming_asr);
     println!("  clause TTS    : {}",
              cfg.clause.first_clause_max_chars != usize::MAX);
@@ -447,7 +449,7 @@ async fn replay(
     println!("  turns         : {turns}");
 
     let t_load = Instant::now();
-    let asr = IndicConformer::new(&asr_model, &asr_vocab, asr_threads)
+    let asr = AsrWorker::spawn(&asr_model, &asr_vocab, asr_threads)
         .context("loading ASR — did you run scripts/fetch_models.py?")?;
     let llm = LlmClient::new(LlmConfig { url: llm_url, model: llm_model,
                                          cache_prompt: prompt_cache,
@@ -455,7 +457,10 @@ async fn replay(
     let tts = TtsClient::new(TtsConfig { url: tts_url, ..Default::default() })?;
     println!("  models loaded : {:.2}s\n", t_load.elapsed().as_secs_f64());
 
-    let mut pipe = Pipeline::new(asr, llm, tts, SYSTEM_HI, cfg);
+    let streaming_asr = cfg.streaming_asr;
+    let hangover = cfg.vad_hangover;
+    let asr_handle = asr.handle();
+    let mut pipe = Pipeline::new(asr.handle(), llm, tts, SYSTEM_HI, cfg);
     let mut writer = MetricsWriter::create(&out)?;
     let wavs = collect_wavs(&audio_dir, turns)?;
 
@@ -471,7 +476,27 @@ async fn replay(
         let mut sink = BufferSink::default();
         let cancel = CancellationToken::new();
 
-        match pipe.run_turn(&audio, InputSource::ReplayedWav, &mut sink, cancel).await {
+        // Streaming rows reproduce the live timeline honestly. Live: the last
+        // speech sample arrives; one frame (32 ms) later the endpointer sees
+        // silence and the speculative encode starts; one hangover after the
+        // silence began, the endpoint fires and §7's clock starts. The replay
+        // corpus is endpointed speech, so "now" plays the role of the last
+        // speech sample and both delays are actually slept — the encode gets
+        // exactly the overlap window it gets live, no more.
+        let outcome = if streaming_asr {
+            let silence_onset = Instant::now();
+            tokio::time::sleep(Duration::from_millis(
+                hindi_voice_orchestrator::vad::FRAME_MS as u64)).await;
+            let job = asr_handle.submit(audio.clone(), false);
+            let endpoint_at = silence_onset + hangover;
+            tokio::time::sleep(endpoint_at.saturating_duration_since(Instant::now())).await;
+            pipe.run_turn_speculative(&audio, InputSource::ReplayedWav, &mut sink,
+                                      cancel, endpoint_at, hangover, Some(job)).await
+        } else {
+            pipe.run_turn(&audio, InputSource::ReplayedWav, &mut sink, cancel).await
+        };
+
+        match outcome {
             Ok(o) => {
                 let v2v = o.record.voice_to_voice_ms.unwrap_or(f64::NAN);
                 println!("  [{:>3}] v2v={:7.1}ms  asr={:6.1}  llm={:6.1}  tts={:6.1}  \

@@ -36,6 +36,7 @@ use anyhow::{Context, Result};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+use crate::asr::{AsrHandle, AsrJob};
 use crate::audio::{MicCapture, SpeakerOutput, SpeakerSink};
 use crate::metrics::{summarize, InputSource, MetricsWriter};
 use crate::pipeline::Pipeline;
@@ -43,7 +44,6 @@ use crate::vad::{Endpointer, SileroVad, VadConfig, VadEvent};
 use crate::VAD_FRAME_SAMPLES;
 
 /// What the VAD thread reports to the conversation loop.
-#[derive(Debug)]
 pub enum TurnEvent {
     /// Sustained speech began — useful only for the UI.
     SpeechStart,
@@ -58,6 +58,10 @@ pub enum TurnEvent {
         /// channel delivery is not free and re-stamping would silently shave
         /// milliseconds off every measurement.
         endpoint_at: Instant,
+        /// A speculative ASR encode submitted at silence onset, if streaming
+        /// ASR is enabled. Usually already finished by the time the endpoint
+        /// confirms — that is the entire point.
+        pre_asr: Option<AsrJob>,
     },
     /// The user started talking over the assistant.
     BargeIn { at: Instant },
@@ -72,12 +76,15 @@ const MAX_UTTERANCE_SAMPLES: usize = 16_000 * 30;
 ///
 /// `vad_model` is the Silero ONNX path. `sink` is used only to ask whether the
 /// assistant is currently speaking, which switches the endpointer into barge-in
-/// mode.
+/// mode. `asr` enables speculative encoding: at the first silent frame the
+/// audio-so-far is submitted, so the transcript is (usually) ready when the
+/// endpoint confirms a hangover later. `None` disables speculation.
 pub fn spawn_vad_thread(
     vad_model: std::path::PathBuf,
     input_device: Option<String>,
     cfg: VadConfig,
     sink: SpeakerSink,
+    asr: Option<AsrHandle>,
 ) -> (mpsc::Receiver<TurnEvent>, std::thread::JoinHandle<()>) {
     let (tx, rx) = mpsc::channel(32);
 
@@ -107,6 +114,8 @@ pub fn spawn_vad_thread(
             let mut frame = vec![0.0f32; VAD_FRAME_SAMPLES];
             let mut utterance: Vec<f32> = Vec::with_capacity(MAX_UTTERANCE_SAMPLES);
             let mut collecting = false;
+            // The in-flight speculative encode for the current pause, if any.
+            let mut pending_asr: Option<AsrJob> = None;
 
             loop {
                 if !mic.read_frame(&mut frame) {
@@ -134,10 +143,26 @@ pub fn spawn_vad_thread(
                     Some(VadEvent::SpeechStart) => {
                         collecting = true;
                         utterance.clear();
+                        pending_asr = None;
                         // Seed with the frame that triggered the decision, so
                         // the first phoneme is not clipped off the transcript.
                         utterance.extend_from_slice(&frame);
                         let _ = tx.blocking_send(TurnEvent::SpeechStart);
+                    }
+                    Some(VadEvent::SilenceCandidate) => {
+                        // Speculative ASR: encode what we have, during the
+                        // hangover the metric does not count. The snapshot
+                        // clone is ~100–400 KB and takes tens of µs — cheap
+                        // enough for a thread that has 32 ms per frame.
+                        if let (Some(h), true) = (&asr, collecting) {
+                            pending_asr =
+                                Some(h.submit(utterance.clone(), true));
+                        }
+                    }
+                    Some(VadEvent::SilenceAbort) => {
+                        // The pause was a breath. Whatever we started encoding
+                        // is a prefix of an utterance that is still growing.
+                        pending_asr = None;
                     }
                     Some(VadEvent::BargeIn) => {
                         // Flush the speaker from *this* thread, immediately.
@@ -146,6 +171,7 @@ pub fn spawn_vad_thread(
                         sink.flush();
                         collecting = true;
                         utterance.clear();
+                        pending_asr = None;
                         utterance.extend_from_slice(&frame);
                         let _ = tx.blocking_send(TurnEvent::BargeIn { at: Instant::now() });
                     }
@@ -157,9 +183,12 @@ pub fn spawn_vad_thread(
                             utterance = Vec::with_capacity(MAX_UTTERANCE_SAMPLES);
                             if tx.blocking_send(TurnEvent::Utterance {
                                 audio, hangover, endpoint_at,
+                                pre_asr: pending_asr.take(),
                             }).is_err() {
                                 return; // consumer gone
                             }
+                        } else {
+                            pending_asr = None;
                         }
                     }
                     None => {}
@@ -213,7 +242,7 @@ pub async fn converse(
                         cancel.cancel();
                         println!("  ⏹  interrupted — cancelled generation");
                     }
-                    TurnEvent::Utterance { audio, hangover, endpoint_at } => {
+                    TurnEvent::Utterance { audio, hangover, endpoint_at, pre_asr } => {
                         sink.reset_mark();
                         cancel = CancellationToken::new();
 
@@ -223,9 +252,9 @@ pub async fn converse(
                         let _ = std::io::stdout().flush();
 
                         let mut turn_sink = sink.clone();
-                        let outcome = pipe.run_turn_at(
+                        let outcome = pipe.run_turn_speculative(
                             &audio, InputSource::LiveMic, &mut turn_sink,
-                            cancel.clone(), endpoint_at, hangover,
+                            cancel.clone(), endpoint_at, hangover, pre_asr,
                         ).await;
 
                         match outcome {
@@ -297,11 +326,12 @@ pub fn start_audio(
     output_device: Option<String>,
     cfg: VadConfig,
     tts_rate: u32,
+    asr: Option<AsrHandle>,
 ) -> Result<LiveHandles> {
     let speaker = SpeakerOutput::open(output_device.as_deref(), tts_rate)
         .context("opening the output device")?;
     let (events, vad) =
-        spawn_vad_thread(vad_model, input_device, cfg, speaker.sink());
+        spawn_vad_thread(vad_model, input_device, cfg, speaker.sink(), asr);
     Ok(LiveHandles { events, _vad: vad, speaker })
 }
 

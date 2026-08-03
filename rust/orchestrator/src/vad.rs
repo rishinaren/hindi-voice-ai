@@ -71,6 +71,16 @@ impl Default for VadConfig {
 pub enum VadEvent {
     /// Sustained speech began. Start streaming ASR.
     SpeechStart,
+    /// The first silent frame after speech: the hangover countdown has begun.
+    /// **This is the speculative-ASR trigger** — everything between this event
+    /// and [`VadEvent::SpeechEnd`] is time §7's clock does not count, so an
+    /// encode started here is (almost) free. It is a *candidate* only: speech
+    /// may resume, in which case [`VadEvent::SilenceAbort`] follows.
+    SilenceCandidate,
+    /// Speech resumed before the hangover elapsed — the pause was a breath,
+    /// not an endpoint. Any speculative work started at the candidate is
+    /// stale and must be discarded.
+    SilenceAbort,
     /// Sustained silence after speech. **This is t0 for `voice_to_voice_ms`.**
     SpeechEnd {
         /// How long the endpointer sat in silence before deciding. The user
@@ -219,6 +229,9 @@ impl Endpointer {
                     if self.pending_ms >= self.cfg.hangover_ms {
                         return Some(self.finish_speech());
                     }
+                    // Announce the countdown so speculative ASR can start
+                    // encoding during the hangover instead of after it.
+                    return Some(VadEvent::SilenceCandidate);
                 }
                 None
             }
@@ -235,6 +248,7 @@ impl Endpointer {
                     // real endpoint decision.
                     self.state = State::Speech;
                     self.pending_ms = 0;
+                    return Some(VadEvent::SilenceAbort);
                 }
                 None
             }
@@ -406,9 +420,12 @@ mod tests {
         assert_eq!(start.len(), 1);
         assert!(matches!(start[0], VadEvent::SpeechStart));
 
+        // Silence now announces itself (the speculative-ASR trigger) before
+        // the endpoint confirms: exactly one candidate, then exactly one end.
         let end = feed(&mut ep, 0.05, 1000, false);
-        assert_eq!(end.len(), 1, "exactly one SpeechEnd: {end:?}");
-        assert!(matches!(end[0], VadEvent::SpeechEnd { .. }));
+        assert_eq!(end.len(), 2, "candidate then end: {end:?}");
+        assert!(matches!(end[0], VadEvent::SilenceCandidate));
+        assert!(matches!(end[1], VadEvent::SpeechEnd { .. }));
     }
 
     #[test]
@@ -418,12 +435,39 @@ mod tests {
         let mut ep = Endpointer::new(cfg);
         feed(&mut ep, 0.9, 500, false);
         let ev = feed(&mut ep, 0.0, 1000, false);
-        match ev[0] {
-            VadEvent::SpeechEnd { hangover, .. } => {
-                assert_eq!(hangover, Duration::from_millis(320));
+        let end = ev.iter().find(|e| matches!(e, VadEvent::SpeechEnd { .. }));
+        match end {
+            Some(VadEvent::SpeechEnd { hangover, .. }) => {
+                assert_eq!(*hangover, Duration::from_millis(320));
             }
             _ => panic!("expected SpeechEnd, got {ev:?}"),
         }
+    }
+
+    #[test]
+    fn silence_candidate_fires_at_the_first_silent_frame_and_aborts_on_resume() {
+        // The speculative-ASR contract: the candidate must arrive at the
+        // *start* of the hangover (that is the whole window the encode gets),
+        // and a resume must explicitly abort so stale work is discarded.
+        let cfg = VadConfig::default();
+        let mut ep = Endpointer::new(cfg);
+        feed(&mut ep, 0.9, 500, false);
+
+        let first_silent = ep.push(0.0, false);
+        assert_eq!(first_silent, Some(VadEvent::SilenceCandidate),
+                   "candidate must fire on the FIRST silent frame");
+
+        // Speech resumes before the hangover elapses.
+        feed(&mut ep, 0.0, cfg.hangover_ms - FRAME_MS * 3, false);
+        let resumed = ep.push(0.9, false);
+        assert_eq!(resumed, Some(VadEvent::SilenceAbort),
+                   "resume must abort the candidate");
+
+        // A second pause re-arms speculation, and this one completes.
+        let ev = feed(&mut ep, 0.0, 1000, false);
+        assert_eq!(ev.len(), 2, "{ev:?}");
+        assert!(matches!(ev[0], VadEvent::SilenceCandidate));
+        assert!(matches!(ev[1], VadEvent::SpeechEnd { .. }));
     }
 
     #[test]
@@ -442,16 +486,21 @@ mod tests {
         let cfg = VadConfig::default();
         let mut ep = Endpointer::new(cfg);
         feed(&mut ep, 0.9, 600, false);
-        // A pause shorter than the hangover.
+        // A pause shorter than the hangover: a candidate may fire, but never
+        // a turn boundary.
         let during = feed(&mut ep, 0.0, cfg.hangover_ms - FRAME_MS * 2, false);
-        assert!(during.is_empty(), "pause under hangover must not end the turn");
-        // Speech resumes.
+        assert!(!during.iter().any(|e| matches!(e, VadEvent::SpeechEnd { .. })),
+                "pause under hangover must not end the turn: {during:?}");
+        // Speech resumes: the candidate is aborted, no second SpeechStart.
         let resumed = feed(&mut ep, 0.9, 300, false);
-        assert!(resumed.is_empty(), "resuming must not emit a second SpeechStart");
+        assert!(!resumed.iter().any(|e| matches!(e, VadEvent::SpeechStart)),
+                "resuming must not emit a second SpeechStart: {resumed:?}");
         assert!(ep.in_speech());
         // Now a real endpoint.
         let end = feed(&mut ep, 0.0, 1000, false);
-        assert_eq!(end.len(), 1);
+        assert_eq!(end.iter()
+                       .filter(|e| matches!(e, VadEvent::SpeechEnd { .. }))
+                       .count(), 1);
     }
 
     #[test]
@@ -464,7 +513,8 @@ mod tests {
         feed(&mut ep, 0.0, cfg.hangover_ms - FRAME_MS, false); // almost fires
         feed(&mut ep, 0.9, 100, false);                        // speech returns
         let almost = feed(&mut ep, 0.0, cfg.hangover_ms - FRAME_MS, false);
-        assert!(almost.is_empty(), "hangover must restart from zero, not resume");
+        assert!(!almost.iter().any(|e| matches!(e, VadEvent::SpeechEnd { .. })),
+                "hangover must restart from zero, not resume: {almost:?}");
     }
 
     #[test]
@@ -535,7 +585,10 @@ mod tests {
         assert!(ep.in_speech(), "user speech continues into a new turn");
         // Now, with the assistant stopped, that speech must endpoint normally.
         let end = feed(&mut ep, 0.0, 1000, false);
-        assert_eq!(end.len(), 1, "barged-in speech must still produce an endpoint");
+        assert_eq!(end.iter()
+                       .filter(|e| matches!(e, VadEvent::SpeechEnd { .. }))
+                       .count(), 1,
+                   "barged-in speech must still produce an endpoint: {end:?}");
     }
 
     /// Regression net for the bug that made the VAD deaf for most of the

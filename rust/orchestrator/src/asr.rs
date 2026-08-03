@@ -329,6 +329,135 @@ pub fn load_vocab(path: &Path) -> Result<(Vec<String>, usize)> {
     Ok((tokens, blank_id))
 }
 
+// ---------------------------------------------------------------------------
+// Worker thread: the machinery behind speculative (streaming) ASR
+// ---------------------------------------------------------------------------
+//
+// The whole streaming-ASR win rests on one observation about §7's clock:
+// `voice_to_voice_ms` starts when the VAD *emits its end-of-speech event*,
+// which is a full hangover window (default 320 ms) after the talker actually
+// went quiet. Work done inside that window is work the metric never sees —
+// legitimately, because the user is not waiting yet.
+//
+// So the endpointer announces the first silent frame (`SilenceCandidate`),
+// the VAD thread submits the audio collected so far to this worker, and the
+// encode runs *during* the hangover. When `SpeechEnd` confirms the turn, the
+// transcript is typically already done: ASR-after-endpoint drops from ~200 ms
+// to ~the cost of a channel hop. If the talker resumes instead, the job is
+// dropped and the worker discards it.
+//
+// The worker is a dedicated OS thread rather than a tokio task for the same
+// reason the VAD is: a 200 ms CPU-bound encode on the async runtime would
+// starve the event loop that has to notice barge-ins.
+
+/// A pending transcription. Await it with [`AsrJob::wait`].
+pub struct AsrJob {
+    rx: tokio::sync::oneshot::Receiver<std::result::Result<String, String>>,
+}
+
+impl AsrJob {
+    /// Resolve to the transcript. Fails if the job was superseded by a newer
+    /// submission (the caller should fall back to a fresh encode).
+    pub async fn wait(self) -> Result<String> {
+        match self.rx.await {
+            Ok(Ok(t)) => Ok(t),
+            Ok(Err(e)) => anyhow::bail!("ASR worker: {e}"),
+            Err(_) => anyhow::bail!("ASR job superseded before completion"),
+        }
+    }
+}
+
+struct WorkItem {
+    audio: Vec<f32>,
+    /// Speculative jobs may be silently replaced by any newer submission —
+    /// a newer snapshot always supersedes an older one of the same stream.
+    preemptible: bool,
+    reply: tokio::sync::oneshot::Sender<std::result::Result<String, String>>,
+}
+
+/// Cloneable, `Send` handle for submitting audio to the worker. Both the VAD
+/// thread (speculative submits) and the pipeline (authoritative submits) hold
+/// one, so a single model instance serves both and memory is not doubled.
+#[derive(Clone)]
+pub struct AsrHandle {
+    tx: std::sync::mpsc::Sender<WorkItem>,
+}
+
+impl AsrHandle {
+    /// Queue an encode. `preemptible` marks speculative submissions that a
+    /// newer snapshot may replace.
+    pub fn submit(&self, audio: Vec<f32>, preemptible: bool) -> AsrJob {
+        let (reply, rx) = tokio::sync::oneshot::channel();
+        // If the worker thread is gone the reply sender is dropped and the
+        // job resolves to an error at `wait()` — no panic on this side.
+        let _ = self.tx.send(WorkItem { audio, preemptible, reply });
+        AsrJob { rx }
+    }
+}
+
+/// Owns the worker thread. Keep it alive for as long as transcription is
+/// needed; dropping it stops the thread once queued work drains.
+pub struct AsrWorker {
+    handle: AsrHandle,
+    _thread: std::thread::JoinHandle<()>,
+}
+
+impl AsrWorker {
+    /// Load the model on a dedicated thread and start serving jobs. Blocks
+    /// until the model has actually loaded so a bad path fails here, loudly,
+    /// rather than on the first turn.
+    pub fn spawn(model_path: impl AsRef<Path>, vocab_path: impl AsRef<Path>,
+                 threads: usize) -> Result<Self> {
+        let model = model_path.as_ref().to_path_buf();
+        let vocab = vocab_path.as_ref().to_path_buf();
+        let (tx, rx) = std::sync::mpsc::channel::<WorkItem>();
+        let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<()>>();
+
+        let thread = std::thread::Builder::new()
+            .name("asr-worker".into())
+            .spawn(move || {
+                let mut asr = match IndicConformer::new(&model, &vocab, threads) {
+                    Ok(a) => {
+                        let _ = ready_tx.send(Ok(()));
+                        a
+                    }
+                    Err(e) => {
+                        let _ = ready_tx.send(Err(e));
+                        return;
+                    }
+                };
+                while let Ok(mut item) = rx.recv() {
+                    // Coalesce: a newer submission supersedes an older
+                    // *preemptible* one (its receiver sees "superseded").
+                    // Non-preemptible jobs are processed in order.
+                    while let Ok(newer) = rx.try_recv() {
+                        if item.preemptible {
+                            item = newer;
+                        } else {
+                            let res = asr.transcribe(&item.audio)
+                                .map_err(|e| format!("{e:#}"));
+                            let _ = item.reply.send(res);
+                            item = newer;
+                        }
+                    }
+                    let res = asr.transcribe(&item.audio)
+                        .map_err(|e| format!("{e:#}"));
+                    let _ = item.reply.send(res);
+                }
+            })
+            .expect("spawn asr worker thread");
+
+        ready_rx
+            .recv()
+            .context("ASR worker thread died before reporting readiness")??;
+        Ok(Self { handle: AsrHandle { tx }, _thread: thread })
+    }
+
+    pub fn handle(&self) -> AsrHandle {
+        self.handle.clone()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

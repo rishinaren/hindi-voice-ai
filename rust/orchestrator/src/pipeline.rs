@@ -27,7 +27,7 @@ use anyhow::Result;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
-use crate::asr::IndicConformer;
+use crate::asr::{AsrHandle, AsrJob};
 use crate::clause::{ClauseConfig, ClauseSplitter};
 use crate::llm::{Conversation, LlmClient, LlmEvent};
 use crate::metrics::{InputSource, Mode, TurnRecord, TurnTimer};
@@ -115,7 +115,7 @@ pub struct TurnOutcome {
 }
 
 pub struct Pipeline {
-    asr: IndicConformer,
+    asr: AsrHandle,
     llm: LlmClient,
     tts: Arc<TtsClient>,
     convo: Conversation,
@@ -124,7 +124,7 @@ pub struct Pipeline {
 }
 
 impl Pipeline {
-    pub fn new(asr: IndicConformer, llm: LlmClient, tts: TtsClient,
+    pub fn new(asr: AsrHandle, llm: LlmClient, tts: TtsClient,
                system_prompt: &str, cfg: PipelineConfig) -> Self {
         let convo = Conversation::new(system_prompt, cfg.max_history_turns);
         Self { asr, llm, tts: Arc::new(tts), convo, cfg, turn_index: 0 }
@@ -164,30 +164,59 @@ impl Pipeline {
         endpoint_at: Instant,
         hangover: std::time::Duration,
     ) -> Result<TurnOutcome> {
+        self.run_turn_speculative(audio, input_source, sink, cancel,
+                                  endpoint_at, hangover, None).await
+    }
+
+    /// The full form: optionally consume an ASR encode that was started
+    /// *before* the endpoint.
+    ///
+    /// This is what `cfg.streaming_asr` actually is. §7 starts the clock at
+    /// the VAD's end-of-speech event, which fires a full hangover window
+    /// (default 320 ms) after the talker went quiet. The endpointer announces
+    /// the first silent frame (`VadEvent::SilenceCandidate`); the caller
+    /// submits the audio-so-far to the ASR worker at that moment and hands the
+    /// pending job in here. The encode (~170–210 ms at RTF 0.058) runs inside
+    /// the hangover — a window the metric deliberately does not count, because
+    /// the user is not waiting yet — so `asr_final` lands a channel-hop after
+    /// t0 instead of a full encode after it.
+    ///
+    /// Two honesty rules enforced here:
+    /// * If the speculative job was superseded or failed, the utterance is
+    ///   re-encoded from scratch and the turn pays full price — the fallback
+    ///   is measured, not hidden.
+    /// * `mark_asr_final` still stamps the instant the transcript was actually
+    ///   in hand (never earlier than t0), so a slow speculative encode that
+    ///   outlives the hangover shows up in `stage_asr_ms` honestly.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn run_turn_speculative(
+        &mut self,
+        audio: &[f32],
+        input_source: InputSource,
+        sink: &mut dyn AudioSink,
+        cancel: CancellationToken,
+        endpoint_at: Instant,
+        hangover: std::time::Duration,
+        pre_asr: Option<AsrJob>,
+    ) -> Result<TurnOutcome> {
         let mut timer = TurnTimer::start_at(
             self.turn_index, self.cfg.mode, input_source, hangover, endpoint_at);
         self.turn_index += 1;
 
         // ---- ASR ---------------------------------------------------------
-        //
-        // NOT YET STREAMING. `cfg.streaming_asr` is plumbed through the config
-        // and printed by the CLI, but it is **not read here** — this call
-        // encodes the whole utterance either way.
-        //
-        // Recorded bluntly because an earlier version of this comment described
-        // the streaming behaviour as though it existed, and the ablation
-        // harness has a `stream-asr` row that therefore measures *nothing*:
-        // that row differs from `prompt-cache` only by a flag with no effect,
-        // so any gap between them is run-to-run noise. RESULTS.md says so
-        // rather than presenting it as "streaming ASR did not help".
-        //
-        // The honest reason it is not implemented: measurement says the win is
-        // small. ASR averages 168–213 ms of a ~7–21 s turn (1–3 %), because
-        // IndicConformer runs at RTF 0.058. Streaming would hide most of that
-        // one-off cost, not remove a bottleneck. The CTC head makes it cheap to
-        // build when it is worth building — partial transcripts are just a
-        // re-decode of frames already computed.
-        let transcript = self.asr.transcribe(audio)?;
+        let transcript = match pre_asr {
+            Some(job) if self.cfg.streaming_asr => match job.wait().await {
+                Ok(t) => t,
+                Err(e) => {
+                    // Superseded or failed: encode fresh and eat the latency.
+                    tracing::debug!("speculative ASR fell through: {e:#}");
+                    self.asr.submit(audio.to_vec(), false).wait().await?
+                }
+            },
+            // A job was handed in but this configuration row has streaming
+            // disabled: ignore it and encode after t0, as the row demands.
+            _ => self.asr.submit(audio.to_vec(), false).wait().await?,
+        };
         timer.mark_asr_final(&transcript);
 
         if transcript.trim().is_empty() {
