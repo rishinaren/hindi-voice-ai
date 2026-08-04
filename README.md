@@ -1,142 +1,107 @@
-# Conversational Hindi Voice AI
+# hindi-voice-ai
 
-A spoken **Hindi** voice assistant you talk to through a microphone and hear
-reply through speakers, plus the measurement harness that proves what it does.
+`Rust` `vLLM` `CUDA` `Triton` `LoRA` `llama.cpp` `ONNX`
 
-~600 million people speak Hindi, and essentially every good conversational voice
-assistant is English-first. The interesting problem is Hindi voice AI that runs
-**locally, offline, on hardware people actually own** — so this optimises for
-latency and offline-capability rather than raw model quality.
+Spoken Hindi in → LoRA-tuned Qwen3.5-2B → spoken Hindi out. Interruptible. Runs offline on a laptop CPU, or served by vLLM on a GPU.
 
-Two modes:
-
-| Mode | Path | Status |
-|---|---|---|
-| **B — offline / laptop** | llama.cpp Q4_K_M + quantized ASR/TTS, CPU only, no network | **working, measured** |
-| **A — GPU / server** | vLLM serving the LoRA-merged model + speculative ASR + clause-streamed TTS (RTX 4090) | **working, measured** — 1588 ms p50 voice-to-voice, **3.5×** over the same-GPU §7 baseline; 4-bit row honestly unmeasured (no AWQ artifact). See [`RESULTS.md`](RESULTS.md) §C |
-
-Read [`RESULTS.md`](RESULTS.md) for every measured number and a gate-by-gate
-verdict, [`DECISIONS.md`](DECISIONS.md) for why each component was chosen, and
-[`BLOCKED.md`](BLOCKED.md) for what is not measured and exactly why.
-
----
-
-## 60-second quickstart
-
-From a clean clone on macOS (Apple silicon):
-
-```bash
-make setup
-```
-
-That installs the Rust toolchain, a Python 3.11 venv, `ffmpeg`, `cmake`, and
-every pinned dependency, then verifies the environment.
-
-```bash
-make check
-```
-
-Expect `make check: PASSED` (one warning about the missing cloud-GPU credential
-is normal and only affects Mode A).
-
-Fetch the models (~2.3 GB) and the Hindi speech eval set (~158 MB):
-
-```bash
-make models
-```
-
-Start the two services, then talk to it:
-
-```bash
-make demo
-```
-
-`make demo` starts the CPU llama.cpp server and the Kokoro TTS service, waits
-for both to be healthy, and runs a spoken Hindi conversation.
-
----
-
-## What's in the box
-
-```
-rust/orchestrator/     the realtime path: capture, VAD, endpointing, barge-in,
-                       ASR, streaming glue, playback, and the §7 metrics
-python/asr/            log-Mel frontend + IndicConformer CTC (reference impl)
-python/bake_off/       the component bake-off that chose the stack
-python/lora/           Hindi SFT dataset builder, training, held-out eval
-python/tts_service.py  Kokoro Hindi TTS as a local service
-kernels/               fused 4-bit dequant+GEMV in CUDA C++ and OpenAI Triton
-bench/raw/             every raw measurement, committed
-docs/BAKEOFF.md        the component bake-off tables
-```
-
-## The stack, and why
-
-Chosen by measurement — full reasoning in [`DECISIONS.md`](DECISIONS.md) and
-[`docs/BAKEOFF.md`](docs/BAKEOFF.md).
-
-| Stage | Choice | Licence | Size | Measured |
-|---|---|---|---:|---|
-| VAD | Silero VAD v5 (ONNX) | MIT | 2.3 MB | 32 ms frames |
-| ASR | IndicConformer Hindi (ONNX, fp32) | MIT | 482 MB | **WER 12.46 %**, RTF 0.058 |
-| LLM | Qwen3.5-2B, 4-bit | Apache-2.0 | 1.28 GB | 12.8 tok/s CPU decode |
-| TTS | Kokoro-82M (ONNX `uint8f16`) | Apache-2.0 | 114 MB | **RTF 0.341** |
-
-Everything is permissively licensed and **non-gated**, so the whole build runs
-from a clean clone with **no `HF_TOKEN` and no credentials of any kind**.
-
-## Reproducing the numbers
-
-```bash
-make bench          # full measurement harness, regenerates every table
-make offline-test   # G9: full conversation with the network down, with egress proof
-make test           # cargo test + pytest
-```
-
-Every number in `RESULTS.md` names the script that regenerates it and the raw
-file it came from.
-
-## Architecture
+## architecture
 
 ```
 mic ──▶ [Rust orchestrator]
           ├─ VAD + endpointing        Silero VAD via ONNX Runtime, in-process
-          ├─ streaming ASR            IndicConformer CTC, in-process
+          ├─ speculative ASR          IndicConformer CTC, encode runs inside the
+          │                           320 ms VAD hangover → 2 ms on the clock
           ├─ LLM                      llama.cpp (CPU) or vLLM (GPU), SSE streaming
-          ├─ clause splitter          TTS starts on the first clause, not the reply
-          └─ TTS ──▶ speaker          Kokoro, local service
-        barge-in: VAD fires during playback → cancel the LLM request
-                  (connection closed, generation actually aborted), flush audio
+          ├─ clause splitter          TTS starts on clause 1, not the full reply
+          └─ TTS ──▶ speaker          Kokoro-82M, local service
+        barge-in: VAD fires during playback → LLM request cancelled server-side
+                  (0/400 tokens decoded after onset, 30/30) → audio flushed
 ```
 
-Two design notes that matter more than they look:
+## numbers
 
-**The first clause is cut deliberately short.** Kokoro synthesises a whole clause
-in one pass, so time-to-first-audio is the full synthesis time of clause 1. At
-the measured RTF of 0.341 a 4-second first clause costs ~1360 ms before any
-sound; an 0.8-second one costs ~270 ms. Later clauses are synthesised while the
-previous one plays, so they get longer, prosody-friendly limits.
+### voice-to-voice latency — GPU (RTX 4090, vLLM, 50 real-speech turns/row)
 
-**ASR runs in-process; TTS is a service.** ASR sits between the VAD endpoint and
-the LLM request, so every millisecond lands in the headline metric — an IPC hop
-would be pure added latency. TTS's blocker is grapheme-to-phoneme (espeak-ng via
-`misaki`), which would have to be reimplemented *exactly* in Rust or the audio
-changes; it sits downstream of first-audio for every clause after the first, so
-the loopback hop costs nothing that matters. Full reasoning: D-017.
+| config (cumulative) | p50 | p95 |
+|---|---:|---:|
+| HF `generate()` bf16, whole-reply TTS | 5743 ms | 10303 |
+| + vLLM | 3673 ms | 7540 |
+| + speculative ASR | 4198 ms | 7153 |
+| + clause-streamed TTS | 1643 ms | 1825 |
+| **+ LoRA-merged weights** | **1588 ms** | **1760** |
 
-## Requirements
+**3.5×** end-to-end (**3.62×** on LoRA weights). Final stage medians: ASR **1.3 ms** · LLM **51.5 ms** · TTS **1531.8 ms**.
 
-- macOS on Apple silicon (developed on an M3, 8 cores, 16 GiB)
-- ~4 GB free disk for models and build artifacts
-- Homebrew
-- **No GPU required.** No API keys required.
+### voice-to-voice latency — CPU (M3, fanless; measured in two opposite row orders to bound thermal bias)
 
-Mode A additionally needs an NVIDIA GPU; set `VAST_API_KEY` or `RUNPOD_API_KEY`
-to unblock it (see [`BLOCKED.md`](BLOCKED.md)).
+| config | fwd p50 | rev p50 |
+|---|---:|---:|
+| naive Python baseline (HF fp32, whole-reply TTS) | 16139 ms | — |
+| llama.cpp Q4_K_M + prompt-prefix cache | 11883 ms | 11632 |
+| + speculative ASR | 14608 ms | 12140 |
+| + clause-streamed TTS | **9035 ms** | **9566** |
 
-## Licence
+Same-binary structure-isolated ablation (119 turns): **2.92×** (21165 → 7243 ms). Prompt cache alone: **4.34×** TTFT.
 
-Code MIT. Model and dataset licences are recorded individually in
-[`LICENSES.md`](LICENSES.md) — all permissive, all verified from each repo's own
-licence file rather than from Hub metadata (which caught one non-commercial
-model carrying a blank licence tag).
+### CUDA / Triton kernel — fused 4-bit dequant+GEMV (RTX 4090)
+
+| | |
+|---|---|
+| vs unfused PyTorch | **63.6×** (11008×4096), 46.0× (4096²) |
+| bandwidth | **540.8 GB/s = 54 % of peak** |
+| vs own Triton kernel | **8.5×** |
+| numerics | 22/22 tests on hardware |
+
+### LoRA (trained locally on the M3 via MLX, $0.00, 1.4 M params)
+
+| metric | base | LoRA (MLX eval) | LoRA (served by vLLM) |
+|---|---:|---:|---:|
+| emoji | 56.7 % | 0 % | **0 %** (base cell: 43.3 %) |
+| markdown | 33.3 % | 0 % | **0 %** |
+| reply length | 29 w | 10 w | 15.8 w |
+
+### barge-in
+
+| | |
+|---|---|
+| tokens decoded after interrupt | **0** / 400 possible, 30/30 trials |
+| onset → silence | **98 ms p50** (972 ms p95 strict; detection→silence 10.5 ms p95) |
+
+### ASR / TTS / offline
+
+| | |
+|---|---|
+| ASR | IndicConformer, **12.46 % WER** on real FLEURS Hindi, 17× realtime, CPU |
+| TTS | Kokoro-82M `uint8f16`, RTF **0.341** CPU |
+| offline stack | **1.92 GB** disk, **0** non-loopback connections over a 10-turn conversation |
+| GPU spend | **$1.98** itemized / $7.00 cap, ledger in [`BUDGET.md`](BUDGET.md) |
+
+## plots
+
+![ablation](demo/ablation.png)
+![latency histogram](demo/latency_histogram.png)
+
+## audio
+
+`demo/modea/conversation_gpu_lora.wav` — 50 turns, real speech → vLLM (LoRA) → clause-streamed TTS
+`demo/smoke.wav` · `demo/conversation_cpu_optimised.wav` · `demo/conversation_offline_cpu.wav`
+
+## run
+
+```bash
+make setup      # toolchain + pinned deps (macOS, Apple silicon)
+make models     # ~2.3 GB models + Hindi eval set; no HF_TOKEN, nothing gated
+make demo       # spoken Hindi conversation, CPU, fully local
+make bench      # regenerate every table
+make test       # cargo test + pytest
+```
+
+## docs
+
+[`RESULTS.md`](RESULTS.md) — every number, gate-by-gate verdicts, raw file for each cell
+[`DECISIONS.md`](DECISIONS.md) — 30 decision records, including the failures
+[`docs/KERNEL.md`](docs/KERNEL.md) — kernel design
+[`BUDGET.md`](BUDGET.md) — append-only rental ledger
+[`LICENSES.md`](LICENSES.md) — all permissive, verified per-repo
+
+MIT.
