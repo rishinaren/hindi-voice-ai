@@ -13,7 +13,7 @@ Two modes:
 | Mode | Path | Status |
 |---|---|---|
 | **B — offline / laptop** | llama.cpp Q4_K_M + quantized ASR/TTS, CPU only, no network | **working, measured** |
-| **A — GPU / server** | vLLM + LoRA + 4-bit + custom CUDA kernel | **written, unmeasured** — needs an NVIDIA GPU, see [`BLOCKED.md`](BLOCKED.md) |
+| **A — GPU / server** | vLLM serving the LoRA-merged model + speculative ASR + clause-streamed TTS (RTX 4090) | **working, measured** — 1588 ms p50 voice-to-voice, **3.5×** over the same-GPU §7 baseline; 4-bit row honestly unmeasured (no AWQ artifact). See [`RESULTS.md`](RESULTS.md) §C |
 
 Read [`RESULTS.md`](RESULTS.md) for every measured number and a gate-by-gate
 verdict, [`DECISIONS.md`](DECISIONS.md) for why each component was chosen, and
