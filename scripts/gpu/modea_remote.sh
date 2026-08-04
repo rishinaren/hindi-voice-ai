@@ -97,6 +97,11 @@ step_end pip
 # succeeded). The binary is `hf` now, same download flags. Likewise
 # HF_HUB_ENABLE_HF_TRANSFER is dead; Xet high-performance replaces it.
 export HF_XET_HIGH_PERFORMANCE=1
+# The pytorch RUNTIME image has no nvcc, and FlashInfer JIT-compiles its
+# sampling kernel at first use ("Could not find nvcc and default
+# cuda_home='/usr/local/cuda' doesn't exist", raised from the engine's dummy
+# sampler run). vLLM's native sampler ships prebuilt in the wheel.
+export VLLM_USE_FLASHINFER_SAMPLER=0
 
 # ---- long downloads start NOW, in the background, while rust builds --------
 note "background downloads (base model, AWQ, ONNX models)"
