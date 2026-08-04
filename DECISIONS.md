@@ -680,3 +680,37 @@ empty output as **UNVERIFIED**, printing the manual commands loudly. Same
 family as D-024's guard lessons: a guard that cannot tell "checked and clean"
 from "could not check" will eventually report the one as the other, in
 whichever direction is most expensive.
+
+## D-030 — Three ways an adapter can serve nothing, and the A/B that outranks every log line
+
+The full chain, in the order it was excavated on the twelfth rental:
+
+1. **Key nesting** (D-027) — PEFT applied nothing because the converter kept
+   mlx-lm's `language_model.` module prefix. Fixed with a module-tree
+   assertion at conversion time.
+2. **Scale convention** — mlx_lm multiplies the LoRA delta by
+   `lora_parameters.scale` **directly** (`(scale * B) @ A` in
+   `tuner/lora.py`), while PEFT applies `lora_alpha / r`. Mapping
+   `scale=20 → lora_alpha=20` under-drove the adapter **8×**: outputs
+   differed just enough to pass a differ-check and still lose every trained
+   behaviour (the served cells read *worse* than base). `lora_alpha =
+   scale × r = 160` restored the trained deltas exactly: served emoji
+   43.3 → 0.0 %, markdown 3.3 → 0.0 %, words 24.6 → 15.8, degenerate 0.0 %.
+3. **Runtime-LoRA inertness** — with keys and scale both correct, vLLM
+   0.26's `--lora-modules` path still applied **zero delta** to this hybrid
+   linear-attention architecture: temperature-0 requests under the adapter
+   name and the base name returned byte-identical text, with no warning in
+   any log. The serve that counts uses the **merged** weights (rebuilt as a
+   composite checkpoint: LoRA-merged text tensors unioned with the base
+   vision tower, plus the hub-format config, because the text-only save is
+   rejected by vllm's config check).
+
+A fourth, adjacent: PEFT application is itself version-dependent — under
+transformers 5.5.3 the same checkpoint loads through an aliased module view
+(weights stored `model.language_model.*`) and adapter injection is cosmetic;
+under 5.14.1 it is real. The merge therefore runs under 5.14.1 and the serve
+under 5.5.3, each pinned for its own reason.
+
+The rule this file keeps re-learning, now in its sharpest form: **"loaded
+without error" is not evidence. Route a discriminative prompt through the
+exact serving path and diff the outputs; only the delta is evidence.**

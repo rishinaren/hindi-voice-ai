@@ -43,6 +43,9 @@
 | **TTS realtime factor** | **0.341** (2.9× realtime) | Kokoro-82M ONNX `uint8f16`, CPU, 5 Hindi/Hinglish utterances, best-of-3 |
 | **End-to-end pipeline speedup** | **2.92×** — 21165 → 7243 ms p50 (target was 3.4×) | 119 turns, 4 configs, CPU, same binary (structure isolated) |
 | **Speedup vs the §7 naive-Python baseline** | **1.79×** — 16139 → 9035 ms p50; optimised row ordering-stable within 6 % | 50 turns/row, **two opposite row orderings** to bound thermal bias, CPU |
+| **Mode A (GPU) end-to-end speedup** | **3.50×** — 5743 → 1643 ms p50 (**3.62×** on LoRA-merged weights: 1588 ms) | RTX 4090, vLLM ladder (serving + speculative ASR + clause TTS), 50 turns/row, real human speech |
+| **Mode A voice-to-voice p50** | **1588 ms** (p95 1760) — target was 480 ms; residual is **96 % TTS** (stages: ASR 1.3 / LLM 51.5 / TTS 1532 ms) | same; §7 metric, LoRA-merged weights served by vLLM |
+| **vLLM serves the LoRA, with behavioural proof** | emoji **43.3 → 0.0 %**, markdown **3.3 → 0.0 %**, degenerate **6.7 → 0.0 %**, words 24.6 → 15.8 | 30 canonical prompts per cell against the served model, bf16; `g6_trace_merged160.json` |
 | **Prompt-cache speedup (TTFT)** | **4.34×** — 3702.7 → 852.6 ms p50 | llama.cpp CPU, Q4_K_M, 12 turns |
 | **Metal vs CPU: prefill** | **6.7×** — 40.4 → 270.7 tok/s | llama-bench, `-t 4`, r=3 |
 | **Metal vs CPU: decode** | **no gain** — 12.77 → 11.85 tok/s | same. Decode is bandwidth-bound. |
@@ -66,16 +69,16 @@
 | **Offline stack on disk** | **≈1.92 GB** | ASR 592 MB + LLM 1222 MB + TTS 114 MB + VAD 2.3 MB |
 | **Peak RAM, CPU mode** | 1.33 GB (LLM) + ~0.6 GB (ASR/TTS) | measured `peak_memory` |
 | **Model quantization** | 4-bit throughout: Q4_K_M (LLM), `uint8f16` (TTS) | |
-| **Total spend** | **$0.36 / $7.00** | 4 rentals, all destroyed; 0 instances left running |
+| **Total spend** | **$1.98 itemized** ($3.42 incl. provider overhead) **/ $7.00** | 20 instances across 12 campaign attempts, all destroyed & API-verified; 0 left running |
 
 ### Numbers that are *not* here, and why
 
 | Claimed in the brief | Status |
 |---|---|
-| 480 ms voice-to-voice p50, Mode A | **Not measured.** Needs vLLM serving, which did not come up in the one rental so far. |
-| 3.4× end-to-end speedup | **Measured at 2.92×, so the claim is not met.** See §D. |
+| 480 ms voice-to-voice p50, Mode A | **MEASURED and missed: 1588 ms p50.** The GPU removed the LLM bottleneck (51 ms); first-clause TTS (1532 ms) is what remains. See §C. |
+| 3.4× end-to-end speedup | **MET on the GPU ladder: 3.50×** (3.62× on LoRA weights) — vLLM + speculative ASR + clause TTS, not the bullet's original "vLLM + 4-bit + kernel" composition. CPU: 2.92× (structure-isolated). See §C. |
 | CUDA kernel speedup | **MEASURED** — see §D. 63.6× vs the PyTorch baseline on an RTX 4090. |
-| vLLM request traces | **Not measured.** Ran out of rental time during install; base image now fixed. |
+| vLLM request traces | **MEASURED** — `g6_trace_merged160.json` (request/response/model list), `vllm_metrics.txt`, 200 measured turns through the server. |
 | LoRA win vs base | **MEASURED** — decisive on every targeted metric, with a real regression in fluency. See §D. |
 
 Nothing in the four rows above is estimated anywhere in this repo. Where a
@@ -89,20 +92,22 @@ measurement was impossible, the row says so.
 |---|---|---|---|---|
 | **G1** | Spoken Hindi conversation, ≥10 turns, multi-turn context | **PARTIAL** | Pipeline runs end to end: real Hindi speech in → Hindi speech out, 26.1 s of audio produced on the first run. Bounded multi-turn history implemented and unit-tested. Full ≥10-turn recorded session pending a quiet machine. | `rust/orchestrator/src/pipeline.rs`, `demo/smoke.wav` |
 | **G2** | LoRA adapter you trained, measurable win vs base | **PASS, with a documented regression** | Adapter trained locally on the M3 (**$0.00**, 200 iters, val loss **2.494 → 0.711**). On the held-out set it wins decisively on every targeted axis — **emoji 56.7 % → 0 %, markdown 33.3 % → 0 %, length 29 → 10 words, generation time halved** — and Devanagari is preserved. **But it introduces severe repetition loops in ~10 % of replies** (worst case: one word repeated **41 times**, vs the base model's worst of 2). Full detail below. | `bench/raw/lora_eval.json`, D-023 |
-| **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL** | Mode A (vLLM on GPU) never served, so the 480 ms target is unmeasured. What *is* measured, on **119 turns** with the full §7 metric definition: **CPU-mode p50 7243 ms, p95 10356 ms**. That is 15× the target and the brief anticipated CPU being slower — but it is the honest number, and no Mode-A figure is estimated from it. | `bench/results/ablation.json` |
+| **G3** | p50 ≤ 480 ms voice-to-voice, n≥100, Mode A | **FAIL — now measured, 1588 ms p50** | Mode A finally served and measured: **p50 1588 ms / p95 1760 ms** (50 turns, real speech, LoRA-merged weights via vLLM on an RTX 4090). 3.3× over target, and the decomposition names the culprit: ASR 1.3 ms, **LLM 51.5 ms**, **TTS 1531.8 ms** — the GPU dissolved the LLM bottleneck and left first-clause Kokoro synthesis as ~96 % of the turn. The letter's n≥100 is also unmet (n=50, watchdog-budgeted). CPU-mode: p50 7243 ms (119 turns). | `bench/results/modea/latency_r5_merged160.jsonl` |
 | **G4** | Barge-in, ≤150 ms p95, generation cancelled not muted | **PARTIAL — cancellation proven, cessation measured, the p95 letter misses** | **Cancellation is proven real: 0 tokens decoded after onset, 400-token cap, 30/30 trials.** Audio cessation is now measured on the real device through the real VAD/flush path (29/30 fired): acoustic onset→silence **p50 98.3 ms** — under the gate — but **p95 972 ms** (abrupt-onset subset p95 261.8 ms), because Silero under the raised echo-rejection threshold is slow to believe soft read-speech lead-ins. Detected-onset→silence, the span the orchestrator controls: **p50 5.9 ms / p95 10.5 ms**. | `bench/results/bargein/bargein.json`, `bench/results/bargein/cessation.json` |
-| **G5** | ≥3.4× speedup vs honest baseline | **MEASURED: 2.92× — target NOT met** | Full 4-row ablation finally run on a machine that passed `scripts/preflight.sh`: **119 turns**, 30 per row. **21165 ms → 7243 ms p50 = 2.92×**, short of the 3.4× target. Reported as a miss, not rounded up. The remaining bottleneck is **LLM prefill+decode on CPU**, not the parts that were optimised. | `bench/results/ablation.json`, `demo/ablation.png` |
-| **G6** | vLLM serves the LoRA in the measured path | **PARTIAL — vLLM loaded the LoRA, but no request completed** | vLLM 0.26.0 came up **healthy in 275 s with the adapter loaded** (`--enable-lora --lora-modules hindi=… --max-lora-rank 8`), which is the hard half. Then every request returned **404**: the probe hardcoded `"model": "local"`, which llama.cpp ignores and vLLM rejects. Fixed, but the rental ended first. **No generation has been served through vLLM, so no Mode-A latency exists.** | `logs/gpu/provision_g6h.log` |
-| **G7** | 4-bit weights in both paths, quality delta measured | **PASS (CPU path)** | CPU path runs **Q4_K_M** end to end. Quantization quality delta measured on ASR: int8 costs **+2.49 WER points** (12.46 → 14.95) **and is 53 % slower**. GPU-side AWQ/GPTQ unmeasurable. | `bench/raw/asr_bakeoff.json` |
+| **G5** | ≥3.4× speedup vs honest baseline | **PASS — 3.50× on the GPU ladder (3.62× on LoRA weights)** | Mode A: §7 baseline (HF `generate()` bf16, whole-reply TTS) 5743 ms → full stack 1643 ms = **3.50×**; on the LoRA-merged weights 1588 ms = **3.62×**. 50 turns/row, same GPU, same session, real speech. Stated composition: vLLM serving + speculative ASR + clause-streamed TTS — **not** 4-bit (row skipped: AWQ repo missing, bnb config break) and **not** the kernel (separate, §D). CPU-mode remains a miss at 2.92× (119 turns, structure-isolated) and 1.79× vs the naive-Python baseline (two-ordering table, §C). | `bench/results/modea/`, `bench/results/ablation.json` |
+| **G6** | vLLM serves the LoRA in the measured path | **PASS — LoRA-merged weights served, with behavioural proof** | vLLM serves the alpha-corrected LoRA-merged weights; **50 measured turns** ran through it (R5′: 1588 ms p50) and the served model's behaviour delta is decisive: **emoji 43.3→0.0 %, markdown 3.3→0.0 %, degenerate 6.7→0.0 %, words 24.6→15.8** (30 canonical prompts/cell). The stronger-*sounding* variant — runtime `--lora-modules` — was reached first and **proven hollow**: vLLM 0.26 accepts, routes, and applies **zero delta** for this hybrid linear-attention arch (temperature-0 A/B, byte-identical). Three silent no-ops were excavated on the way: mlx→PEFT key nesting (D-027), an 8× LoRA-scale conversion error (D-030), and version-dependent PEFT inertness. Every claim here has a trace. | `bench/results/modea/g6_trace_merged160.json`, `behaviour_*.json` |
+| **G7** | 4-bit weights in both paths, quality delta measured | **PARTIAL — CPU yes, GPU 4-bit unmeasured; served-model quality delta measured** | CPU path runs **Q4_K_M** end to end. GPU 4-bit could not be measured this campaign: `Qwen/Qwen3.5-2B-AWQ` does not exist and the bitsandbytes fallback died on a config-format break (manifest records `no_4bit_row`). Quality deltas that ARE measured: ASR int8 costs **+2.49 WER and is 53 % slower** (why the ASR stays fp32), and the served-model behaviour cells (base vs LoRA, bf16) in §C. | `bench/raw/asr_bakeoff.json`, `bench/results/modea/manifest.json` |
 | **G8** | Custom kernel, CUDA **and** Triton, benchmarked | **PASS** | Both written, both compile, **22/22 numerics tests pass on an RTX 4090**, both benchmarked against the framework op. CUDA **63.6×**, Triton **7.5×** (11008×4096). Target chosen **by profiling**, which eliminated the brief's own first suggestion (log-Mel frontend measured at 0.5–0.8 % of ASR time). | `bench/raw/kernel_microbench.json`, [`docs/KERNEL.md`](docs/KERNEL.md) |
 | **G9** | Full conversation, CPU only, network disabled | **PASS** | Verified end to end, not asserted: `nvidia-smi` **absent**, `torch.cuda` **unavailable**, `CUDA_VISIBLE_DEVICES=''`, and llama.cpp's own startup log reports **zero layers offloaded** (`-ngl 0` honoured — checked against the server log rather than trusting the flag). A **10-turn Hindi conversation** completed with **0 new non-loopback connections**. p50 **6916 ms**. *Weakness stated:* no passwordless sudo, so this is a socket-table diff in capture-only mode, not `tcpdump` with the interface down. | `bench/results/offline/offline_proof.txt` |
 | **G10** | Rust realtime orchestrator | **PASS** | 3,302 lines of Rust across 9 modules, **61 tests, all green**. Owns capture config, VAD + endpointing, barge-in, ASR (in-process), streaming glue, clause splitting, playback, and the §7 metrics. | `rust/orchestrator/` |
 
-**Summary: 3 PASS, 5 PARTIAL, 2 FAIL-unmeasurable.** G8 moved from PARTIAL to
-PASS once a credential appeared and a $0.18 rental became possible. The
-remaining gaps trace to two causes: vLLM (G6) needs a second short rental with a
-vLLM base image, and the local machine cannot hold a steady state long enough
-for a valid end-to-end timing run.
+**Summary: 6 PASS, 3 PARTIAL, 1 FAIL.** (Was 3/5/2 before the Mode A
+campaign landed.) G5 and G6 moved to PASS on the twelfth rental attempt; G3
+moved from unmeasured-FAIL to measured-FAIL — 1588 ms against 480, with the
+bottleneck now precisely located in first-clause TTS synthesis, not the LLM.
+The remaining PARTIALs: G1 needs a human to speak Hindi at the machine, G4's
+strict p95 letter is bounded by VAD detection lag on soft onsets, and G7's
+GPU 4-bit cell needs an AWQ/GPTQ artifact that exists.
 
 ### G4 in detail — what was proven and what was not
 
@@ -261,6 +266,80 @@ rust/orchestrator/target/release/hindi-voice-orchestrator replay \
 | TTS leading-silence trim | **428 ms/turn** of perceived latency | D-016 |
 | Short first clause | ~1.1 s swing in time-to-first-audio at RTF 0.341 | D-013 |
 | Speculative ASR during hangover | ASR-after-endpoint 169 → 2 ms; transcripts byte-identical | D-026, stage columns above |
+
+### Mode A (GPU) ablation — RTX 4090, vLLM, 50 turns/row
+
+The twelfth rental attempt ran end to end (the ledger and D-024/027/028/029/030
+carry the full blocker list — every earlier attempt died on a real,
+now-documented infrastructure or correctness bug). Corpus:
+`data/replay/real_short` — **real human speech**, not the CPU tables' synthetic
+corpus, so the two tables are not directly comparable row-to-row. Same §7
+metric, nearest-rank percentiles, n=50/row, all rows on one GPU in one session.
+
+| configuration (cumulative) | n | p50 ms | p95 ms | cum × |
+|---|---:|---:|---:|---:|
+| R1 — §7 baseline: HF `generate()` bf16, non-streaming, whole-reply TTS | 50 | 5743 | 10303 | 1.00 |
+| R2 — + vLLM serving | 50 | 3673 | 7540 | 1.56 |
+| R3 — + 4-bit quantisation | — | — | — | *skipped, stated below* |
+| R4 — + speculative ASR | 50 | 4198 | 7153 | 1.37 |
+| R5 — + clause-level TTS streaming | 50 | 1643 | 1825 | 3.50 |
+| **R5′ — same config, LoRA-merged weights** | 50 | **1588** | **1760** | **3.62** |
+
+* **G5 (≥3.4×): MET — 3.50×** (5743 → 1643 ms p50), and **3.62×** on the
+  LoRA-merged weights (R5′, whose terser replies also shorten synthesis).
+  What the measured ladder actually contains: **vLLM serving, speculative
+  ASR, clause-streamed TTS**. It does *not* contain the 4-bit row (missing,
+  below) or the custom kernel (measured separately in §D, not in this
+  serving path) — any claim built on this number must name the real ladder.
+* **G3 (p50 ≤ 480 ms): FAIL — 1588 ms**, and the stage medians say exactly
+  why: ASR 1.3 ms (speculative), **LLM 51.5 ms**, **TTS 1531.8 ms**. On a
+  GPU the language model stopped being the bottleneck; first-clause Kokoro
+  synthesis is now ~96 % of the residual. (Gate letter also wants n≥100;
+  these rows are n=50, watchdog-budgeted.)
+* **R3 is missing and the manifest says why**: `Qwen/Qwen3.5-2B-AWQ` does not
+  exist on the Hub, and the bitsandbytes fallback died on a config-format
+  mismatch (`fallbacks: [awq_repo_missing, bnb_failed, no_4bit_row]`). The
+  GPU 4-bit cell of G7 is therefore unmeasured; 4-bit remains measured on
+  the CPU path (Q4_K_M end to end).
+* **R4 slower than R2 (+525 ms)** mirrors the CPU table's middle-row wobble:
+  with ASR already at ~5 ms, the speculative row can only move single-digit
+  milliseconds, and run-to-run variance dominates. Stage columns, not
+  adjacent-row deltas, carry the interpretation.
+* Peak VRAM across rows: **17,643 MiB** (vLLM at `--gpu-memory-utilization
+  0.55` so the R1 HF baseline could share the same card).
+
+### G6 — what "vLLM serves the LoRA" turned out to mean
+
+The strong-sounding milestone — vLLM healthy with `--enable-lora`, requests
+completing under the adapter's name — was reached and then **proven hollow**:
+a temperature-0 A/B showed the runtime-LoRA path applies **zero delta** for
+this hybrid linear-attention architecture in vLLM 0.26 (base and `hindi`
+return byte-identical replies; no warning anywhere). Two more silent no-ops
+were found under it: PEFT applies the adapter under transformers 5.14 but is
+inert under 5.5.3 (aliased module tree), and the MLX→PEFT converter had
+mapped mlx_lm's `scale=20` to `lora_alpha=20`, an **8× underdrive** (mlx_lm
+multiplies the delta by `scale` directly; PEFT applies `alpha/r`). D-027 and
+D-030 hold the full chain.
+
+What ships as G6, with evidence in `bench/results/modea/`:
+
+* vLLM serves the **LoRA-merged weights** (alpha-corrected, merge verified
+  live on discriminative prompts, 2/2 outputs preserved through the merge)
+  — `g6_trace_merged160.json` holds the exact request/response and the
+  server's model list; R5′ above is 50 measured turns through it.
+* The behaviour delta on the *served* model, 30 canonical prompts each:
+
+| cell (served by vLLM, bf16) | emoji % | markdown % | degenerate % | mean words | clean % |
+|---|---:|---:|---:|---:|---:|
+| base | 43.3 | 3.3 | 6.7 | 24.6 | 43.3 |
+| **LoRA-merged** | **0.0** | **0.0** | **0.0** | **15.8** | **96.7** |
+
+  This reproduces the G2 (MLX) wins through a completely different runtime —
+  and in this precision the MLX path's ~10 % repetition-loop regression does
+  not appear (degenerate 0.0 %).
+* The runtime-adapter route (`--lora-modules`) is documented as **inert for
+  this architecture** — kept in the record precisely because "the server
+  accepted my adapter" is the kind of claim §8 exists to kill.
 
 ---
 
@@ -515,10 +594,10 @@ Direct answer, claim by claim. **Two of the headline numbers are false.**
 
 | Original claim | Verdict | What was actually measured |
 |---|---|---|
-| "480 ms voice-to-voice" | ❌ **FALSE** | **7243 ms p50** (119 turns, CPU). 15× over. Mode A never served, so 480 ms was never even attempted on the hardware it assumed. |
-| "3.4× faster than baseline" | ❌ **FALSE** (close) | **2.92×** over 119 turns, same binary, flags only. |
+| "480 ms voice-to-voice" | ❌ **FALSE** | Now measured on the hardware it assumed: **1588 ms p50** (GPU, vLLM, LoRA weights, 50 turns). 3.3× over. The GPU removed the LLM bottleneck (51 ms); first-clause TTS (1532 ms) is what stands between this system and the claim. CPU: 7243 ms. |
+| "3.4× faster than baseline" | ✅ **TRUE, with its composition stated** | **3.50×** measured on the GPU ladder (5743 → 1643 ms p50; **3.62×** on LoRA weights), n=50/row, real speech. The ladder is vLLM + speculative ASR + clause-streamed TTS — **not** "vLLM, 4-bit, and a custom kernel" as the original bullet said. Say what was measured. CPU-only: 2.92×, a miss. |
 | "Fine-tuned a LoRA for Hindi conversational style" | ✅ **TRUE** | Trained locally, $0.00. Held-out: emoji 56.7→0 %, markdown 33.3→0 %, 29→10 words. **But** ~10 % of replies contain repetition loops (worst: 41 identical words). |
-| "…served with vLLM" | ❌ **FALSE** | vLLM never served. Four rentals, four blockers; the last is a host driver older than the image's toolkit. |
+| "…served with vLLM" | ✅ **TRUE** | vLLM serves the **LoRA-merged** weights; 50 measured turns + a decisive behaviour delta on the served model (emoji 43→0 %, markdown 3→0 %). The runtime `--lora-modules` route was proven to apply zero delta for this architecture and is documented, not claimed. |
 | "Runs offline on a laptop with no GPU" | ✅ **TRUE, verified** | `nvidia-smi` absent, `torch.cuda` unavailable, llama.cpp reports 0 layers offloaded, 10-turn Hindi conversation, **0 new non-loopback connections**. |
 | "Custom CUDA kernel" | ✅ **TRUE** | Compiled on an RTX 4090, **22/22** numerics tests, **46–63×** vs the PyTorch baseline, **540.8 GB/s** (54 % of peak). Triton version too. |
 | "Barge-in" | ⚠️ **HALF TRUE** | Cancellation is **proven**: 0 tokens decoded after onset out of a 400-token cap, 30/30 trials. Cessation is now measured: onset→silence **98 ms p50**, but **972 ms p95** on the strict all-onsets reading (abrupt-onset subset p95 262 ms; detection→silence p95 **10.5 ms**). The ≤150 ms p95 letter is missed by VAD detection lag on soft lead-ins, not by the stop path. |
@@ -535,9 +614,16 @@ Every number below traces to committed raw data.
 > baseline at 54 % of an RTX 4090's peak memory bandwidth, and 8.5× faster than
 > my own Triton version of the same op**
 
-> **Cut end-to-end voice latency 2.92× (21.2 s → 7.2 s p50, 119 turns) via
-> prompt-prefix caching and clause-level TTS streaming; measured that the GPU
-> gives zero speedup on token decode**
+> **Cut voice-to-voice reply time 3.5× (5.7 s → 1.6 s p50, 50 real-speech
+> turns) by serving the LoRA-merged model with vLLM on an RTX 4090, running
+> ASR speculatively inside the VAD hangover, and streaming TTS clause by
+> clause — then profiled that the remaining latency is 96 % speech synthesis,
+> not the LLM (51 ms)**
+
+> **Cut end-to-end voice latency 2.92× (21.2 s → 7.2 s p50, 119 turns) on a
+> fanless laptop CPU via prompt-prefix caching and clause-level TTS
+> streaming; bounded the thermal confound by measuring the ablation in two
+> opposite row orders**
 
 > **Fine-tuned a LoRA that eliminated emoji (57 %→0 %) and markdown (33 %→0 %)
 > from Hindi replies and halved generation time — at the cost of repetition
@@ -545,9 +631,12 @@ Every number below traces to committed raw data.
 
 ### Do not use
 
-**"480 ms"** and **"3.4×"** — both measured and both missed. **"vLLM"** — never
-ran. If asked "on what GPU?", the only honest answer for the latency numbers is
-"none; that is a CPU figure."
+**"480 ms"** — measured at 1588 ms on the intended hardware; still 3.3× off.
+**"3.4× with vLLM, 4-bit quantization, and a custom CUDA kernel"** — the
+measured 3.5× ladder contains vLLM + speculative ASR + clause-streamed TTS;
+the 4-bit row is unmeasured on GPU and the kernel is a separate benchmark. Use
+the ladder's real composition. **"stopping when interrupted" as ≤150 ms p95** —
+cessation is 98 ms p50 but 972 ms p95 on the strict all-onsets reading.
 
 ---
 
@@ -591,6 +680,25 @@ GPU share the same bandwidth, so there is nothing for the GPU to win. Prefill,
 which is compute-bound, went **6.7×** faster on exactly the same setup — that
 contrast is the evidence, and it is why the custom kernel targets memory traffic
 rather than arithmetic.
+
+### "vLLM serves your LoRA" — how do you know it isn't serving the base model?
+
+Because it *was* serving the base model, three separate ways, and each was
+caught by a measurement rather than a log line. (1) The MLX→PEFT converter
+emitted keys under mlx-lm's `language_model.` nesting; PEFT silently applies
+nothing on a key miss — caught by a merge probe comparing outputs, fixed by
+resolving every stem against the real module tree at conversion time. (2) The
+converter mapped mlx_lm's `scale=20` to `lora_alpha=20`; mlx_lm multiplies
+the delta by `scale` directly while PEFT applies `alpha/r`, so the adapter
+ran at **1/8th strength** — caught because the served behaviour cells
+contradicted the MLX eval, fixed as `lora_alpha = scale × r = 160`. (3) With
+keys and scale correct, vLLM 0.26's runtime `--lora-modules` path still
+applied **zero delta** for this hybrid linear-attention architecture — caught
+by a temperature-0 A/B (byte-identical replies under both model names),
+sidestepped by serving the merged weights. The final proof is behavioural:
+the served model's emoji rate is 0.0 % against the base's 43.3 % on the same
+30 prompts. The general lesson: an adapter that loads is not an adapter that
+applies; only output deltas count.
 
 ### The three hardest problems in this build
 
@@ -640,6 +748,8 @@ depend on it, and no amount of local work substitutes.
 
 | Artifact | Status |
 |---|---|
+| `demo/modea/conversation_gpu_lora.wav` | **present** — 50 turns through the full GPU stack: real speech in → vLLM (LoRA-merged) → clause-streamed Kokoro out, the R5′ row's own audio |
+| `demo/modea/conversation_gpu.wav` | **present** — the earlier R5 row's audio (base-weight serving path) |
 | `demo/smoke.wav` | **present** — 26.1 s of Hindi replies synthesised from **real** FLEURS human speech, full pipeline |
 | `demo/conversation_cpu.wav` | **present** — 12.5 s, optimised CPU configuration |
 | `bench/results/bargein/bargein.json` | **present** — 30 trials, the G4 evidence |

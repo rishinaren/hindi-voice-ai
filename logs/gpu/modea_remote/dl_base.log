@@ -1,4 +1,3 @@
-Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files:   8%|▊         | 1/13 [00:00<00:01,  9.13it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 13 files:  54%|█████▍    | 7/13 [00:00<00:00, 32.11it/s]Fetching 13 files:  85%|████████▍ | 11/13 [00:00<00:00, 24.88it/s]Fetching 13 files:  92%|█████████▏| 12/13 [00:19<00:00, 24.88it/s]Fetching 13 files: 100%|██████████| 13/13 [00:41<00:00,  5.08s/it]Fetching 13 files: 100%|██████████| 13/13 [00:41<00:00,  3.18s/it]
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 561.90it/s]
 [32m✓ Downloaded[0m
   path: /workspace/qwen-base

@@ -1,3 +1,22 @@
 loading Kokoro (model_uint8f16, providers=cpu) ...
   ready in 5.74s  (114.2 MB, 4 Hindi voices, providers=['CPUExecutionProvider'])
 TTS service on http://127.0.0.1:8090  (POST /synth -> float32 PCM @ 24000 Hz)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 62993)
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 755, in __init__
+    self.handle()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/http/server.py", line 428, in handle_one_request
+    method()
+  File "/Users/rishi/Downloads/proj/voice proj/python/tts_service.py", line 244, in do_POST
+    self.wfile.write(body)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.15_1/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 834, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

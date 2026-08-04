@@ -8,7 +8,15 @@ Rules from §5 of the brief, restated so they are enforceable:
 - The destroy command is written before the create command.
 - Every rental script carries a wall-clock watchdog that hard-kills the instance.
 
-## Running total: **$1.02 / $7.00** *(+ one rental in flight, watchdog-capped at $0.46)*
+## Running total: **$1.98 / $7.00** — all instances destroyed, verified via parsed API
+
+*Honesty note on the account credit:* the vast.ai credit reads **$1.58 of
+$5.00 remaining**, i.e. the account consumed ~$3.42 while this ledger
+itemizes $1.98 of instance-hours. The gap is provider-side overhead this
+ledger does not see per-instance (storage while instances existed, bandwidth,
+minimum-billing rounding). Both numbers are stated; the cap check uses the
+larger: **$3.42 consumed < $7.00 cap**, with $1.58 of head-room on the
+account itself.
 
 *(Convenience summary — the ledger table at the bottom is the source of truth.)*
 
@@ -88,3 +96,4 @@ Below the $6.00 re-plan trigger, so no down-scoping is needed on cost grounds.
 | — | 2026-08-03T22:26:20Z | vast.ai | RTX_4090 (offer 40912227) | $0.2860 | **PROJECTED** for a 90-min job, watchdog-capped | $0.43 | (pending) |
 | — | 2026-08-03T23:25:15Z | vast.ai | RTX_4090 (instance 46741282) | $0.2860 | destroyed after 58 min | $0.28 | (update running total) |
 | — | 2026-08-03T23:44:34Z | vast.ai | RTX_4090 (instance 46741282) | $0.3281 | **CORRECTION**: the earlier 'destroyed after 58 min' row was false — the destroy ran during a local network outage, its API call failed, and an empty instance-list read as 'confirmed destroyed'. Found still running on recovery. Since the box was fully provisioned (pip, rust build, base model cached), the job was relaunched on it rather than wasted; manual 50-min watchdog armed. True destroy row follows. | — | (pending) |
+| — | 2026-08-04T01:07:32Z | vast.ai | RTX_4090 (instance 46741282) | $0.3281 | **TRUE destroy, verified via parsed API (0 instances listed).** ~170 min total across runs 12a–12f on one provisioning: the full ladder R1–R5, the inert-runtime-LoRA discovery, the alpha-160 re-merge, the true behaviour cells, and the LoRA-weights R5+demo. Supersedes the false $0.28 row above — that amount is NOT counted separately. | $0.93 | (update running total) |

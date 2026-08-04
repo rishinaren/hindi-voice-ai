@@ -1,0 +1,50 @@
+── environment ──────────────────────────────────────────
+── download throughput probe ──────────────────────────────────────────
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+── rust build ──────────────────────────────────────────
+── LoRA merge ──────────────────────────────────────────
+── TTS service (Kokoro, CUDA, fp32 variant) ──────────────────────────────────────────
+── vLLM: base + LoRA adapter ──────────────────────────────────────────
+  vLLM PROCESS DIED — last 25 lines of logs/vllm_lora.log:
+(APIServer pid=11043) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+── vLLM fallback: merged weights ──────────────────────────────────────────
+  vLLM PROCESS DIED — last 25 lines of logs/vllm_merged.log:
+REMOTE FINISHED rc=1
+── environment ──────────────────────────────────────────
+── download throughput probe ──────────────────────────────────────────
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+── rust build ──────────────────────────────────────────
+── LoRA merge ──────────────────────────────────────────
+── TTS service (Kokoro, CUDA, fp32 variant) ──────────────────────────────────────────
+── vLLM: base + LoRA adapter ──────────────────────────────────────────
+  vLLM healthy after 230s  (logs/vllm_lora.log)
+  smoke reply: नमस्ते! मैं बहुत अच्छा हूँ, धन्यवाद। आप कैसे हैं?
+  ✅ vLLM is serving the LoRA module 'hindi'
+── R1 baseline (HF generate, non-streaming, same GPU) ──────────────────────────────────────────
+── row r2_vllm (baseline, model=hindi) ──────────────────────────────────────────
+  end_of_speech_inclusive p50: 3993.2 ms  (adds the 320 ms VAD hangover the user actually sat through)
+── vLLM: 4-bit ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  vLLM PROCESS DIED — last 25 lines of logs/vllm_bnb.log:
+  vLLM healthy after 180s  (logs/vllm_lora2.log)
+── row r4_streamasr (stream-asr, model=hindi) ──────────────────────────────────────────
+  end_of_speech_inclusive p50: 4518.0 ms  (adds the 320 ms VAD hangover the user actually sat through)
+── row r5_clausetts (clause-tts, model=hindi) ──────────────────────────────────────────
+  end_of_speech_inclusive p50: 1962.6 ms  (adds the 320 ms VAD hangover the user actually sat through)
+── behaviour eval (G7 cells) ──────────────────────────────────────────
+  wrote bench/results/modea/behaviour_lora_bf16.json
+  wrote bench/results/modea/behaviour_base_bf16.json
+  [behaviour: 20s]
+    "bnb_failed",
+    "behaviour": 20,
+── done — artifacts in bench/results/modea ──────────────────────────────────────────
+-rw-r--r-- 1 root root 17279 Aug  4 00:30 behaviour_base_bf16.json
+-rw-r--r-- 1 root root 17280 Aug  4 00:30 behaviour_lora_bf16.json
+REMOTE FINISHED rc=0

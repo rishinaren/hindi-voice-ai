@@ -1,0 +1,186 @@
+
+── environment ──────────────────────────────────────────
+NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03
+model name	: AMD EPYC 7542 32-Core Processor
+128
+               total        used        free      shared  buff/cache   available
+Mem:             251          17         119           0         115         232
+
+── download throughput probe ──────────────────────────────────────────
+  measured: ~5 MB/s (25 MB in 5s)
+  [download_probe: 5s]
+
+── apt + pip ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+WARNING: huggingface-hub 1.26.0 does not provide the extra 'hf-transfer'
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  [pip: 6s]
+
+── background downloads (base model, AWQ, ONNX models) ──────────────────────────────────────────
+
+── rust build ──────────────────────────────────────────
+  built rust/orchestrator/target/release/hindi-voice-orchestrator  (ORT_DYLIB_PATH=/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0)
+  [downloads_and_build: 5s]
+  AWQ repo unavailable (Qwen/Qwen3.5-2B-AWQ) — 4-bit row will try bitsandbytes
+
+── LoRA merge ──────────────────────────────────────────
+  +lora  : 'नमस्ते! मैं बहुत अच्छा हूँ, धन्यवाद। आप कैसे हैं?\n\nक्या आप क'
+merging ...
+  merged : 'नमस्ते! मैं बहुत अच्छा हूँ, धन्यवाद। आप कैसे हैं?\n\nक्या आप क'
+WARNING: merged output equals base output on the probe prompt — verify the adapter actually loaded
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.34s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.34s/it]
+saved merged model to /workspace/merged
+  [merge: 21s]
+
+── TTS service (Kokoro, CUDA, fp32 variant) ──────────────────────────────────────────
+{"status": "ok", "variant": "model", "sample_rate": 24000, "voices": ["hf_alpha", "hf_beta", "hm_omega", "hm_psi"]}
+  [tts_up: 8s]
+
+── vLLM: base + LoRA adapter ──────────────────────────────────────────
+  waiting (150s) — last line:
+(EngineCore pid=14728) INFO 08-04 00:07:28 [monitor.py:53] torch.compile took 42.87 s in total
+  vLLM healthy after 230s  (logs/vllm_lora.log)
+  smoke reply: नमस्ते! मैं बहुत अच्छा हूँ, धन्यवाद। आप कैसे हैं?
+
+क
+  ✅ vLLM is serving the LoRA module 'hindi'
+  [vllm_lora_attempt: 231s]
+
+── R1 baseline (HF generate, non-streaming, same GPU) ──────────────────────────────────────────
+  File "/workspace/voice/python/bench/baseline_pipeline.py", line 186, in main
+    print(f"\n  {n_done} turns -> {out_path.relative_to(REPO)}")
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/pathlib.py", line 730, in relative_to
+    raise ValueError("{!r} is not in the subpath of {!r}"
+ValueError: 'bench/results/modea/latency_r1_baseline.jsonl' is not in the subpath of '/workspace/voice' OR one path is relative and the other is absolute.
+  [r1: 313s]
+
+── row r2_vllm (baseline, model=hindi) ──────────────────────────────────────────
+
+  stage means (ms):
+    ASR          : 256.3
+    LLM to 1st tok: 147.2
+    TTS 1st chunk: 3704.9
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 3993.2 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: bench/results/modea/latency_r2_vllm.jsonl
+  [r2_vllm: 207s]
+
+── vLLM: 4-bit ──────────────────────────────────────────
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+  vLLM PROCESS DIED — last 25 lines of logs/vllm_bnb.log:
+(APIServer pid=16778)     return renderer_cls(config, tokenizer)
+(APIServer pid=16778)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/renderers/hf.py", line 909, in __init__
+(APIServer pid=16778)     super().__init__(config, tokenizer)
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/renderers/base.py", line 128, in __init__
+(APIServer pid=16778)     self.mm_processor = mm_registry.create_processor(
+(APIServer pid=16778)                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/multimodal/registry.py", line 230, in create_processor
+(APIServer pid=16778)     return factories.build_processor(ctx, cache=cache)
+(APIServer pid=16778)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/multimodal/registry.py", line 95, in build_processor
+(APIServer pid=16778)     return self.processor(info, dummy_inputs_builder, cache=cache)
+(APIServer pid=16778)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/multimodal/processing/processor.py", line 992, in __init__
+(APIServer pid=16778)     self.data_parser = self.info.get_data_parser()
+(APIServer pid=16778)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/model_executor/models/qwen3_vl.py", line 867, in get_data_parser
+(APIServer pid=16778)     self.get_hf_config().vision_config.spatial_merge_size,
+(APIServer pid=16778)     ^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/model_executor/models/qwen3_5.py", line 105, in get_hf_config
+(APIServer pid=16778)     return self.ctx.get_hf_config(Qwen3_5Config)
+(APIServer pid=16778)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=16778)   File "/opt/conda/lib/python3.11/site-packages/vllm/multimodal/processing/context.py", line 141, in get_hf_config
+(APIServer pid=16778)     raise TypeError(
+(APIServer pid=16778) TypeError: Invalid type of HuggingFace config. Expected type: <class 'vllm.transformers_utils.configs.qwen3_5.Qwen3_5Config'>, but found type: <class 'transformers.models.qwen3_5.configuration_qwen3_5.Qwen3_5TextConfig'>
+  [vllm_4bit_attempt: 35s]
+  !! no 4-bit configuration worked — R3 skipped, recorded honestly
+  waiting (150s) — last line:
+(EngineCore pid=17906) Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/102 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   1%|          | 1/102 [00:00<00:25,  3.99it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   3%|▎         | 3/102 [00:00<00:10,  9.59it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   5%|▍         | 5/102 [00:00<00:07, 12.81it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   7%|▋         | 7/102 [00:00<00:06, 14.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   9%|▉         | 9/102 [00:00<00:05, 15.52it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  11%|█         | 11/102 [00:00<00:05, 16.02it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  13%|█▎        | 13/102 [00:00<00:05, 16.44it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  15%|█▍        | 15/102 [00:01<00:05, 16.76it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  17%|█▋        | 17/102 [00:01<00:05, 16.88it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  19%|█▊        | 19/102 [00:01<00:04, 17.15it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  21%|██        | 21/102 [00:01<00:04, 17.23it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  23%|██▎       | 23/102 [00:01<00:04, 17.32it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  25%|██▍       | 25/102 [00:01<00:04, 17.59it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  26%|██▋       | 27/102 [00:01<00:04, 17.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  28%|██▊       | 29/102 [00:01<00:04, 17.81it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  30%|███       | 31/102 [00:01<00:04, 17.75it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  32%|███▏      | 33/102 [00:02<00:03, 17.80it/s]  vLLM healthy after 180s  (logs/vllm_lora2.log)
+
+── row r4_streamasr (stream-asr, model=hindi) ──────────────────────────────────────────
+
+  stage means (ms):
+    ASR          : 4.1
+    LLM to 1st tok: 146.3
+    TTS 1st chunk: 4261.5
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 4518.0 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: bench/results/modea/latency_r4_streamasr.jsonl
+  [r4_streamasr: 238s]
+
+── row r5_clausetts (clause-tts, model=hindi) ──────────────────────────────────────────
+
+  stage means (ms):
+    ASR          : 5.2
+    LLM to 1st tok: 86.9
+    TTS 1st chunk: 1552.2
+    playout      : 0.0
+
+  end_of_speech_inclusive p50: 1962.6 ms  (adds the 320 ms VAD hangover the user actually sat through)
+
+  raw: bench/results/modea/latency_r5_clausetts.jsonl
+  [r5_clausetts: 255s]
+
+── behaviour eval (G7 cells) ──────────────────────────────────────────
+
+  lora_bf16: emoji 43.3%  markdown 3.3%  degenerate 6.7%  mean 24.6 words  clean 43.3%
+  wrote bench/results/modea/behaviour_lora_bf16.json
+
+  base_bf16: emoji 43.3%  markdown 3.3%  degenerate 6.7%  mean 24.6 words  clean 43.3%
+  wrote bench/results/modea/behaviour_base_bf16.json
+  [behaviour: 20s]
+{
+  "gpu": "NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03",
+  "turns_per_row": 50,
+  "corpus": "data/replay/real_short",
+  "base_repo": "Qwen/Qwen3.5-2B",
+  "lora_served_as_adapter": true,
+  "served_model_name": "hindi",
+  "quant_mode": "none",
+  "merge_ok": true,
+  "download_probe_MBps": 5,
+  "fallbacks": [
+    "awq_repo_missing",
+    "bnb_failed",
+    "no_4bit_row"
+  ],
+  "step_seconds": {
+    "r2_vllm": 207,
+    "download_probe": 5,
+    "pip": 6,
+    "tts_up": 8,
+    "vllm_4bit_attempt": 35,
+    "behaviour": 20,
+    "r5_clausetts": 255,
+    "downloads_and_build": 5,
+    "r4_streamasr": 238,
+    "r1": 313,
+    "vllm_lora_attempt": 231,
+    "merge": 21
+  },
+  "versions": {
+    "vllm": "0.26.0",
+    "torch": "2.11.0+cu130"
+  }
+}
+
+── done — artifacts in bench/results/modea ──────────────────────────────────────────
+total 268
+drwxr-xr-x 2 root root  4096 Aug  4 00:30 .
+drwxr-xr-x 3 root root    19 Aug  3 22:27 ..
+-rw-r--r-- 1 root root 17279 Aug  4 00:30 behaviour_base_bf16.json
+-rw-r--r-- 1 root root 17280 Aug  4 00:30 behaviour_lora_bf16.json
+-rw-r--r-- 1 root root  1752 Aug  4 00:09 g6_trace.json
+-rw-r--r-- 1 root root 51626 Aug  4 00:15 latency_r1_baseline.jsonl
+-rw-r--r-- 1 root root 45539 Aug  4 00:18 latency_r2_vllm.jsonl
+-rw-r--r-- 1 root root 47286 Aug  4 00:26 latency_r4_streamasr.jsonl
+-rw-r--r-- 1 root root 47776 Aug  4 00:30 latency_r5_clausetts.jsonl
+-rw-r--r-- 1 root root   739 Aug  4 00:30 manifest.json
+-rw-r--r-- 1 root root  5271 Aug  4 00:30 vllm_metrics.txt
+-rw-r--r-- 1 root root 10028 Aug  4 00:30 vram.csv

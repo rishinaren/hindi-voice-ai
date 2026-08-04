@@ -1,0 +1,34 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090, 24564 MiB, 580.159.03",
+  "turns_per_row": 50,
+  "corpus": "data/replay/real_short",
+  "base_repo": "Qwen/Qwen3.5-2B",
+  "lora_served_as_adapter": true,
+  "served_model_name": "hindi",
+  "quant_mode": "none",
+  "merge_ok": true,
+  "download_probe_MBps": 5,
+  "fallbacks": [
+    "awq_repo_missing",
+    "bnb_failed",
+    "no_4bit_row"
+  ],
+  "step_seconds": {
+    "r2_vllm": 207,
+    "download_probe": 5,
+    "pip": 6,
+    "tts_up": 8,
+    "vllm_4bit_attempt": 35,
+    "behaviour": 20,
+    "r5_clausetts": 255,
+    "downloads_and_build": 5,
+    "r4_streamasr": 238,
+    "r1": 313,
+    "vllm_lora_attempt": 231,
+    "merge": 21
+  },
+  "versions": {
+    "vllm": "0.26.0",
+    "torch": "2.11.0+cu130"
+  }
+}

@@ -43,13 +43,18 @@ processes, thermal throttling and AC power.
 
 ## What is NOT done
 
-1. **G6 — vLLM serving the LoRA.** vLLM 0.26.0 *loaded* the adapter and reached
-   healthy state in 275 s, but **no request has completed through it**. The last
-   blocker is the ~10 GB image pull exceeding a short rental. Next attempt should
-   pre-pull the image, use a cached/smaller one, or select hosts on *measured*
-   download speed the way the upload probe already selects on measured upload
-   speed.
-2. **G3 — Mode-A latency.** Follows directly from (1).
+1. ~~G6 — vLLM serving the LoRA~~ **DONE** (2026-08-03, twelfth attempt):
+   vLLM serves the LoRA-merged weights, 50 measured turns, behaviour delta on
+   the served model emoji 43.3→0.0 % / markdown 3.3→0.0 %. Three silent
+   no-ops were excavated to get there (key nesting, an 8× scale-convention
+   error, and an inert runtime-LoRA path for this arch) — D-027/D-030.
+2. ~~G3 — Mode-A latency~~ **MEASURED, and the gate honestly fails**:
+   p50 **1588 ms** vs the 480 ms target (p95 1760, n=50, real speech).
+   The GPU reduced the LLM stage to 51 ms; **96 % of the remaining turn is
+   first-clause TTS synthesis** — the next optimisation target is Kokoro
+   (streaming vocoder, shorter first clause, or a faster synthesizer), not
+   the language model. Mode-A speedup: **3.50×** (3.62× on LoRA weights),
+   which MEETS the ≥3.4× G5 target with its composition stated.
 3. **G1 — live microphone session.** The path is built (`live.rs`, `audio.rs`,
    `hindi-voice-orchestrator converse`) and compiles, but **every measured turn
    is replayed audio.** This needs a human to speak Hindi at the machine.

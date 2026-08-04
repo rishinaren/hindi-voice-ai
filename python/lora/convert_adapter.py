@@ -25,9 +25,10 @@ error, and produces subtly wrong logits — which is the worst failure mode
 available, so `--verify` below checks the round trip numerically rather than
 trusting the shapes.
 
-**Scaling.** MLX applies `scale = alpha / r` at the call site with alpha
-defaulting to 20.0 in `mlx_lm`; PEFT reads `lora_alpha` from its config and
-applies the same formula. So alpha carries over unchanged — but it is read from
+**Scaling.** The conventions differ: mlx_lm multiplies the delta by
+`lora_parameters.scale` DIRECTLY (no rank division), while PEFT applies
+`lora_alpha / r`. Conversion therefore writes `lora_alpha = scale * r`. The
+scale is read from
 the MLX config rather than assumed, because a mismatch silently rescales every
 adapted layer.
 
@@ -112,10 +113,19 @@ def convert(tensors: dict, base_model: str, cfg: dict):
         raise SystemExit(
             "no lora_a/lora_b tensors found — is this actually an MLX adapter?")
 
-    # Read alpha from the MLX config rather than assuming the default; a
-    # mismatch silently rescales every adapted layer.
+    # SCALING — the conventions genuinely differ, and getting this wrong is an
+    # 8× silent rescale of the whole adapter, which is exactly what happened:
+    #   mlx_lm : delta = scale * (B @ A)          — `scale` applied DIRECTLY
+    #            (tuner/lora.py: `(self.scale * self.lora_b.T) @ self.lora_a.T`;
+    #             config key is `lora_parameters.scale`, default 20.0)
+    #   PEFT   : delta = (lora_alpha / r) * (B @ A)
+    # So lora_alpha must be scale * r. The first version of this file claimed
+    # "MLX applies scale = alpha / r" (false, and the key is `scale`, not
+    # `alpha`), so a scale-20 adapter shipped as alpha-20/r-8 = 2.5 — the
+    # served model got 1/8th of the trained delta and the style wins vanished.
     lora_params = cfg.get("lora_parameters", {}) or {}
-    alpha = lora_params.get("alpha", cfg.get("lora_alpha", 20.0))
+    mlx_scale = float(lora_params.get("scale", 20.0))
+    alpha = mlx_scale * float(rank)
     dropout = lora_params.get("dropout", 0.0)
 
     peft_cfg = {

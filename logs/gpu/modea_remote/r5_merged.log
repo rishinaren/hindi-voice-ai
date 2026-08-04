@@ -1,0 +1,353 @@
+── replay ──────────────────────────────────────────────────
+  ablation      : ClauseTts
+  streaming ASR : true (speculative encode during the VAD hangover)
+  clause TTS    : true
+  prompt cache  : true
+  turns         : 50
+[2m2026-08-04T00:55:31.307499Z[0m [32m INFO[0m ort 2.0.0-rc.13 was designed for ONNX Runtime '1.27.x' and may have compatibility issues with the ONNX Runtime binary found at `/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0`, which is version '1.28.0'
+[2m2026-08-04T00:55:31.307531Z[0m [32m INFO[0m Loaded ONNX Runtime dylib from "/opt/conda/lib/python3.11/site-packages/onnxruntime/capi/libonnxruntime.so.1.28.0"; version '1.28.0'
+[2m2026-08-04T00:55:31.353812Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x1a03, device_id:0x2000, vendor:, type:1, metadata: [card_idx=0, pci_bus_id=0000:63:00.0, ]}
+[2m2026-08-04T00:55:31.353835Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=4, pci_bus_id=0000:25:00.0, ]}
+[2m2026-08-04T00:55:31.353841Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=6, pci_bus_id=0000:c1:00.0, ]}
+[2m2026-08-04T00:55:31.353846Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=2, pci_bus_id=0000:41:00.0, ]}
+[2m2026-08-04T00:55:31.353852Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=1, pci_bus_id=0000:61:00.0, ]}
+[2m2026-08-04T00:55:31.353857Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=7, pci_bus_id=0000:81:00.0, ]}
+[2m2026-08-04T00:55:31.353863Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=3, pci_bus_id=0000:01:00.0, ]}
+[2m2026-08-04T00:55:31.353868Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=5, pci_bus_id=0000:e1:00.0, ]}
+[2m2026-08-04T00:55:31.353873Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x10de, device_id:0x2684, vendor:, type:1, metadata: [Discrete=1, card_idx=8, pci_bus_id=0000:a1:00.0, ]}
+[2m2026-08-04T00:55:31.353878Z[0m [32m INFO[0m Discovered OrtHardwareDevice {vendor_id:0x1022, device_id:0x0, vendor:AMD, type:0, metadata: []}
+[2m2026-08-04T00:55:31.354388Z[0m [32m INFO[0m Session Options {  execution_mode:0 execution_order:DEFAULT enable_profiling:0 optimized_model_filepath:"" enable_mem_pattern:1 enable_mem_reuse:1 enable_cpu_mem_arena:1 profile_file_prefix:onnxruntime_profile_ session_logid: session_log_severity_level:-1 session_log_verbosity_level:0 max_num_graph_transformation_steps:10 graph_optimization_level:3 intra_op_param:OrtThreadPoolParams { thread_pool_size: 4 auto_set_affinity: 0 allow_spinning: 1 spin_duration_us: -1 spin_backoff_max: 1 dynamic_block_base_: 0 stack_size: 0 affinity_str:  set_denormal_as_zero: 0 } inter_op_param:OrtThreadPoolParams { thread_pool_size: 0 auto_set_affinity: 0 allow_spinning: 1 spin_duration_us: -1 spin_backoff_max: 1 dynamic_block_base_: 0 stack_size: 0 affinity_str:  set_denormal_as_zero: 0 } use_per_session_threads:1 thread_pool_allow_spinning:1 use_deterministic_compute:0 ep_selection_policy:5 config_options: {  } }
+[2m2026-08-04T00:55:31.354407Z[0m [32m INFO[0m Flush-to-zero and denormal-as-zero are off
+[2m2026-08-04T00:55:31.354414Z[0m [32m INFO[0m Creating and using per session threadpools since use_per_session_threads_ is true
+[2m2026-08-04T00:55:31.354421Z[0m [32m INFO[0m Dynamic block base set to 0
+[2m2026-08-04T00:55:31.396149Z[0m [32m INFO[0m Initializing session.
+[2m2026-08-04T00:55:31.396195Z[0m [32m INFO[0m Creating BFCArena for Cpu with following configs: initial_chunk_size_bytes: 1048576 max_dead_bytes_per_chunk: 134217728 initial_growth_chunk_size_bytes: 2097152 max_power_of_two_extend_bytes: 1073741824 memory limit: 18446744073709551615 arena_extend_strategy: 0
+[2m2026-08-04T00:55:31.398678Z[0m [32m INFO[0m This model does not have any local functions defined. AOT Inlining is not performed
+[2m2026-08-04T00:55:31.400179Z[0m [32m INFO[0m GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+[2m2026-08-04T00:55:31.401793Z[0m [32m INFO[0m GraphTransformer Level1_RuleBasedTransformer modified: 1 with status: OK
+[2m2026-08-04T00:55:31.418612Z[0m [32m INFO[0m GraphTransformer DoubleQDQPairsRemover modified: 0 with status: OK
+[2m2026-08-04T00:55:31.426949Z[0m [32m INFO[0m Total shared scalar initializer count: 1330
+[2m2026-08-04T00:55:31.427020Z[0m [32m INFO[0m GraphTransformer ConstantSharing modified: 1 with status: OK
+[2m2026-08-04T00:55:31.444927Z[0m [32m INFO[0m GraphTransformer CommonSubexpressionElimination modified: 1 with status: OK
+[2m2026-08-04T00:55:31.465276Z[0m [32m INFO[0m GraphTransformer ConstantFolding modified: 1 with status: OK
+[2m2026-08-04T00:55:31.476953Z[0m [32m INFO[0m Removing initializer '/layers.0/self_attn/Transpose_5_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.476973Z[0m [32m INFO[0m Removing initializer '/layers.0/self_attn/ConstantOfShape_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.476979Z[0m [32m INFO[0m Removing initializer '/Shape_3_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.476984Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/Reshape_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.476989Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/ConstantOfShape_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.476994Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/Constant_1_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477001Z[0m [32m INFO[0m Removing initializer '/layers.16/self_attn/Constant_16_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477005Z[0m [32m INFO[0m Removing initializer '/layers.16/self_attn/Constant_15_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477010Z[0m [32m INFO[0m Removing initializer '/layers.16/self_attn/Constant_14_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477016Z[0m [32m INFO[0m Removing initializer '/layers.14/conv/depthwise_conv/Constant_5_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477021Z[0m [32m INFO[0m Removing initializer '/layers.13/conv/depthwise_conv/Constant_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477026Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/Slice_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477038Z[0m [32m INFO[0m Removing initializer '/layers.0/self_attn/Slice_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477043Z[0m [32m INFO[0m Removing initializer '/layers.0/self_attn/Concat_4_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477059Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/Concat_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477085Z[0m [32m INFO[0m Removing initializer '/layers.0/self_attn/Reshape_4_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477094Z[0m [32m INFO[0m Removing initializer '/Shape_2_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477107Z[0m [32m INFO[0m Removing initializer '/layers.16/conv/depthwise_conv/Transpose_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477120Z[0m [32m INFO[0m Removing initializer '/Constant_8_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.477952Z[0m [32m INFO[0m GraphTransformer MatMulAddFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.478638Z[0m [32m INFO[0m GraphTransformer ReshapeFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.478646Z[0m [32m INFO[0m GraphTransformer FreeDimensionOverrideTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.479061Z[0m [32m INFO[0m GraphTransformer SliceConcatToSpaceToDepthFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.479068Z[0m [32m INFO[0m GraphTransformer GeluFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.479073Z[0m [32m INFO[0m GraphTransformer LayerNormFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.479583Z[0m [32m INFO[0m GraphTransformer QDQPropagationTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.479967Z[0m [32m INFO[0m GraphTransformer WeightBiasQuantization modified: 0 with status: OK
+[2m2026-08-04T00:55:31.480353Z[0m [32m INFO[0m GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+[2m2026-08-04T00:55:31.480734Z[0m [32m INFO[0m GraphTransformer WhereDummyDq modified: 0 with status: OK
+[2m2026-08-04T00:55:31.483166Z[0m [32m INFO[0m GraphTransformer TransposeOptimizer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.483985Z[0m [32m INFO[0m GraphTransformer Level1_RuleBasedTransformer modified: 1 with status: OK
+[2m2026-08-04T00:55:31.495704Z[0m [32m INFO[0m Removing initializer '/ConstantOfShape_2_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.496483Z[0m [32m INFO[0m GraphTransformer DoubleQDQPairsRemover modified: 0 with status: OK
+[2m2026-08-04T00:55:31.498302Z[0m [32m INFO[0m GraphTransformer CommonSubexpressionElimination modified: 0 with status: OK
+[2m2026-08-04T00:55:31.498972Z[0m [32m INFO[0m GraphTransformer ConstantFolding modified: 0 with status: OK
+[2m2026-08-04T00:55:31.499427Z[0m [32m INFO[0m GraphTransformer MatMulAddFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500098Z[0m [32m INFO[0m GraphTransformer ReshapeFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500106Z[0m [32m INFO[0m GraphTransformer FreeDimensionOverrideTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500516Z[0m [32m INFO[0m GraphTransformer SliceConcatToSpaceToDepthFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500522Z[0m [32m INFO[0m GraphTransformer GeluFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500527Z[0m [32m INFO[0m GraphTransformer LayerNormFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.500940Z[0m [32m INFO[0m GraphTransformer QDQPropagationTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.501336Z[0m [32m INFO[0m GraphTransformer WeightBiasQuantization modified: 0 with status: OK
+[2m2026-08-04T00:55:31.501730Z[0m [32m INFO[0m GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+[2m2026-08-04T00:55:31.502117Z[0m [32m INFO[0m GraphTransformer WhereDummyDq modified: 0 with status: OK
+[2m2026-08-04T00:55:31.502923Z[0m [32m INFO[0m GraphTransformer Level1_RuleBasedTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.503307Z[0m [32m INFO[0m GraphTransformer DoubleQDQPairsRemover modified: 0 with status: OK
+[2m2026-08-04T00:55:31.505134Z[0m [32m INFO[0m GraphTransformer CommonSubexpressionElimination modified: 0 with status: OK
+[2m2026-08-04T00:55:31.505829Z[0m [32m INFO[0m GraphTransformer ConstantFolding modified: 0 with status: OK
+[2m2026-08-04T00:55:31.506277Z[0m [32m INFO[0m GraphTransformer MatMulAddFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.506937Z[0m [32m INFO[0m GraphTransformer ReshapeFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.506944Z[0m [32m INFO[0m GraphTransformer FreeDimensionOverrideTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.507351Z[0m [32m INFO[0m GraphTransformer SliceConcatToSpaceToDepthFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.507357Z[0m [32m INFO[0m GraphTransformer GeluFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.507370Z[0m [32m INFO[0m GraphTransformer LayerNormFusionL1 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.507784Z[0m [32m INFO[0m GraphTransformer QDQPropagationTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.508172Z[0m [32m INFO[0m GraphTransformer WeightBiasQuantization modified: 0 with status: OK
+[2m2026-08-04T00:55:31.508564Z[0m [32m INFO[0m GraphTransformer EnsureUniqueDQForNodeUnit modified: 0 with status: OK
+[2m2026-08-04T00:55:31.508948Z[0m [32m INFO[0m GraphTransformer WhereDummyDq modified: 0 with status: OK
+[2m2026-08-04T00:55:31.519333Z[0m [32m INFO[0m Running graph optimizations in loop 1 time/s (Graph Optimizations Loop Level : 1)
+[2m2026-08-04T00:55:31.519861Z[0m [32m INFO[0m GraphTransformer Level2_RuleBasedTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.522453Z[0m [32m INFO[0m GraphTransformer TransposeOptimizer_CPUExecutionProvider modified: 0 with status: OK
+[2m2026-08-04T00:55:31.522884Z[0m [32m INFO[0m GraphTransformer QDQS8ToU8Transformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.523924Z[0m [32m INFO[0m GraphTransformer QDQSelectorActionTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.524328Z[0m [32m INFO[0m GraphTransformer GemmActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.524752Z[0m [32m INFO[0m GraphTransformer MatMulIntegerToFloatFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.525145Z[0m [32m INFO[0m GraphTransformer DynamicQuantizeMatMulFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.525735Z[0m [32m INFO[0m GraphTransformer ConvActivationFusion modified: 1 with status: OK
+[2m2026-08-04T00:55:31.538161Z[0m [32m INFO[0m GraphTransformer GeluFusionL2 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.539457Z[0m [32m INFO[0m GraphTransformer LayerNormFusionL2 modified: 1 with status: OK
+[2m2026-08-04T00:55:31.548934Z[0m [32m INFO[0m Removing initializer '/layers.16/norm_out/Constant_1_output_0'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.549534Z[0m [32m INFO[0m GraphTransformer SimplifiedLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.549873Z[0m [32m INFO[0m GraphTransformer AttentionFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.550118Z[0m [32m INFO[0m GraphTransformer EmbedLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.550566Z[0m [32m INFO[0m GraphTransformer GatherSliceToSplitFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.550804Z[0m [32m INFO[0m GraphTransformer GatherToSliceFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.551133Z[0m [32m INFO[0m GraphTransformer MatmulTransposeFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.551410Z[0m [32m INFO[0m GraphTransformer BiasGeluFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.551646Z[0m [32m INFO[0m GraphTransformer GroupQueryAttentionFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.551913Z[0m [32m INFO[0m GraphTransformer MatMulAddFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.552192Z[0m [32m INFO[0m GraphTransformer SkipLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.552449Z[0m [32m INFO[0m GraphTransformer BiasSkipLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.552746Z[0m [32m INFO[0m GraphTransformer FastGeluFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.553346Z[0m [32m INFO[0m GraphTransformer QuickGeluFusion modified: 1 with status: OK
+[2m2026-08-04T00:55:31.562567Z[0m [32m INFO[0m GraphTransformer BiasSoftmaxFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.562811Z[0m [32m INFO[0m GraphTransformer BiasDropoutFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.563133Z[0m [32m INFO[0m GraphTransformer MatMulScaleFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.563362Z[0m [32m INFO[0m GraphTransformer MatMulActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.563699Z[0m [32m INFO[0m GraphTransformer MatMulNBitsFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.563937Z[0m [32m INFO[0m GraphTransformer GroupQueryAttentionPreNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.564182Z[0m [32m INFO[0m GraphTransformer QDQFinalCleanupTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.564424Z[0m [32m INFO[0m GraphTransformer Level2_RuleBasedTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.564678Z[0m [32m INFO[0m GraphTransformer QDQS8ToU8Transformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.565422Z[0m [32m INFO[0m GraphTransformer QDQSelectorActionTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.565654Z[0m [32m INFO[0m GraphTransformer GemmActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.565896Z[0m [32m INFO[0m GraphTransformer MatMulIntegerToFloatFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.566123Z[0m [32m INFO[0m GraphTransformer DynamicQuantizeMatMulFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.566470Z[0m [32m INFO[0m GraphTransformer ConvActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.566725Z[0m [32m INFO[0m GraphTransformer GeluFusionL2 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.566951Z[0m [32m INFO[0m GraphTransformer LayerNormFusionL2 modified: 0 with status: OK
+[2m2026-08-04T00:55:31.567181Z[0m [32m INFO[0m GraphTransformer SimplifiedLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.567500Z[0m [32m INFO[0m GraphTransformer AttentionFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.567736Z[0m [32m INFO[0m GraphTransformer EmbedLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.568138Z[0m [32m INFO[0m GraphTransformer GatherSliceToSplitFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.568369Z[0m [32m INFO[0m GraphTransformer GatherToSliceFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.568672Z[0m [32m INFO[0m GraphTransformer MatmulTransposeFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.568932Z[0m [32m INFO[0m GraphTransformer BiasGeluFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.569161Z[0m [32m INFO[0m GraphTransformer GroupQueryAttentionFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.569428Z[0m [32m INFO[0m GraphTransformer MatMulAddFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.569702Z[0m [32m INFO[0m GraphTransformer SkipLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.569928Z[0m [32m INFO[0m GraphTransformer BiasSkipLayerNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.570191Z[0m [32m INFO[0m GraphTransformer FastGeluFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.570459Z[0m [32m INFO[0m GraphTransformer QuickGeluFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.570692Z[0m [32m INFO[0m GraphTransformer BiasSoftmaxFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.570924Z[0m [32m INFO[0m GraphTransformer BiasDropoutFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.571229Z[0m [32m INFO[0m GraphTransformer MatMulScaleFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.571486Z[0m [32m INFO[0m GraphTransformer MatMulActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.571818Z[0m [32m INFO[0m GraphTransformer MatMulNBitsFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.572044Z[0m [32m INFO[0m GraphTransformer GroupQueryAttentionPreNormFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.572289Z[0m [32m INFO[0m GraphTransformer QDQFinalCleanupTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.601759Z[0m [32m INFO[0m GraphTransformer NchwcTransformer modified: 1 with status: OK
+[2m2026-08-04T00:55:31.612130Z[0m [32m INFO[0m Removing initializer 'encoder.pre_encode.conv.0.weight'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.612186Z[0m [32m INFO[0m Removing initializer 'encoder.pre_encode.conv.2.weight'. It is no longer used by any node.
+[2m2026-08-04T00:55:31.613415Z[0m [32m INFO[0m GraphTransformer NhwcTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.613789Z[0m [32m INFO[0m GraphTransformer ConvAddActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.614107Z[0m [32m INFO[0m GraphTransformer NchwcTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.614933Z[0m [32m INFO[0m GraphTransformer NhwcTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.615300Z[0m [32m INFO[0m GraphTransformer ConvAddActivationFusion modified: 0 with status: OK
+[2m2026-08-04T00:55:31.616348Z[0m [32m INFO[0m GraphTransformer RemoveDuplicateCastTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.616355Z[0m [32m INFO[0m GraphTransformer CastFloat16Transformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.616367Z[0m [32m INFO[0m GraphTransformer MemcpyTransformer modified: 0 with status: OK
+[2m2026-08-04T00:55:31.622949Z[0m [32m INFO[0m Use DeviceBasedPartition as default
+[2m2026-08-04T00:55:32.064692Z[0m [32m INFO[0m Saving initialized tensors.
+[2m2026-08-04T00:55:32.066367Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.066382Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.066778Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 48
+[2m2026-08-04T00:55:32.066899Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.068501Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.069224Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.070591Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.072414Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.072698Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.073643Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.075778Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.077744Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.083626Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.085736Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 16
+[2m2026-08-04T00:55:32.086909Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.087244Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.091945Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.092522Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.092530Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 64
+[2m2026-08-04T00:55:32.092649Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.093658Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 16
+[2m2026-08-04T00:55:32.095552Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.095670Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.096506Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 8
+[2m2026-08-04T00:55:32.097348Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.098168Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4
+[2m2026-08-04T00:55:32.098354Z[0m [32m INFO[0m Done saving initialized tensors
+[2m2026-08-04T00:55:32.099542Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 20971520
+[2m2026-08-04T00:55:32.123546Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.127990Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.132442Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.133636Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.134775Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.135896Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.137082Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.138242Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.142878Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.147486Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.151968Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.156365Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.157520Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.158647Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.159780Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.160969Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.162126Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.166605Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.171075Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.175435Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.179943Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.181113Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.182263Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.183417Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.184592Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.185760Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.190376Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.194893Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.199408Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.203925Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.205079Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.206226Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.207364Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.208556Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.209706Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.214158Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.218640Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.223055Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.227602Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.228736Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.229849Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.230961Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.232146Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.233321Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.237773Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.242140Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.246958Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.251532Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.252696Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.253832Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.254946Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.256136Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.257318Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.261678Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.266257Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.270605Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.275044Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.276216Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.277367Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.278499Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.279660Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.280783Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.285098Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.289567Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.293959Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.298373Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.299522Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.300648Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.301775Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.302973Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.304146Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.308515Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.312942Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.317347Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.321866Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.323011Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.324182Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.325331Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.326513Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.327637Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.331973Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.336368Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.345006Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.349823Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.351071Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.352255Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.353475Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.354785Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.356021Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.360637Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.365160Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.369570Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.374012Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.375187Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.376310Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.377449Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.378669Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.379834Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.384345Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.388883Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.393403Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.397875Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.399016Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.400143Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.401358Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.402567Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.403727Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.408166Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.412619Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.417116Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.421585Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.422727Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.423879Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.425018Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.426307Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.427484Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.431897Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.436319Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.440811Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.445289Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.446473Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.447611Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.448742Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.449967Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.451170Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.455524Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.460050Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.464661Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.469281Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.470417Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.471572Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.472721Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.473954Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.475088Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.479525Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.484051Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.488520Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.492939Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.494094Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.495236Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.496358Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.497561Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.498737Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.503094Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.507529Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.511925Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.516305Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.517460Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.518579Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.519703Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.520911Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 1048576
+[2m2026-08-04T00:55:32.522070Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.526407Z[0m [32m INFO[0m Reserving memory in BFCArena for Cpu size: 4194304
+[2m2026-08-04T00:55:32.533843Z[0m [32m INFO[0m Session successfully initialized.
+  models loaded : 1.23s
+
+Error: reading data/replay/synth_convo
+
+Caused by:
+    No such file or directory (os error 2)
