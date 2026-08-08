@@ -11,10 +11,20 @@ So the capture matters more than the quantity.
 
 ## Do this first (2 minutes, saves you 20)
 
-Record **30 seconds** of Block 1 with your real setup, save it, and hand it over
-before recording anything else. I check sample rate, clipping, noise floor and
-reverb tail, and tell you whether the setup is usable. If it isn't, you've lost
-30 seconds instead of a full session.
+Record **30 seconds** of Block 1 with your real setup and check it before
+recording anything else:
+
+```bash
+.venv/bin/python python/voice/capture_audit.py --file <your-clip>.wav --quick
+```
+
+`--quick` is pure signal processing — no model, no download, well under a
+second. It reports sample rate, clipping, level, noise floor, a reverb estimate
+and whether your source is secretly band-limited, and tells you outright whether
+the setup is usable. If it isn't, you've lost 30 seconds instead of a session.
+
+The full audit — the same checks plus speaker-embedding consistency across
+blocks — runs on the GPU box, not here. See the end of this document.
 
 ---
 
@@ -361,8 +371,21 @@ Record these in the same session and setup as Set A, as one take with pauses.
 
 ## When you're done
 
-Drop the files in `data/voice/raw/` and say so. First thing I run is a capture
-audit — sample rate, peak level, noise floor, estimated reverb time, and
-speaker-embedding consistency across blocks — before a single model is
-downloaded. If the capture is bad, everything measured afterwards is measuring
-the capture.
+Drop the files in `data/voice/raw/` and say so. Audio is gitignored; nothing
+you record gets committed.
+
+The files then go up to the rented box, where
+[`capture_audit.py`](../python/voice/capture_audit.py) runs as **phase 0 of the
+campaign — before a single model is downloaded** — and exits non-zero on a hard
+failure. An abort there costs a few minutes of rental. Discovering the same
+problem after the bake-off costs the bake-off.
+
+Two things it produces that matter later:
+
+- **A pass/fail on the recording itself.** If the capture is bad, everything
+  measured afterwards is measuring the capture, not the clone.
+- **The same-speaker cosine ceiling** — mean pairwise similarity between two
+  real recordings of you. Every synthesized-vs-real score gets read against
+  this. For reference, running it over clips of a single *synthetic* voice
+  gives 0.826, not 1.0: even an identical source doesn't score perfectly, which
+  is exactly why a bare cosine proves nothing on its own.
